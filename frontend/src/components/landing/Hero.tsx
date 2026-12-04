@@ -1,7 +1,4 @@
-'use client';
-
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'motion/react';
 import { Sparkles, ArrowRight, Award, CheckCircle2 } from 'lucide-react';
 import { Language } from '../../types';

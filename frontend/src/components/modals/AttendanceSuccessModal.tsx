@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle2, UserCheck, X, Sparkles, Database } from 'lucide-react';

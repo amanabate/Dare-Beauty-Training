@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { X, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';

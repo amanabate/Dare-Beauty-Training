@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import { motion } from 'motion/react';
 import { X, Clock, Award, CheckCircle2, ArrowRight, Sparkles, BookOpen } from 'lucide-react';

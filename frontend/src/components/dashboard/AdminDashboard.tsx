@@ -1,7 +1,5 @@
-'use client';
-
 import React, { useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   LayoutDashboard,
@@ -168,7 +166,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onOpenInstructorDashboard,
   onOpenStudentDashboard
 }) => {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState('All');
@@ -1166,7 +1164,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </button>
                   )}
                   <button
-                    onClick={() => router.push('/')}
+                    onClick={() => navigate('/')}
                     className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white/10 text-[var(--text-primary)] font-semibold text-xs hover:bg-white/20 border border-[var(--border-default)]"
                   >
                     Exit Portal

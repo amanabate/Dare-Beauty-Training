@@ -1,8 +1,5 @@
-'use client';
-
 import React, { useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from 'react-router';
 import { Lock, Mail, Eye, EyeOff, ArrowRight, Sparkles, ArrowLeft } from 'lucide-react';
 import { useAuthPage, DEMO_USERS } from './useAuth';
 
@@ -26,21 +23,14 @@ export function SignInPage() {
 
       {/* ── LEFT  ·  Image panel (desktop) ─────────────────────── */}
       <div className="hidden lg:flex lg:w-[52%] relative flex-shrink-0">
-        <Image
-          src="/images/dare_institute_hero_1785909254437.jpg"
-          alt="Dare Beauty Institute"
-          fill
-          className="object-cover object-center"
-          priority
-          sizes="52vw"
-        />
+        <img src="/images/dare_institute_hero_1785909254437.jpg" alt="Dare Beauty Institute" className="absolute inset-0 h-full w-full object-cover object-center" fetchPriority="high" />
         {/* gradient overlays */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/10 via-black/40 to-black/80" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
 
         <div className="absolute inset-0 flex flex-col justify-between p-14 z-10">
           {/* Logo */}
-          <Link href="/" className="group w-fit flex items-center gap-3">
+          <Link to="/" className="group w-fit flex items-center gap-3">
             <img
               src="/images/dareLogo.jpeg"
               alt="Dare Institute Logo"
@@ -93,13 +83,13 @@ export function SignInPage() {
 
         {/* Mobile blurred bg */}
         <div className="absolute inset-0 lg:hidden">
-          <Image src="/images/dare_institute_hero_1785909254437.jpg" alt="" fill className="object-cover" sizes="100vw" />
+          <img src="/images/dare_institute_hero_1785909254437.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
           <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
         </div>
 
         {/* Back link — pinned top-left */}
         <Link
-          href="/"
+          to="/"
           className="absolute top-8 left-8 z-20 flex items-center space-x-1.5 text-xs text-gray-500 hover:text-[#E9C349] transition-colors group"
         >
           <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
@@ -205,7 +195,7 @@ export function SignInPage() {
             {/* Switch */}
             <p className="mt-8 text-center text-sm text-[var(--text-muted)]">
               {t.noAcct}{' '}
-              <Link href="/auth/signup" className="text-[#E9C349] font-semibold hover:brightness-110 underline-offset-2 hover:underline transition-all">
+              <Link to="/auth/signup" className="text-[#E9C349] font-semibold hover:brightness-110 underline-offset-2 hover:underline transition-all">
                 {t.goSignUp} →
               </Link>
             </p>

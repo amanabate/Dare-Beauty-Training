@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import { motion } from 'motion/react';
 import { MapPin, Phone, Video, Clock, Navigation, ExternalLink, Sparkles, Building2 } from 'lucide-react';

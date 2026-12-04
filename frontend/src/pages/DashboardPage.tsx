@@ -1,0 +1,60 @@
+import { Suspense, useEffect, useState, type ComponentType } from 'react';
+import { useNavigate } from 'react-router';
+import { Language, ThemeMode, UserAccount } from '@/types';
+import { useTheme } from '@/components/shared/ThemeProvider';
+import { usePageTitle } from '@/utils/usePageTitle';
+
+export interface DashboardProps {
+  currentLang: Language;
+  onChangeLang: (lang: Language) => void;
+  themeMode: ThemeMode;
+  onChangeTheme: (mode: ThemeMode) => void;
+  currentUser: UserAccount | null;
+  onLogout: () => void;
+}
+
+/** Shared shell for the admin, instructor and student dashboards. */
+export function DashboardPage({ Dashboard }: { Dashboard: ComponentType<DashboardProps> }) {
+  usePageTitle('Portal | Dare Beauty Training Institute');
+  const { themeMode, setThemeMode } = useTheme();
+  const [currentLang, setCurrentLang] = useState<Language>('en');
+  const [user, setUser] = useState<UserAccount | null>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    try {
+      const savedUser = localStorage.getItem('dare_user_account');
+      if (savedUser) setUser(JSON.parse(savedUser));
+      const savedLang = localStorage.getItem('hc-lang') as Language | null;
+      if (savedLang) setCurrentLang(savedLang);
+    } catch { /* ignore */ }
+  }, []);
+
+  const handleChangeLang = (lang: Language) => {
+    setCurrentLang(lang);
+    try { localStorage.setItem('hc-lang', lang); } catch { /* ignore */ }
+  };
+
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem('dare_user_account');
+      localStorage.removeItem('dare_auth_token');
+      localStorage.removeItem('dare_chat_history');
+    } catch { /* ignore */ }
+    navigate('/');
+  };
+
+  return (
+    // Dashboards are code-split; show an empty themed screen while one loads.
+    <Suspense fallback={<div className="min-h-screen bg-[var(--bg-base)]" />}>
+      <Dashboard
+        currentLang={currentLang}
+        onChangeLang={handleChangeLang}
+        themeMode={themeMode}
+        onChangeTheme={setThemeMode}
+        currentUser={user}
+        onLogout={handleLogout}
+      />
+    </Suspense>
+  );
+}

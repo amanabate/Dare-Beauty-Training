@@ -1,8 +1,8 @@
 node_modules/
-build/
 dist/
-.next/
+dev-dist/
 coverage/
+*.tsbuildinfo
 .DS_Store
 *.log
 .env*

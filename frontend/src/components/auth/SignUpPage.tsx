@@ -1,8 +1,5 @@
-'use client';
-
 import React, { useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
+import { Link } from 'react-router';
 import {
   Mail, User, Phone, Eye, EyeOff, ArrowRight,
   Sparkles, ArrowLeft, CheckCircle2,
@@ -45,13 +42,13 @@ export function SignUpPage() {
 
         {/* Mobile blurred bg */}
         <div className="absolute inset-0 lg:hidden">
-          <Image src="/images/dare_about_training_1785909267732.jpg" alt="" fill className="object-cover" sizes="100vw" />
+          <img src="/images/dare_about_training_1785909267732.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
           <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
         </div>
 
         {/* Back link — pinned top-left */}
         <Link
-          href="/"
+          to="/"
           className="absolute top-8 left-8 z-20 flex items-center space-x-1.5 text-xs text-gray-500 hover:text-[#E9C349] transition-colors group"
         >
           <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
@@ -171,7 +168,7 @@ export function SignUpPage() {
 
             <p className="mt-7 text-center text-sm text-[var(--text-muted)]">
               {t.haveAcct}{' '}
-              <Link href="/auth/signin" className="text-[#E9C349] font-semibold hover:brightness-110 hover:underline underline-offset-2 transition-all">
+              <Link to="/auth/signin" className="text-[#E9C349] font-semibold hover:brightness-110 hover:underline underline-offset-2 transition-all">
                 {t.goSignIn} →
               </Link>
             </p>
@@ -181,14 +178,7 @@ export function SignUpPage() {
 
       {/* ── RIGHT  ·  Image panel (desktop) ─────────────────────── */}
       <div className="hidden lg:flex lg:w-[52%] relative flex-shrink-0">
-        <Image
-          src="/images/dare_about_training_1785909267732.jpg"
-          alt="Dare Beauty Training"
-          fill
-          className="object-cover object-center"
-          priority
-          sizes="52vw"
-        />
+        <img src="/images/dare_about_training_1785909267732.jpg" alt="Dare Beauty Training" className="absolute inset-0 h-full w-full object-cover object-center" fetchPriority="high" />
         <div className="absolute inset-0 bg-gradient-to-l from-black/10 via-black/40 to-black/80" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20" />
 

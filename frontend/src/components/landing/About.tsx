@@ -1,7 +1,4 @@
-'use client';
-
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { motion } from 'motion/react';
 import { ArrowRight, Check, Target, Eye, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { Language } from '../../types';

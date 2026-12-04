@@ -1,7 +1,5 @@
-'use client';
-
 import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Language, UserAccount } from '@/types';
 
 export const PROGRAMS = [
@@ -45,8 +43,8 @@ export const DEMO_USERS: Record<'Admin' | 'Instructor' | 'Student', UserAccount>
 };
 
 export function useAuthPage() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [currentLang, setCurrentLang] = useState<Language>('en');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -72,13 +70,10 @@ export function useAuthPage() {
         : user.role === 'Student'
         ? '/dashboard/student'
         : '/');
-    router.push(dest);
+    navigate(dest);
   };
 
-  /**
-   * Sign in — tries real backend first, falls back to mock if backend is
-   * unreachable (development convenience).
-   */
+  /** Sign in against the API. */
   const apiSignIn = async (
     email: string,
     password: string,
@@ -104,36 +99,13 @@ export function useAuthPage() {
       setIsLoading(false);
       onError(data.error || 'Sign in failed.');
     } catch {
-      // Backend unreachable — match exact demo credentials first
-      const demoMatch = Object.values(DEMO_USERS).find(
-        (u) => u.email.toLowerCase() === email.toLowerCase()
-      );
-      if (demoMatch) {
-        setIsLoading(false);
-        saveUserAndRedirect(demoMatch);
-        return;
-      }
-      // Fall back to a generic mock for any other email
-      const role =
-        email.toLowerCase().includes('admin') ? 'Admin'
-        : email.toLowerCase().includes('instructor') ? 'Instructor'
-        : 'Student';
-      const mockUser: UserAccount = {
-        id: `usr-${Date.now()}`,
-        fullName: email.split('@')[0].replace(/[._]/g, ' '),
-        email,
-        role: role as UserAccount['role'],
-        phone: '+251 91 000 0000',
-        joinedDate: new Date().toLocaleDateString(),
-      };
+      // Network failure (offline or server down). Never sign anyone in without the server.
       setIsLoading(false);
-      saveUserAndRedirect(mockUser);
+      onError(t.offline);
     }
   };
 
-  /**
-   * Sign up — tries real backend first, falls back to mock.
-   */
+  /** Create an account through the API. */
   const apiSignUp = async (
     payload: {
       fullName: string;
@@ -164,18 +136,9 @@ export function useAuthPage() {
       setIsLoading(false);
       onError(data.error || 'Registration failed.');
     } catch {
-      // Backend unreachable — fall back to mock
-      const mockUser: UserAccount = {
-        id: `usr-${Date.now()}`,
-        fullName: payload.fullName,
-        email: payload.email,
-        role: payload.role,
-        phone: payload.phone || '+251 91 000 0000',
-        programEnrolled: payload.programEnrolled,
-        joinedDate: new Date().toLocaleDateString(),
-      };
+      // Network failure (offline or server down). Never create an account without the server.
       setIsLoading(false);
-      saveUserAndRedirect(mockUser);
+      onError(t.offline);
     }
   };
 
@@ -209,6 +172,9 @@ export function useAuthPage() {
     remember:   currentLang === 'en' ? 'Remember me'      : currentLang === 'am' ? 'አስታውሰኝ'           : 'Na yaadadhu',
     backHome:   currentLang === 'en' ? 'Back to Home'     : currentLang === 'am' ? 'ወደ ዋና ገፅ'         : "Fuula Duraatti Deebi'aa",
     demo:       currentLang === 'en' ? 'Quick demo login' : currentLang === 'am' ? 'የማሳያ መግቢያ'       : 'Seensa Demo',
+    offline:    currentLang === 'en' ? "Can't reach the server. Check your internet connection and try again."
+              : currentLang === 'am' ? 'ከአገልጋዩ ጋር መገናኘት አልተቻለም። የኢንተርኔት ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።'
+              : "Sarvarii waliin walqunnamuun hin danda'amne. Walqunnamtii interneetii keessanii mirkaneessaatii irra deebi'aa yaalaa.",
   };
 
   return { currentLang, isLoading, setIsLoading, t, saveUserAndRedirect, handleDemo, apiSignIn, apiSignUp };

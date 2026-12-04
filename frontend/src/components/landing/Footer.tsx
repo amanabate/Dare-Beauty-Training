@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import { MapPin, Phone, Mail, Clock, Send, Instagram, Facebook, Youtube } from 'lucide-react';
 import { instituteInfo } from '../../data/instituteData';

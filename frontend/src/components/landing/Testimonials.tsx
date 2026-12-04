@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Star, Quote, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';

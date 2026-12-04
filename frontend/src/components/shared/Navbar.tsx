@@ -1,7 +1,5 @@
-'use client';
-
 import React, { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useNavigate } from 'react-router';
 import {
   Menu, X, Globe, Sun, Moon, LogIn, LogOut, ChevronDown,
   LayoutDashboard, GraduationCap, UserCheck, Check
@@ -40,7 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   user,
   onSignOut,
 }) => {
-  const router = useRouter();
+  const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
@@ -214,7 +212,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </div>
                     )}
                     <button
-                      onClick={() => { setUserDropdownOpen(false); router.push(dashboardHref); }}
+                      onClick={() => { setUserDropdownOpen(false); navigate(dashboardHref); }}
                       className="w-full mt-1 px-3 py-2 text-left rounded-xl hover:bg-[#E9C349]/10 text-[#D4AF37] font-semibold flex items-center space-x-2 transition-all border-t border-white/10"
                     >
                       <DashboardIcon className="w-4 h-4" />
@@ -232,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             ) : (
               <button
-                onClick={() => router.push('/auth/signin')}
+                onClick={() => navigate('/auth/signin')}
                 className="px-3 py-1.5 text-[11px] uppercase tracking-wider font-semibold text-[#111111] dark:text-white hover:text-[#D4AF37] transition-colors flex items-center space-x-1"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#E9C349]" />
@@ -318,7 +316,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </button>
                 </div>
                 <button
-                  onClick={() => { setMobileMenuOpen(false); router.push(dashboardHref); }}
+                  onClick={() => { setMobileMenuOpen(false); navigate(dashboardHref); }}
                   className="w-full py-2 text-xs uppercase tracking-wider font-semibold bg-[#E9C349]/15 border border-[#E9C349] text-[#E9C349] hover:bg-[#E9C349] hover:text-black transition-colors flex items-center justify-center space-x-2 rounded-xl"
                 >
                   <DashboardIcon className="w-3.5 h-3.5" />
@@ -327,7 +325,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             ) : (
               <button
-                onClick={() => { setMobileMenuOpen(false); router.push('/auth/signin'); }}
+                onClick={() => { setMobileMenuOpen(false); navigate('/auth/signin'); }}
                 className="w-full py-2.5 text-xs uppercase tracking-wider font-semibold border border-[#E9C349] text-[#111111] dark:text-white hover:bg-[#E9C349] hover:text-black transition-all flex items-center justify-center space-x-1.5 rounded-xl"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#E9C349]" />

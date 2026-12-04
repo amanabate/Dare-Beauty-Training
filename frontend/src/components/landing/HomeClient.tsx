@@ -1,7 +1,5 @@
-'use client';
-
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'react-router';
 import { Navbar } from '../shared/Navbar';
 import { Hero } from './Hero';
 import { About } from './About';
@@ -22,7 +20,7 @@ import { ContactModal } from '../modals/ContactModal';
 import { Language, TrainingProgram, UserAccount } from '@/types';
 import { useTheme } from '../shared/ThemeProvider';
 export function HomeClient() {
-  const searchParams = useSearchParams();
+  const [searchParams] = useSearchParams();
   const { themeMode, setThemeMode } = useTheme();
   const [currentLang, setCurrentLang] = useState<Language>('en');
   const [applyModalOpen, setApplyModalOpen] = useState(false);

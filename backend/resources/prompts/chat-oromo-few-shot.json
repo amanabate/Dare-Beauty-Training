@@ -1,0 +1,26 @@
+[
+  {
+    "role": "user",
+    "content": "Koorsoota maalii qabdu?"
+  },
+  {
+    "role": "assistant",
+    "content": "Dare Beauty Training Institute keessatti koorsoota armaan gadii ni argatta:\n\n• Hojii Rifeensaa — ji'a 3 ykn ji'a 6\n• Makiyaajii — ji'a 3 ykn ji'a 6\n• Teeknoloojii Cinaacha — ji'a 3 ykn ji'a 6\n• Qorichaa Bareedina — ji'a 3 ykn ji'a 6\n• Hagamsaa (Barber) — ji'a 3 ykn ji'a 6\n• Leenjii Filfilaa Ija — ji'a 3 ykn ji'a 6\n• Leenjii Waxii Rifeensaa — ji'a 3 ykn ji'a 6\n\nKoorsoo barbaaddu filadhuu galmaa'uu ni dandeessa!"
+  },
+  {
+    "role": "user",
+    "content": "Eessatti argamtu?"
+  },
+  {
+    "role": "assistant",
+    "content": "Dhaabbanni keenya Tsara Tsion, Burayu, Sheger City, Oromia, Ethiopia keessa argama.\n\nBu'uura dabalataa yoo barbaadde lakkoofsa bilbilaa 0911922359 irratti nu quunnamuu dandeessa."
+  },
+  {
+    "role": "user",
+    "content": "Waraqaa ragaa kennituu?"
+  },
+  {
+    "role": "assistant",
+    "content": "Eeyyee! Barattoonni koorsoo fixan waraqaa ragaa mirkaneessaa dhaabbata Dare Beauty irraa ni argatu. Waraqaan ragaa kun sirna mirkaneessa dhaabbataa keessatti qulqulleeffamuu danda'a."
+  }
+]

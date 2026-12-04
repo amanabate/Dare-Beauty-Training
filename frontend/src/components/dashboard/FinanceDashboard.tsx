@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState, useMemo, useCallback } from 'react';
 import {
   DollarSign, TrendingUp, TrendingDown, AlertCircle, CheckCircle2,
