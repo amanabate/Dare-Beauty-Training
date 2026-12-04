@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
-  X, CheckCircle2, Sparkles, User, Mail, Phone,
+  X, CheckCircle2, User, Mail, Phone,
   AlertCircle, ChevronRight, ChevronLeft, Award, Upload, Image,
 } from 'lucide-react';
 import { programsData } from '../../data/programsData';
@@ -186,7 +186,6 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                 <div className="mb-7">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full
                     bg-[#D4AF37]/12 border border-[#D4AF37]/30 mb-3">
-                    <Sparkles className="w-3 h-3 text-[#D4AF37]" />
                     <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#b8920c] dark:text-[#E9C349]">
                       {t.badge}
                     </span>

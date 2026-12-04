@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import {
   Calendar, ChevronLeft, ChevronRight, Download, Printer, Search,
-  CheckCircle2, XCircle, Clock, Sparkles, Award, Filter, Flame,
+  CheckCircle2, XCircle, Clock, Award, Filter, Flame,
   Building, CalendarCheck, FileSpreadsheet, RefreshCw, X,
   ChevronDown, UserCheck, Users, Edit3
 } from 'lucide-react';
@@ -627,7 +627,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-1 rounded-full bg-[#E9C349]/20 text-[#E9C349] text-[10px] font-mono font-bold border border-[#E9C349]/30 flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> {t.title}
+              {t.title}
             </span>
           </div>
           <p className="text-xs text-[var(--text-muted)]">{t.subtitle}</p>

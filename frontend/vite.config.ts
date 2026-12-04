@@ -47,7 +47,7 @@ export default defineConfig({
           { src: '/screenshots/home-wide.jpg', sizes: '1280x800', type: 'image/jpeg', form_factor: 'wide', label: 'Dare Beauty Training Institute home page' },
           { src: '/screenshots/admin-wide.jpg', sizes: '1280x800', type: 'image/jpeg', form_factor: 'wide', label: 'Admin dashboard' },
           { src: '/screenshots/home-narrow.jpg', sizes: '1080x1920', type: 'image/jpeg', form_factor: 'narrow', label: 'Home page on a phone' },
-          { src: '/screenshots/signin-narrow.jpg', sizes: '1080x1920', type: 'image/jpeg', form_factor: 'narrow', label: 'Portal sign-in on a phone' },
+          { src: '/screenshots/student-narrow.jpg', sizes: '1080x1920', type: 'image/jpeg', form_factor: 'narrow', label: 'Student portal on a phone' },
         ],
         shortcuts: [
           { name: 'Sign In', url: '/auth/signin', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },

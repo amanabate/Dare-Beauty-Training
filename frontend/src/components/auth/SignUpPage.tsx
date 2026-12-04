@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router';
 import {
   Mail, User, Phone, Eye, EyeOff, ArrowRight,
-  Sparkles, ArrowLeft, CheckCircle2,
+  ArrowLeft, CheckCircle2,
 } from 'lucide-react';
 import { useAuthPage } from './useAuth';
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { MapPin, Phone, Video, Clock, Navigation, ExternalLink, Sparkles, Building2 } from 'lucide-react';
+import { MapPin, Phone, Video, Clock, Navigation, ExternalLink, Building2 } from 'lucide-react';
 import { instituteInfo } from '../../data/instituteData';
 import { Language } from '../../types';
 
@@ -203,7 +203,6 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
             {/* Map Bottom Footer Note */}
             <div className="p-3 bg-[#FFF8F0] dark:bg-[#222222] border-t border-[#D4AF37]/30 flex flex-col sm:flex-row items-center justify-between text-xs text-[#444748] dark:text-[#CCCCCC] gap-2">
               <div className="flex items-center space-x-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
                 <span>
                   {currentLang === 'en'
                     ? 'Convenient public transport access & student parking available.'

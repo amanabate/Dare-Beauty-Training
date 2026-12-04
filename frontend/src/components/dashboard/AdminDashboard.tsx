@@ -26,7 +26,6 @@ import {
   Trash2,
   Printer,
   Download,
-  Sparkles,
   RefreshCw,
   Upload,
   Phone,
@@ -71,6 +70,7 @@ import {
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { NotificationCenter } from './NotificationCenter';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
+import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import { AnalyticsSection } from '../landing/AnalyticsSection';
 import {
   AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
@@ -168,6 +168,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const sidebar = useMobileSidebar();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState('All');
 
@@ -816,31 +817,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-[var(--bg-base)]/95 backdrop-blur-md flex flex-col font-sans text-[var(--text-primary)] overflow-hidden">
       {/* Top Navigation Bar */}
-      <header className="bg-[var(--bg-panel)] border-b border-[#E9C349]/30 px-6 py-3 flex items-center justify-between shrink-0">
-        <div className="flex items-center space-x-3">
+      <header className="bg-[var(--bg-panel)] border-b border-[#E9C349]/30 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <SidebarToggle open={sidebar.open} onToggle={sidebar.toggle} />
           <img
               src="/images/dareLogo.jpeg"
               alt="Dare Institute Logo"
-              className="w-10 h-10 rounded-full object-cover border border-[#E9C349]/40 shadow-lg shrink-0"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border border-[#E9C349]/40 shadow-lg shrink-0"
             />
-          <div>
-            <h1 className="text-base font-serif font-bold text-[var(--text-primary)] tracking-wide flex items-center gap-2">
+          <div className="min-w-0">
+            <h1 className="hidden sm:flex text-base font-serif font-bold text-[var(--text-primary)] tracking-wide items-center gap-2 truncate">
               Dare Beauty Institute
-              <span className="px-2 py-0.5 rounded-full bg-[#E9C349]/20 text-[#E9C349] font-mono text-[10px] font-bold uppercase border border-[#E9C349]/30">
+              <span className="hidden md:inline px-2 py-0.5 rounded-full bg-[#E9C349]/20 text-[#E9C349] font-mono text-[10px] font-bold uppercase border border-[#E9C349]/30">
                 Enterprise Admin Portal
               </span>
             </h1>
-            <p className="text-[11px] text-[var(--text-secondary)]">
+            <p className="hidden sm:block text-[11px] text-[var(--text-secondary)] truncate">
               ደሬ የሴቶች እና የወንዶች የውበት ሙያ ማሰልጠኛ ተቋም
             </p>
           </div>
         </div>
 
         {/* Top Controls & Profile Info */}
-        <div className="flex items-center space-x-3 text-xs">
+        <div className="flex items-center gap-1.5 sm:gap-3 text-xs shrink-0">
           {/* Active Role Status Badge */}
           {currentUser && (
-            <div className={`px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold flex items-center space-x-1 border ${
+            <div className={`hidden sm:flex px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold items-center space-x-1 border ${
               isAdmin
                 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                 : isInstructor
@@ -895,8 +897,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Main Container Layout (Sidebar + Main Workspace Pane) */}
       <div className="flex-1 flex overflow-hidden">
         {/* Sidebar Navigation */}
-        <aside className="w-64 bg-[var(--bg-sidebar)] border-r border-[var(--border-default)] flex flex-col justify-between shrink-0 overflow-y-auto p-3">
+        <SidebarBackdrop open={sidebar.open} onClose={sidebar.close} />
+        <aside className={sidebarClasses(sidebar.open)} onClick={sidebar.closeOnNavigate}>
           <div className="space-y-1">
+            <div className="relative md:hidden mb-2">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[var(--text-secondary)]" />
+              <input
+                type="text"
+                placeholder="Search records, students, certs..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full bg-black/50 text-xs pl-8 pr-4 py-2 rounded-xl border border-[var(--border-default)] text-[var(--text-primary)] placeholder-gray-400 outline-none focus:border-[#E9C349]"
+              />
+            </div>
             <div className="px-3 py-2 text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest font-bold flex items-center justify-between">
               <span>Core Modules</span>
               {isInstructor && <span className="text-amber-400 font-bold text-[9px]">Restricted</span>}
@@ -1133,7 +1146,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </aside>
 
         {/* Workspace Panel */}
-        <main className="flex-1 bg-[var(--bg-card)] text-[var(--text-primary)] overflow-y-auto p-6">
+        <main className="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
           {/* GUARD 1: Unauthenticated or Non-Staff Role Guard */}
           {(isUnauthenticated || isStudentOrApplicant) ? (
             <div className="max-w-2xl mx-auto py-16 px-6">
@@ -1297,7 +1310,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="p-6 rounded-3xl bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-panel)] to-[var(--bg-base)] border border-[#E9C349]/40 relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <div className="inline-flex items-center space-x-2 text-[#E9C349] text-xs font-mono font-bold uppercase tracking-widest mb-1">
-                    <Sparkles className="w-3.5 h-3.5" />
                     <span>Live Operational Command Center</span>
                   </div>
                   <h2 className="text-2xl font-serif font-bold text-[var(--text-primary)]">
@@ -1444,7 +1456,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Table */}
-              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] overflow-hidden">
+              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="bg-black/50 text-[#E9C349] font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
@@ -1805,7 +1817,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <p className="text-xs text-[var(--text-secondary)]">Grade practical assessments and generate transcripts.</p>
               </div>
 
-              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] p-6">
+              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] p-6 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="text-[#E9C349] font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
@@ -1889,7 +1901,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <p className="text-xs text-[var(--text-secondary)]">Track paid installments, outstanding balances, and financial summaries.</p>
               </div>
 
-              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] p-6">
+              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] p-6 overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="text-[#E9C349] font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
@@ -1952,7 +1964,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
               {/* Reuse the full AnalyticsSection component — it handles its own charts and state */}
-              <div className="-mx-6">
+              <div className="-mx-3 sm:-mx-6">
                 <AnalyticsSection currentLang={currentLang} />
               </div>
 

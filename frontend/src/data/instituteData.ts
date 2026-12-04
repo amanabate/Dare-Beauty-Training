@@ -35,7 +35,7 @@ export const featuresData: Feature[] = [
   },
   {
     id: 'hands-on',
-    icon: 'Sparkles',
+    icon: 'Hand',
     title: '80% Practical Hands-on Learning',
     amharicTitle: '80% ተግባራዊ ልምምድ',
     oromoTitle: '80% Shaakala Hanga Harkaa',

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Check, Target, Eye, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Check, Target, Eye, ShieldCheck, X } from 'lucide-react';
 import { Language } from '../../types';
 
 interface AboutProps {
@@ -25,7 +25,6 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
             className="lg:col-span-6 space-y-6"
           >
             <div className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-[#A08000] dark:text-[#D4AF37]">
-              <Sparkles className="w-3.5 h-3.5" />
               <span>{currentLang === 'en' ? 'About Dare Institute' : currentLang === 'am' ? 'ስለ ደሬ የውበት ኢንስቲትዩት' : 'Sinaa Dhaabbata Dare'}</span>
             </div>
 

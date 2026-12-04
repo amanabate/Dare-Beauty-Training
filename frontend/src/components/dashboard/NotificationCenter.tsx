@@ -10,7 +10,6 @@ import {
   ShieldCheck, 
   CreditCard, 
   Filter, 
-  Sparkles, 
   Clock, 
   ChevronRight,
   Plus
@@ -275,7 +274,6 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               <div className="flex-1 overflow-y-auto divide-y divide-[var(--border-subtle)] p-2 space-y-1">
                 {filteredNotifications.length === 0 ? (
                   <div className="py-12 text-center text-xs text-[var(--text-muted)] space-y-2">
-                    <Sparkles className="w-6 h-6 mx-auto text-[#E9C349]/50" />
                     <p>No notifications found in this view.</p>
                   </div>
                 ) : (
@@ -369,7 +367,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             className="fixed top-20 right-6 z-50 max-w-sm w-full bg-[var(--bg-base)] text-[var(--text-primary)] border-2 border-[#E9C349] rounded-2xl p-4 shadow-2xl flex items-start space-x-3 font-sans"
           >
             <div className="p-2 rounded-xl bg-[#E9C349]/20 text-[#E9C349] shrink-0 mt-0.5">
-              <Sparkles className="w-5 h-5 animate-pulse" />
+              <Bell className="w-5 h-5 animate-pulse" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">

@@ -19,7 +19,6 @@ import {
   FileText,
   ChevronRight,
   ShieldCheck,
-  Sparkles,
   Sun,
   Moon,
   Globe,
@@ -47,6 +46,7 @@ import { exportToCSV } from '../../utils/exportUtils';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { AttendanceSuccessModal } from '../modals/AttendanceSuccessModal';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
+import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
@@ -185,6 +185,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
   onLogout,
 }) => {
   const [activeTab, setActiveTab] = useState<InstructorTab>('overview');
+  const sidebar = useMobileSidebar();
   const [studentsList, setStudentsList] = useState(INITIAL_ASSIGNED_STUDENTS);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedShiftFilter, setSelectedShiftFilter] = useState('All');
@@ -474,28 +475,29 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-[var(--bg-base)]/95 backdrop-blur-md flex flex-col font-sans text-[var(--text-primary)] overflow-hidden">
       {/* Top Bar Header */}
-      <header className="bg-[var(--bg-panel)] border-b border-[#E9C349]/30 px-6 py-3 flex items-center justify-between shrink-0">
-        <div className="flex items-center space-x-3">
+      <header className="bg-[var(--bg-panel)] border-b border-[#E9C349]/30 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <SidebarToggle open={sidebar.open} onToggle={sidebar.toggle} />
           <img
               src="/images/dareLogo.jpeg"
               alt="Dare Institute Logo"
-              className="w-10 h-10 rounded-full object-cover border border-[#E9C349]/40 shadow-lg shrink-0"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border border-[#E9C349]/40 shadow-lg shrink-0"
             />
-          <div>
-            <h1 className="text-base font-serif font-bold text-[var(--text-primary)] tracking-wide flex items-center gap-2">
+          <div className="min-w-0">
+            <h1 className="hidden sm:flex text-base font-serif font-bold text-[var(--text-primary)] tracking-wide items-center gap-2 truncate">
               Dare Beauty Institute
-              <span className="px-2 py-0.5 rounded-full bg-[#E9C349]/20 text-[#E9C349] font-mono text-[10px] font-bold uppercase border border-[#E9C349]/30">
+              <span className="hidden md:inline px-2 py-0.5 rounded-full bg-[#E9C349]/20 text-[#E9C349] font-mono text-[10px] font-bold uppercase border border-[#E9C349]/30">
                 Instructor Portal
               </span>
             </h1>
-            <p className="text-[11px] text-[var(--text-secondary)]">
+            <p className="hidden sm:block text-[11px] text-[var(--text-secondary)] truncate">
               ደሬ የሴቶች እና የወንዶች የውበት ሙያ ማሰልጠኛ ተቋም
             </p>
           </div>
         </div>
 
         {/* Top Actions */}
-        <div className="flex items-center space-x-3 text-xs">
+        <div className="flex items-center gap-1.5 sm:gap-3 text-xs shrink-0">
           <DashboardLangDropdown currentLang={currentLang} onChangeLang={onChangeLang} />
 
           <button
@@ -519,7 +521,8 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
       {/* Main Workspace Layout */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar Navigation */}
-        <aside className="w-64 bg-[var(--bg-sidebar)] border-r border-[var(--border-default)] flex flex-col justify-between shrink-0 overflow-y-auto p-3">
+        <SidebarBackdrop open={sidebar.open} onClose={sidebar.close} />
+        <aside className={sidebarClasses(sidebar.open)} onClick={sidebar.closeOnNavigate}>
           <div className="space-y-1">
             {/* Instructor Mini Card */}
             <div className="p-3 mb-3 rounded-2xl bg-[var(--bg-panel)] border border-[#E9C349]/30 flex items-center space-x-3">
@@ -673,7 +676,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
         </aside>
 
         {/* Right Main Content Panel */}
-        <main className="flex-1 bg-[var(--bg-card)] text-[var(--text-primary)] overflow-y-auto p-6">
+        <main className="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
@@ -683,7 +686,6 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                   <img src={INSTRUCTOR_DATA.photo} alt={INSTRUCTOR_DATA.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-[#E9C349] shrink-0" />
                   <div>
                     <div className="inline-flex items-center space-x-2 text-[#E9C349] text-xs font-mono font-bold uppercase mb-1">
-                      <Sparkles className="w-3.5 h-3.5" />
                       <span>Welcome back, {INSTRUCTOR_DATA.name}</span>
                     </div>
                     <h2 className="text-xl font-serif font-bold text-[var(--text-primary)]">{INSTRUCTOR_DATA.title}</h2>
@@ -825,7 +827,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] overflow-hidden">
+              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="bg-black/50 text-[#E9C349] font-mono text-[10px] uppercase border-b border-[var(--border-default)]">

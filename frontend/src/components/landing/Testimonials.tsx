@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Star, Quote, Sparkles, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Star, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
 import { testimonialsData } from '../../data/instituteData';
 import { Language } from '../../types';
 
@@ -72,7 +72,6 @@ export const Testimonials: React.FC<TestimonialsProps> = ({ currentLang }) => {
         {/* ── Header ── */}
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-[#A08000] dark:text-[#D4AF37] mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
             <span>{alumniLabel}</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-5xl font-semibold text-[var(--text-primary)] leading-tight mb-4">

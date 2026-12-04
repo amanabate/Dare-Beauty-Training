@@ -5,7 +5,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, ReferenceLine 
 } from 'recharts';
 import { 
-  TrendingUp, Users, CalendarCheck, Award, Filter, Sparkles, ArrowUpRight, BarChart3, PieChart as PieChartIcon, Activity 
+  TrendingUp, Users, CalendarCheck, Award, Filter, ArrowUpRight, BarChart3, PieChart as PieChartIcon, Activity 
 } from 'lucide-react';
 import { Language } from '../../types';
 
@@ -332,7 +332,6 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
           {/* Footer insights note */}
           <div className="mt-8 pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-muted)] gap-2">
             <span className="flex items-center space-x-2">
-              <Sparkles className="w-4 h-4 text-[#E9C349]" />
               <span>Data synchronized from Dare Institute Student Management System</span>
             </span>
             <span className="font-mono text-[10px] uppercase text-[#D4AF37]">Updated 2026 Academic Term</span>

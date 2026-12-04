@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Sparkles, ArrowDown } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { processSteps } from '../../data/instituteData';
 import { Language } from '../../types';
 
@@ -17,7 +17,6 @@ export const ProcessTimeline: React.FC<ProcessTimelineProps> = ({ currentLang, o
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-[#A08000] dark:text-[#D4AF37] mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
             <span>{currentLang === 'en' ? 'Student Journey' : currentLang === 'am' ? 'የተማሪዎች ጉዞ' : 'Imala Barattootaa'}</span>
           </div>
 

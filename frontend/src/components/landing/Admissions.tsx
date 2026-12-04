@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Sparkles, CheckCircle2, FileText, Calendar, CreditCard, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, FileText, Calendar, CreditCard, ShieldCheck } from 'lucide-react';
 import { Language } from '../../types';
 
 interface AdmissionsProps {
@@ -16,7 +16,6 @@ export const Admissions: React.FC<AdmissionsProps> = ({ currentLang, onOpenApply
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-[#A08000] dark:text-[#D4AF37] mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
             <span>{currentLang === 'en' ? 'Admission & Registration' : currentLang === 'am' ? 'የምዝገባ ሂደት እና መረጃ' : 'Adeemsa Galmee fi Odeeffannoo'}</span>
           </div>
 

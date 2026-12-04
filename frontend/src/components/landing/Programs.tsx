@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Clock, CheckCircle2, ArrowRight, Sparkles, ChevronDown, ChevronUp, BookOpen } from 'lucide-react';
+import { Clock, CheckCircle2, ArrowRight, ChevronDown, ChevronUp, BookOpen } from 'lucide-react';
 import { programsData } from '../../data/programsData';
 import { TrainingProgram, Language } from '../../types';
 
@@ -48,7 +48,6 @@ export const Programs: React.FC<ProgramsProps> = ({
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
           <div className="inline-flex items-center space-x-2 text-xs font-mono font-semibold tracking-widest uppercase text-[#E9C349] px-3 py-1 bg-[#E9C349]/15 border border-[#E9C349]/30 rounded-full">
-            <Sparkles className="w-3.5 h-3.5" />
             <span>{currentLang === 'en' ? 'Vocational Curriculum' : currentLang === 'am' ? 'የሙያ ማሰልጠኛ ፕሮግራሞች' : 'Prograamota Leenjii Ogummaa'}</span>
           </div>
 

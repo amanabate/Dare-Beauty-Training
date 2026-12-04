@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { 
   GraduationCap, 
-  Sparkles, 
+  Hand, 
   Users, 
   Scissors, 
   Briefcase, 
@@ -21,7 +21,7 @@ export const Features: React.FC<FeaturesProps> = ({ currentLang }) => {
   const getIcon = (iconName: string) => {
     switch (iconName) {
       case 'GraduationCap': return <GraduationCap className="w-6 h-6 text-[#D4AF37]" />;
-      case 'Sparkles': return <Sparkles className="w-6 h-6 text-[#D4AF37]" />;
+      case 'Hand': return <Hand className="w-6 h-6 text-[#D4AF37]" />;
       case 'Users': return <Users className="w-6 h-6 text-[#D4AF37]" />;
       case 'Scissors': return <Scissors className="w-6 h-6 text-[#D4AF37]" />;
       case 'Briefcase': return <Briefcase className="w-6 h-6 text-[#D4AF37]" />;
@@ -38,7 +38,6 @@ export const Features: React.FC<FeaturesProps> = ({ currentLang }) => {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-[#A08000] dark:text-[#D4AF37] mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
             <span>{currentLang === 'en' ? 'The Dare Advantage' : currentLang === 'am' ? 'የደሬ ኢንስቲትዩት ብልጫዎች' : 'Caalmaya Dhaabbata Dare'}</span>
           </div>
 

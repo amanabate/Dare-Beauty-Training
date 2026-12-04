@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CheckCircle2, UserCheck, X, Sparkles, Database } from 'lucide-react';
+import { CheckCircle2, UserCheck, X, Database } from 'lucide-react';
 
 export interface AttendanceSuccessModalProps {
   open: boolean;
@@ -123,9 +123,6 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
                   <div className="relative inline-flex items-center justify-center">
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/20">
                       <CheckCircle2 className="w-9 h-9 text-emerald-400 animate-pulse" />
-                    </div>
-                    <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-[#E9C349] text-black flex items-center justify-center shadow-md">
-                      <Sparkles className="w-3.5 h-3.5 fill-black" />
                     </div>
                   </div>
 

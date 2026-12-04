@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ChevronDown, Sparkles, HelpCircle } from 'lucide-react';
+import { ChevronDown, HelpCircle } from 'lucide-react';
 import { faqData } from '../../data/instituteData';
 import { Language } from '../../types';
 
@@ -22,7 +22,6 @@ export const FAQ: React.FC<FAQProps> = ({ currentLang }) => {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-[#A08000] dark:text-[#D4AF37] mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
             <span>{currentLang === 'en' ? 'Frequently Asked Questions' : currentLang === 'am' ? 'ተደጋግመው የሚጠየቁ ጥያቄዎች' : 'Gaaffilee Yeroo Baay\'ee Gaafataman'}</span>
           </div>
 

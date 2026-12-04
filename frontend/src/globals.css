@@ -225,3 +225,14 @@ html[data-theme="light"] {
   inset: 0;
   background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.45) 100%);
 }
+
+/* Phones & tablets: tables with 5+ columns inside a horizontal scroller keep a readable
+   width and scroll sideways instead of squeezing every cell. */
+@media (max-width: 1023px) {
+  .overflow-x-auto > table:has(thead th:nth-child(5)) {
+    min-width: 40rem;
+  }
+  .overflow-x-auto > table thead th {
+    white-space: nowrap;
+  }
+}

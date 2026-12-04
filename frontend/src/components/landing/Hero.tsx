@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Sparkles, ArrowRight, Award, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Award, CheckCircle2 } from 'lucide-react';
 import { Language } from '../../types';
 
 interface HeroProps {
@@ -30,7 +30,6 @@ export const Hero: React.FC<HeroProps> = ({ currentLang, onOpenApply }) => {
             transition={{ duration: 0.6 }}
             className="inline-flex items-center space-x-2 px-4 py-1.5 glass-surface rounded-full mb-6 border-[#E9C349]/30"
           >
-            <Sparkles className="w-4 h-4 text-[#E9C349]" />
             <span className="font-mono text-xs font-semibold tracking-wider uppercase text-[#E9C349]">
               {currentLang === 'en' 
                 ? "Dare Women's & Men's Beauty Training Institute" 

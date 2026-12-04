@@ -13,7 +13,6 @@ import {
   Award, 
   CheckCircle, 
   AlertTriangle, 
-  Sparkles,
   RefreshCw,
   FileSpreadsheet
 } from 'lucide-react';

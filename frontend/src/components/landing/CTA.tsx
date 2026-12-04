@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Sparkles, PhoneCall } from 'lucide-react';
+import { ArrowRight, PhoneCall } from 'lucide-react';
 import { Language } from '../../types';
 
 interface CTAProps {
@@ -23,7 +23,6 @@ export const CTA: React.FC<CTAProps> = ({ currentLang, onOpenApply, onOpenContac
           transition={{ duration: 0.6 }}
         >
           <div className="inline-flex items-center space-x-2 px-4 py-1.5 bg-[#FFF8F0]/10 border border-[#D4AF37] text-[#D4AF37] text-xs font-semibold tracking-widest uppercase mb-6">
-            <Sparkles className="w-3.5 h-3.5" />
             <span>
               {currentLang === 'en' 
                 ? 'Your Beauty Career Begins Here' 

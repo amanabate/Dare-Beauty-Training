@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, Maximize2, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Maximize2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { galleryItems } from '../../data/instituteData';
 import { GalleryItem, Language } from '../../types';
 
@@ -52,7 +52,6 @@ export const Gallery: React.FC<GalleryProps> = ({ currentLang }) => {
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-[#A08000] dark:text-[#D4AF37] mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
             <span>{currentLang === 'en' ? 'Academy Showcase' : currentLang === 'am' ? 'የተቋሙ ምስሎች' : 'Mul\'isa Dhaabbataa'}</span>
           </div>
 

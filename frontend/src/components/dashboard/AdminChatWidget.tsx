@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Send, Sparkles, Bot, User, RefreshCw, Copy, Check } from 'lucide-react';
+import { X, Send, MessageCircle, Bot, User, RefreshCw, Copy, Check } from 'lucide-react';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -388,7 +388,7 @@ export const AdminChatWidget: React.FC<AdminChatWidgetProps> = ({ userRole = 'gu
         <AnimatePresence mode="wait">
           {isOpen
             ? <motion.div key="x"  initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate:  90, opacity: 0 }} transition={{ duration: 0.18 }}><X className="w-6 h-6" /></motion.div>
-            : <motion.div key="sp" initial={{ rotate:  90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.18 }}><Sparkles className="w-6 h-6 fill-current" /></motion.div>
+            : <motion.div key="sp" initial={{ rotate:  90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.18 }}><MessageCircle className="w-6 h-6" /></motion.div>
           }
         </AnimatePresence>
 

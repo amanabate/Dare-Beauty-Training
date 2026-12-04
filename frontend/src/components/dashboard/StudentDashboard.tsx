@@ -22,7 +22,6 @@ import {
   FileText,
   ChevronRight,
   ShieldCheck,
-  Sparkles,
   Sun,
   Moon,
   Globe,
@@ -43,6 +42,7 @@ import {
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
+import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import { INITIAL_ASSESSMENTS, PracticalAssessment, scoreToCompetency, avgScore } from './InstructorDashboard';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line
@@ -134,6 +134,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   onLogout,
 }) => {
   const [activeTab, setActiveTab] = useState<StudentTab>('overview');
+  const sidebar = useMobileSidebar();
   const [profilePhoto, setProfilePhoto] = useState<string>(STUDENT_DATA.photo);
   const [editPhone, setEditPhone] = useState(STUDENT_DATA.phone);
   const [editEmail, setEditEmail] = useState(STUDENT_DATA.email);
@@ -291,28 +292,29 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-[var(--bg-base)]/95 backdrop-blur-md flex flex-col font-sans text-[var(--text-primary)] overflow-hidden">
       {/* Top Header Bar */}
-      <header className="bg-[var(--bg-panel)] border-b border-[#E9C349]/30 px-6 py-3 flex items-center justify-between shrink-0">
-        <div className="flex items-center space-x-3">
+      <header className="bg-[var(--bg-panel)] border-b border-[#E9C349]/30 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <SidebarToggle open={sidebar.open} onToggle={sidebar.toggle} />
           <img
               src="/images/dareLogo.jpeg"
               alt="Dare Institute Logo"
-              className="w-10 h-10 rounded-full object-cover border border-[#E9C349]/40 shadow-lg shrink-0"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border border-[#E9C349]/40 shadow-lg shrink-0"
             />
-          <div>
-            <h1 className="text-base font-serif font-bold text-[var(--text-primary)] tracking-wide flex items-center gap-2">
+          <div className="min-w-0">
+            <h1 className="hidden sm:flex text-base font-serif font-bold text-[var(--text-primary)] tracking-wide items-center gap-2 truncate">
               Dare Beauty Institute
-              <span className="px-2 py-0.5 rounded-full bg-[#E9C349]/20 text-[#E9C349] font-mono text-[10px] font-bold uppercase border border-[#E9C349]/30">
+              <span className="hidden md:inline px-2 py-0.5 rounded-full bg-[#E9C349]/20 text-[#E9C349] font-mono text-[10px] font-bold uppercase border border-[#E9C349]/30">
                 {t.title}
               </span>
             </h1>
-            <p className="text-[11px] text-[var(--text-secondary)]">
+            <p className="hidden sm:block text-[11px] text-[var(--text-secondary)] truncate">
               ደሬ የሴቶች እና የወንዶች የውበት ሙያ ማሰልጠኛ ተቋም
             </p>
           </div>
         </div>
 
         {/* Top Controls & Theme Switcher */}
-        <div className="flex items-center space-x-3 text-xs">
+        <div className="flex items-center gap-1.5 sm:gap-3 text-xs shrink-0">
           <DashboardLangDropdown currentLang={currentLang} onChangeLang={onChangeLang} />
 
           <button
@@ -336,7 +338,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       {/* Main Layout Container */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Navigation Sidebar */}
-        <aside className="w-64 bg-[var(--bg-sidebar)] border-r border-[var(--border-default)] flex flex-col justify-between shrink-0 overflow-y-auto p-3">
+        <SidebarBackdrop open={sidebar.open} onClose={sidebar.close} />
+        <aside className={sidebarClasses(sidebar.open)} onClick={sidebar.closeOnNavigate}>
           <div className="space-y-1">
             {/* Student Mini Avatar Card */}
             <div className="p-3 mb-3 rounded-2xl bg-[var(--bg-panel)] border border-[#E9C349]/30 flex items-center space-x-3">
@@ -455,13 +458,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         </aside>
 
         {/* Right Main Content Pane */}
-        <main className="flex-1 bg-[var(--bg-card)] text-[var(--text-primary)] overflow-y-auto p-6">
+        <main className="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
               {/* Welcome Card */}
-              <div className="p-6 rounded-3xl bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-panel)] to-[var(--bg-base)] border border-[#E9C349]/40 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
-                <div className="flex items-center space-x-5">
+              <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-panel)] to-[var(--bg-base)] border border-[#E9C349]/40 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 sm:gap-5 text-center sm:text-left w-full md:w-auto">
                   <img
                     src={profilePhoto}
                     alt={STUDENT_DATA.fullName}
@@ -469,14 +472,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   />
                   <div>
                     <div className="inline-flex items-center space-x-2 text-[#E9C349] text-xs font-mono font-bold uppercase tracking-widest mb-1">
-                      <Sparkles className="w-3.5 h-3.5" />
                       <span>{t.welcome}, {STUDENT_DATA.fullName}</span>
                     </div>
                     <h2 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)]">
                       {STUDENT_DATA.program}
                     </h2>
-                    <p className="text-xs text-[var(--text-secondary)] mt-1 flex items-center gap-2">
-                      <span>{t.regNo} <strong className="text-[var(--text-primary)] font-mono">{STUDENT_DATA.id}</strong></span>
+                    <p className="text-xs text-[var(--text-secondary)] mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1">
+                      <span className="whitespace-nowrap">{t.regNo} <strong className="text-[var(--text-primary)] font-mono">{STUDENT_DATA.id}</strong></span>
                       <span>•</span>
                       <span>{STUDENT_DATA.duration}</span>
                       <span>•</span>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router';
-import { Lock, Mail, Eye, EyeOff, ArrowRight, Sparkles, ArrowLeft } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useAuthPage, DEMO_USERS } from './useAuth';
 
 export function SignInPage() {
