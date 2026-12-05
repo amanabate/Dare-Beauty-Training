@@ -381,7 +381,7 @@ export const AdminChatWidget: React.FC<AdminChatWidgetProps> = ({ userRole = 'gu
         aria-label="Open Dare AI Assistant"
         className={`w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 relative ${
           isOpen
-            ? 'bg-[#111] text-gold-ink border-2 border-gold'
+            ? 'bg-[var(--bg-panel)] text-gold-ink border-2 border-gold'
             : 'bg-gradient-to-tr from-gold via-gold to-gold-light text-black shadow-[0_4px_25px_rgba(212,175,55,0.5)]'
         }`}
       >
@@ -432,11 +432,11 @@ export const AdminChatWidget: React.FC<AdminChatWidgetProps> = ({ userRole = 'gu
               </div>
               <div className="flex items-center gap-1">
                 <button onClick={handleClear} title="Clear chat"
-                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-gold-ink hover:bg-white/10 transition-all">
+                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-gold-ink hover:bg-hover transition-all">
                   <RefreshCw className="w-4 h-4" />
                 </button>
                 <button onClick={() => setIsOpen(false)} title="Close"
-                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-all">
+                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all">
                   <X className="w-4 h-4" />
                 </button>
               </div>

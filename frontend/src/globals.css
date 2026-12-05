@@ -56,6 +56,10 @@
   --color-warning: var(--status-warning);
   --color-danger: var(--status-danger);
   --color-info: var(--status-info);
+  --color-inset: var(--bg-inset);
+  --color-hover: var(--bg-hover);
+  --color-hover-strong: var(--bg-hover-strong);
+  --color-overlay: var(--overlay-modal-bg);
 }
 
 :root, html[data-theme="dark"] {
@@ -95,6 +99,13 @@
   --status-warning: #ffb900;
   --status-danger: #ff6467;
   --status-info: #51a2ff;
+  /* Inset wells, hover fills and card lift: theme-aware so nothing turns into
+     a black patch (or vanishes) when switching to light. */
+  --bg-inset: rgba(0, 0, 0, 0.35);
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-hover-strong: rgba(255, 255, 255, 0.16);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6);
+
 }
 
 html[data-theme="navy"] {
@@ -128,6 +139,13 @@ html[data-theme="navy"] {
   --status-warning: #ffb900;
   --status-danger: #ff6467;
   --status-info: #51a2ff;
+  /* Inset wells, hover fills and card lift: theme-aware so nothing turns into
+     a black patch (or vanishes) when switching to light. */
+  --bg-inset: rgba(0, 0, 0, 0.30);
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-hover-strong: rgba(255, 255, 255, 0.16);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6);
+
 }
 
 html[data-theme="forest"] {
@@ -161,6 +179,13 @@ html[data-theme="forest"] {
   --status-warning: #ffb900;
   --status-danger: #ff6467;
   --status-info: #51a2ff;
+  /* Inset wells, hover fills and card lift: theme-aware so nothing turns into
+     a black patch (or vanishes) when switching to light. */
+  --bg-inset: rgba(0, 0, 0, 0.30);
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-hover-strong: rgba(255, 255, 255, 0.16);
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px -12px rgba(0,0,0,0.6);
+
 }
 
 html[data-theme="light"] {
@@ -194,6 +219,13 @@ html[data-theme="light"] {
   --status-warning: #a63f00;
   --status-danger: #c10007;
   --status-info: #1447e6;
+  /* Inset wells, hover fills and card lift: theme-aware so nothing turns into
+     a black patch (or vanishes) when switching to light. */
+  --bg-inset: rgba(122, 95, 0, 0.05);
+  --bg-hover: rgba(17, 17, 17, 0.05);
+  --bg-hover-strong: rgba(17, 17, 17, 0.10);
+  --shadow-card: 0 1px 2px rgba(17,17,17,0.04), 0 8px 24px -14px rgba(122,95,0,0.18);
+
 }
 
 @layer base {
@@ -335,6 +367,10 @@ html[data-theme="light"] {
   background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.45) 100%);
 }
 
+html[data-theme="light"] .bg-vignette {
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(122, 95, 0, 0.06) 100%);
+}
+
 /* Phones & tablets: tables with 5+ columns inside a horizontal scroller keep a readable
    width and scroll sideways instead of squeezing every cell. */
 @media (max-width: 1023px) {
@@ -343,5 +379,36 @@ html[data-theme="light"] {
   }
   .overflow-x-auto > table thead th {
     white-space: nowrap;
+  }
+}
+
+/* ── Smooth theme switching ──────────────────────────────────────────────
+   Preferred: a circular reveal from the toggle (View Transitions API, driven
+   from ThemeProvider). Fallback: while html.theme-switching is set, every
+   element cross-fades its colours instead of snapping. */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow, outline-color !important;
+  transition-duration: 320ms !important;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition-delay: 0s !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching,
+  html.theme-switching * {
+    transition: none !important;
   }
 }

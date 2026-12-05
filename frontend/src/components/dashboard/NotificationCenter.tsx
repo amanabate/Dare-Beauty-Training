@@ -203,7 +203,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.96 }}
               transition={{ duration: 0.2 }}
-              className="absolute right-0 mt-3 w-80 sm:w-96 bg-[#FAFAFA] dark:bg-[var(--bg-panel)] border border-gold/40 rounded-3xl shadow-2xl z-50 overflow-hidden flex flex-col max-h-[520px]"
+              className="absolute right-0 mt-3 w-80 sm:w-96 bg-[var(--bg-panel)] border border-gold/40 rounded-3xl shadow-2xl z-50 overflow-hidden flex flex-col max-h-[520px]"
             >
               {/* Header */}
               <div className="bg-[var(--bg-base)] p-4 text-[var(--text-primary)] border-b border-gold/30 flex items-center justify-between shrink-0">
@@ -226,7 +226,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 <div className="flex items-center space-x-1">
                   <button
                     onClick={handleSimulateAlert}
-                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-gold-ink text-[10px] font-mono flex items-center space-x-1 transition-all"
+                    className="p-1.5 rounded-lg bg-hover hover:bg-hover-strong text-gold-ink text-[10px] font-mono flex items-center space-x-1 transition-all"
                     title="Simulate incoming alert"
                   >
                     <Plus className="w-3 h-3" />
@@ -234,7 +234,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   </button>
                   <button
                     onClick={() => setIsOpen(false)}
-                    className="p-1.5 rounded-lg bg-white/10 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
+                    className="p-1.5 rounded-lg bg-hover text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -286,7 +286,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                           : 'bg-gold/5 dark:bg-gold/10 border border-gold/20'
                       }`}
                     >
-                      <div className="p-2 rounded-xl bg-black/5 dark:bg-white/5 shrink-0 mt-0.5">
+                      <div className="p-2 rounded-xl bg-[var(--bg-glass)] shrink-0 mt-0.5">
                         {getTypeIcon(notif.type)}
                       </div>
 
@@ -307,7 +307,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                       </div>
 
                       {/* Quick item actions */}
-                      <div className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center space-x-1 bg-black/60 backdrop-blur-md p-1 rounded-lg text-[var(--text-primary)]">
+                      <div className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center space-x-1 bg-[var(--bg-panel)]/95 border border-[var(--border-default)] shadow-md backdrop-blur-md p-1 rounded-lg text-[var(--text-primary)]">
                         {!notif.isRead && (
                           <button
                             onClick={() => markAsRead(notif.id)}
@@ -381,7 +381,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <p className="text-xs text-gray-200 mt-1 leading-snug">
+              <p className="text-xs text-[var(--text-primary)] mt-1 leading-snug">
                 {toastNotification.message}
               </p>
             </div>

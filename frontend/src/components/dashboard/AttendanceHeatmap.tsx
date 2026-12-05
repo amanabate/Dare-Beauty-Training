@@ -863,7 +863,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                             ref={isEditing ? (el) => { if (el) (editAnchorRef as React.MutableRefObject<HTMLDivElement | null>).current = el; } : undefined}
                             className={`relative rounded-sm cursor-pointer transition-all
                               ${STATUS_CELL_CLASS[rec.status]}
-                              ${isHovered ? 'ring-2 ring-white/80 z-10 scale-125' : 'hover:scale-110'}
+                              ${isHovered ? 'ring-2 ring-gold-ink z-10 scale-125' : 'hover:scale-110'}
                               ${isEditing ? 'ring-2 ring-gold z-30 scale-125' : ''}
                             `}
                             style={{ width: '16px', height: '16px', flexShrink: 0 }}

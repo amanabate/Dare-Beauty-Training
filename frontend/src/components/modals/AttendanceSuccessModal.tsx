@@ -159,7 +159,7 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
                       {t.summaryTitle}
                     </div>
                     <div className="grid grid-cols-4 gap-2 text-center">
-                      <div className="p-2 rounded-xl bg-white/5 border border-white/5">
+                      <div className="p-2 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)]">
                         <div className="text-base font-bold text-[var(--text-primary)]">{totalStudents}</div>
                         <div className="text-[10px] text-[var(--text-muted)] font-medium">{t.total}</div>
                       </div>

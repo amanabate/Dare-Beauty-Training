@@ -502,7 +502,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
           <button
             onClick={() => onChangeTheme(themeMode === 'light' ? 'dark' : 'light')}
-            className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[var(--text-secondary)] transition-all border border-[var(--border-default)]"
+            className="p-1.5 rounded-xl bg-[var(--bg-glass)] hover:bg-hover text-[var(--text-secondary)] transition-all border border-[var(--border-default)]"
             title="Toggle Light/Dark Theme"
           >
             {themeMode === 'light' ? <Sun className="w-4 h-4 text-warning" /> : <Moon className="w-4 h-4 text-gold-ink" />}
@@ -525,7 +525,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
         <aside className={sidebarClasses(sidebar.open)} onClick={sidebar.closeOnNavigate}>
           <div className="space-y-1">
             {/* Instructor Mini Card */}
-            <div className="p-3 mb-3 rounded-2xl bg-[var(--bg-panel)] border border-gold/30 flex items-center space-x-3">
+            <div className="p-3 mb-3 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-gold/30 flex items-center space-x-3">
               <img
                 src={INSTRUCTOR_DATA.photo}
                 alt={INSTRUCTOR_DATA.name}
@@ -538,7 +538,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
             </div>
 
             <div className="px-3 py-1 text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest font-bold">
-              Faculty Management
+              Main
             </div>
 
             <button
@@ -550,7 +550,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               }`}
             >
               <UserCheck className="w-4 h-4" />
-              <span>Instructor Overview</span>
+              <span>Overview</span>
             </button>
 
             <button
@@ -562,7 +562,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               }`}
             >
               <Calendar className="w-4 h-4" />
-              <span>Class Timetable</span>
+              <span>Timetable</span>
             </button>
 
             <button
@@ -574,8 +574,8 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               }`}
             >
               <Users className="w-4 h-4" />
-              <span>Assigned Students</span>
-              <span className="ml-auto font-mono text-[10px] bg-white/10 px-2 py-0.5 rounded-full">{INSTRUCTOR_DATA.totalStudents}</span>
+              <span>Students</span>
+              <span className="ml-auto font-mono text-[10px] bg-hover px-2 py-0.5 rounded-full">{INSTRUCTOR_DATA.totalStudents}</span>
             </button>
 
             <button
@@ -587,7 +587,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               }`}
             >
               <CalendarCheck className="w-4 h-4" />
-              <span>Take Daily Attendance</span>
+              <span>Attendance</span>
             </button>
 
             <button
@@ -599,7 +599,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               }`}
             >
               <Award className="w-4 h-4" />
-              <span>Record Practical Grades</span>
+              <span>Grades</span>
             </button>
 
             <button
@@ -611,7 +611,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               }`}
             >
               <Plus className="w-4 h-4" />
-              <span>Add Assessment</span>
+              <span>Assessments</span>
             </button>
 
             <button
@@ -623,7 +623,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               }`}
             >
               <BookOpen className="w-4 h-4" />
-              <span>Assigned Programs</span>
+              <span>Programs</span>
             </button>
 
             <button
@@ -635,7 +635,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               }`}
             >
               <BarChart3 className="w-4 h-4" />
-              <span>Performance Reports</span>
+              <span>Reports</span>
             </button>
 
           </div>
@@ -653,7 +653,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               <span>Settings</span>
             </button>
             
-            <div className="p-3 rounded-2xl bg-white/5 border border-[var(--border-default)] flex items-center space-x-3">
+            <div className="p-3 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-default)] flex items-center space-x-3">
               <img
                 src="/images/dareLogo.jpeg"
                 alt="Dare"
@@ -706,25 +706,25 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
               {/* Quick Metrics */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
+                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
                   <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Assigned Students</span>
                   <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">{INSTRUCTOR_DATA.totalStudents}</div>
                   <span className="text-[10px] text-success font-bold">Across 2 Tracks</span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
+                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
                   <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Today's Classes</span>
                   <div className="text-2xl font-mono font-bold text-gold-ink mt-1">{TODAY_CLASSES.length} Sessions</div>
                   <span className="text-[10px] text-[var(--text-secondary)]">1 Completed • 2 Pending</span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
+                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
                   <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Pending Attendance</span>
                   <div className="text-2xl font-mono font-bold text-warning mt-1">{INSTRUCTOR_DATA.pendingAttendance} Session</div>
                   <span className="text-[10px] text-warning font-bold">Needs Submission</span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
+                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
                   <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Pending Grade Reviews</span>
                   <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">{INSTRUCTOR_DATA.pendingGrades} Submissions</div>
                   <span className="text-[10px] text-[var(--text-secondary)]">Practical Evaluations</span>
@@ -732,7 +732,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               </div>
 
               {/* Today's Schedule List */}
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
+              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-4">
                 <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center justify-between">
                   <span>Today's Live Teaching Schedule</span>
                   <span className="text-xs font-mono text-gold-ink">August 05, 2026</span>
@@ -772,12 +772,12 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
           {/* TAB 2: SCHEDULE */}
           {activeTab === 'schedule' && (
             <div className="space-y-6">
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
+              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-4">
                 <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Weekly Faculty Timetable & Studio Allocations</h2>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-black/50 text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
+                      <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
                         <th className="p-3">Day</th>
                         <th className="p-3">Morning Shift (8:30 - 12:30)</th>
                         <th className="p-3">Afternoon Shift (2:00 - 5:00)</th>
@@ -786,7 +786,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
                       {WEEKLY_TIMETABLE.map((row, i) => (
-                        <tr key={i} className="hover:bg-white/5">
+                        <tr key={i} className="hover:bg-hover">
                           <td className="p-3 font-bold text-gold-ink font-serif">{row.day}</td>
                           <td className="p-3 text-[var(--text-primary)] font-semibold">{row.morning}</td>
                           <td className="p-3 text-[var(--text-secondary)]">{row.afternoon}</td>
@@ -815,7 +815,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     placeholder="Search student by name or ID..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="bg-black/50 text-xs px-3 py-2 rounded-xl border border-[var(--border-default)] text-[var(--text-primary)] placeholder-gray-400 outline-none focus:border-gold"
+                    className="bg-[var(--bg-input)] text-xs px-3 py-2 rounded-xl border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-gold"
                   />
                   <button
                     onClick={() => exportToCSV('Assigned_Students_List', ['ID', 'Name', 'Course', 'Shift', 'Attendance', 'Competency'], filteredStudents.map(s => [s.id, s.name, s.course, s.shift, `${s.attendanceRate}%`, s.competency]))}
@@ -830,7 +830,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="bg-black/50 text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
+                    <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
                       <th className="p-3">ID</th>
                       <th className="p-3">Student Name</th>
                       <th className="p-3">Course Program</th>
@@ -842,7 +842,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {filteredStudents.map(s => (
-                      <tr key={s.id} className="hover:bg-white/5">
+                      <tr key={s.id} className="hover:bg-hover">
                         <td className="p-3 font-mono text-gold-ink font-bold">{s.id}</td>
                         <td className="p-3 font-semibold text-[var(--text-primary)]">{s.name}</td>
                         <td className="p-3 text-[var(--text-secondary)]">{s.course}</td>
@@ -853,7 +853,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                           </span>
                         </td>
                         <td className="p-3">
-                          <span className="px-2 py-0.5 rounded-full bg-white/10 text-[var(--text-primary)] text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-hover text-[var(--text-primary)] text-[10px] font-bold">
                             {s.competency}
                           </span>
                         </td>
@@ -888,7 +888,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                 role="instructor"
               />
 
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
+              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-4">
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
                   <div>
                     <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Daily Practical Lab Attendance Entry</h2>
@@ -910,19 +910,19 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                       <div className="flex items-center space-x-2">
                         <button
                           onClick={() => handleMarkAttendance(s.id, 'Present')}
-                          className={`px-3 py-1 rounded-lg font-bold transition-all ${s.todayAttendance === 'Present' ? 'bg-emerald-500 text-black' : 'bg-white/5 text-[var(--text-secondary)]'}`}
+                          className={`px-3 py-1 rounded-lg font-bold transition-all ${s.todayAttendance === 'Present' ? 'bg-emerald-500 text-black' : 'bg-[var(--bg-glass)] text-[var(--text-secondary)]'}`}
                         >
                           Present
                         </button>
                         <button
                           onClick={() => handleMarkAttendance(s.id, 'Late')}
-                          className={`px-3 py-1 rounded-lg font-bold transition-all ${s.todayAttendance === 'Late' ? 'bg-amber-500 text-black' : 'bg-white/5 text-[var(--text-secondary)]'}`}
+                          className={`px-3 py-1 rounded-lg font-bold transition-all ${s.todayAttendance === 'Late' ? 'bg-amber-500 text-black' : 'bg-[var(--bg-glass)] text-[var(--text-secondary)]'}`}
                         >
                           Late
                         </button>
                         <button
                           onClick={() => handleMarkAttendance(s.id, 'Absent')}
-                          className={`px-3 py-1 rounded-lg font-bold transition-all ${s.todayAttendance === 'Absent' ? 'bg-red-500 text-[var(--text-primary)]' : 'bg-white/5 text-[var(--text-secondary)]'}`}
+                          className={`px-3 py-1 rounded-lg font-bold transition-all ${s.todayAttendance === 'Absent' ? 'bg-red-500 text-white' : 'bg-[var(--bg-glass)] text-[var(--text-secondary)]'}`}
                         >
                           Absent
                         </button>
@@ -1018,7 +1018,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                           comp === 'Competent'             ? 'text-gold-ink   bg-gold/10   border-gold/30'   :
                                                             'text-danger      bg-red-500/10      border-red-500/30';
                         return (
-                          <div key={s.id} className="p-5 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4 flex flex-col">
+                          <div key={s.id} className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-4 flex flex-col">
                             {/* Student header */}
                             <div className="flex items-start justify-between gap-2">
                               <div>
@@ -1084,7 +1084,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
                   {/* Rows View - Table Format */}
                   {gradeViewMode === 'rows' && (
-                    <div className="p-5 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] overflow-x-auto">
+                    <div className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] overflow-x-auto">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-[var(--border-default)]">
@@ -1202,7 +1202,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     </div>
 
                     {/* Score progress bar */}
-                    <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-2">
+                    <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-2">
                       <div className="flex justify-between text-xs font-mono mb-1">
                         <span className="text-[var(--text-secondary)]">Overall Progress</span>
                         <span className="font-bold text-gold-ink">{avg}% / 100%</span>
@@ -1221,7 +1221,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     </div>
 
                     {/* Add button + table */}
-                    <div className="p-5 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
+                    <div className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-4">
                       <div className="flex items-center justify-between">
                         <h4 className="font-serif font-bold text-[var(--text-primary)] text-sm">
                           Assessment Records <span className="text-[var(--text-muted)] font-mono font-normal text-xs">({mine.length})</span>
@@ -1393,7 +1393,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               </div>
 
               {/* Student Scores Card */}
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
+              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-4">
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
                   <div>
                     <h3 className="font-bold text-[var(--text-primary)] text-sm">Enter Scores for Each Student</h3>
@@ -1492,7 +1492,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
           {activeTab === 'settings' && (
             <div className="max-w-4xl mx-auto space-y-6">
               {/* Profile Settings Card */}
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-6">
+              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-6">
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
                   <div>
                     <h2 className="text-xl font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
@@ -1537,7 +1537,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               </div>
 
               {/* Change Password Card */}
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-6">
+              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-6">
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
                   <div>
                     <h2 className="text-xl font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
@@ -1630,7 +1630,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                         setNewPassword('');
                         setConfirmPassword('');
                       }}
-                      className="px-5 py-2.5 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-default)] text-[var(--text-secondary)] font-bold text-xs hover:bg-white/10 transition-all"
+                      className="px-5 py-2.5 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-default)] text-[var(--text-secondary)] font-bold text-xs hover:bg-hover transition-all"
                     >
                       Cancel
                     </button>
@@ -1660,11 +1660,11 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
           {/* TAB 9: PROGRAMS */}
           {activeTab === 'programs' && (
             <div className="space-y-6">
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
+              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-4">
                 <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Assigned Vocational Training Tracks</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {INSTRUCTOR_DATA.assignedCourses.map((c, i) => (
-                    <div key={i} className="p-5 rounded-2xl bg-black/40 border border-gold/30 space-y-2">
+                    <div key={i} className="p-5 rounded-2xl bg-inset border border-gold/30 space-y-2">
                       <span className="px-2 py-0.5 rounded-full bg-gold/20 text-gold-ink font-mono text-[10px] font-bold">
                         Active Track
                       </span>
@@ -1680,7 +1680,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
           {/* TAB 10: REPORTS */}
           {activeTab === 'reports' && (
             <div className="space-y-6">
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
+              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-4">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Faculty Analytics & Performance Summary</h2>
                   <button
@@ -1722,7 +1722,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
           const scoreNum = Number(f.score);
           const isValid = f.unit && f.date && f.score !== '' && scoreNum >= 0 && scoreNum <= Number(f.maxScore);
           return (
-            <div className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-[60] bg-overlay backdrop-blur-sm flex items-center justify-center p-4">
               <motion.div
                 initial={{ scale: 0.95, opacity: 0, y: 10 }}
                 animate={{ scale: 1,    opacity: 1, y: 0  }}
@@ -1874,7 +1874,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
           const target = assessments.find(a => a.id === deleteConfirmId);
           const student = studentsList.find(s => s.id === target?.studentId);
           return (
-            <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="fixed inset-0 z-[60] bg-overlay backdrop-blur-sm flex items-center justify-center p-4">
               <motion.div
                 initial={{ scale: 0.92, opacity: 0 }}
                 animate={{ scale: 1,    opacity: 1 }}

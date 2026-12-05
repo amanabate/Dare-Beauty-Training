@@ -173,11 +173,11 @@ function badge(status: string): string {
     'Pending':              'bg-amber-500/15 text-warning border border-amber-500/25',
     'Pending Verification': 'bg-blue-500/15 text-info border border-blue-500/25',
     'Rejected':             'bg-red-500/15 text-danger border border-red-500/25',
-    'Cancelled':            'bg-zinc-500/15 text-zinc-400 border border-zinc-500/25',
+    'Cancelled':            'bg-hover text-[var(--text-muted)] border border-[var(--border-default)]',
     'Paid':                 'bg-emerald-500/15 text-success border border-emerald-500/25',
     'Overdue (student)':    'bg-red-500/15 text-danger border border-red-500/25',
   };
-  return m[status] ?? 'bg-white/10 text-white/60 border border-white/10';
+  return m[status] ?? 'bg-hover text-[var(--text-muted)] border border-[var(--border-default)]';
 }
 
 const PAYMENT_METHODS = ['Cash', 'Telebirr', 'Bank Transfer', 'CBE Birr', 'Awash Bank', 'Dashen Bank', 'Other'];
@@ -511,8 +511,8 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
   type TabDef = { id: FinanceTab; label: string; icon: React.ReactNode; alertCount?: number };
   const tabs: TabDef[] = [
     { id: 'overview',            label: 'Overview',            icon: <DollarSign className="w-3.5 h-3.5" /> },
-    { id: 'instructor-payments', label: 'Instructor Payments', icon: <Users className="w-3.5 h-3.5" />,  alertCount: totals.pendingInstrCount + totals.overdueInstrCount },
-    { id: 'student-payments',    label: 'Student Payments',    icon: <BookOpen className="w-3.5 h-3.5" />, alertCount: totals.pendingStudentCount },
+    { id: 'instructor-payments', label: 'Payroll',             icon: <Users className="w-3.5 h-3.5" />,  alertCount: totals.pendingInstrCount + totals.overdueInstrCount },
+    { id: 'student-payments',    label: 'Fees',                icon: <BookOpen className="w-3.5 h-3.5" />, alertCount: totals.pendingStudentCount },
     { id: 'income',              label: 'Income',              icon: <TrendingUp className="w-3.5 h-3.5" /> },
     { id: 'expenses',            label: 'Expenses',            icon: <TrendingDown className="w-3.5 h-3.5" /> },
     { id: 'reports',             label: 'Reports',             icon: <FileText className="w-3.5 h-3.5" /> },
@@ -554,7 +554,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
       )}
 
       {/* Sub-tab nav */}
-      <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
+      <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
         {tabs.map(t => (
           <button key={t.id} onClick={() => setActiveTab(t.id)}
             className={`relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all
@@ -585,7 +585,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                 { label: 'Student Payments This Month', v: fmt(totals.studentIncomeThisMonth), c: 'text-info',    b: 'border-blue-500/30' },
                 { label: 'Registration Fees This Month',v: fmt(totals.regFeeThisMonth),        c: 'text-gold-ink',   b: 'border-gold/30' },
               ].map(c => (
-                <div key={c.label} className={`p-4 rounded-2xl bg-[var(--bg-panel)] border ${c.b} space-y-1`}>
+                <div key={c.label} className={`p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border ${c.b} space-y-1`}>
                   <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{c.label}</div>
                   <div className={`text-lg font-mono font-bold ${c.c}`}>{c.v}</div>
                 </div>
@@ -604,7 +604,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                 { label: 'Other Expenses This Month',      v: fmt(totals.otherExpThisMonth),    c: 'text-danger',   b: 'border-red-500/30' },
                 { label: 'Total Outgoing This Month',      v: fmt(totals.totalExpThisMonth),    c: 'text-danger',   b: 'border-red-500/20' },
               ].map(c => (
-                <div key={c.label} className={`p-4 rounded-2xl bg-[var(--bg-panel)] border ${c.b} space-y-1`}>
+                <div key={c.label} className={`p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border ${c.b} space-y-1`}>
                   <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{c.label}</div>
                   <div className={`text-lg font-mono font-bold ${c.c}`}>{c.v}</div>
                 </div>
@@ -623,7 +623,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                 { label: 'Total Confirmed Outgoing', v: fmt(totals.totalExpenses), c: 'text-danger',     b: 'border-red-500/30' },
                 { label: 'Net / Remaining Finance',  v: fmt(totals.netBalance),    c: totals.netBalance >= 0 ? 'text-success' : 'text-danger', b: totals.netBalance >= 0 ? 'border-emerald-500/30' : 'border-red-500/30' },
               ].map(c => (
-                <div key={c.label} className={`p-4 rounded-2xl bg-[var(--bg-panel)] border ${c.b} space-y-1`}>
+                <div key={c.label} className={`p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border ${c.b} space-y-1`}>
                   <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{c.label}</div>
                   <div className={`text-xl font-mono font-bold ${c.c}`}>{c.v}</div>
                 </div>
@@ -646,7 +646,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                 { label: 'Due Today (Instr.)',      v: totals.dueTodayInstrCount,  c: 'text-warning' },
                 { label: 'Overdue Instructors',    v: totals.overdueInstrCount,    c: 'text-danger' },
               ].map(c => (
-                <div key={c.label} className="p-3 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-0.5">
+                <div key={c.label} className="p-3 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-0.5">
                   <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{c.label}</div>
                   <div className={`text-2xl font-mono font-bold ${c.c}`}>{c.v}</div>
                 </div>
@@ -725,7 +725,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                   const hasPending = instructorPaymentRecords.some(r => r.instructorId === sched.instructorId && r.status === 'Pending');
 
                   return (
-                    <div key={sched.instructorId} className="rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] overflow-hidden">
+                    <div key={sched.instructorId} className="rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] overflow-hidden">
                       <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         {/* Identity */}
                         <div className="flex items-center gap-3">
@@ -1128,7 +1128,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
             </div>
 
             {/* Filters */}
-            <div className="flex flex-wrap gap-2 p-3 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
+            <div className="flex flex-wrap gap-2 p-3 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
               <select value={reportYear} onChange={e=>setReportYear(Number(e.target.value))}
                 className="px-2.5 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] outline-none">
                 {allYears.map(y=><option key={y} value={y}>{y}</option>)}
@@ -1166,7 +1166,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                 {label:'Outstanding Student Pmts',      v:fmt(outstandingStudent), c:'text-warning', b:'border-amber-500/30'},
                 {label:'Outstanding Instructor Pmts',   v:fmt(outstandingInstr),   c:'text-danger',   b:'border-red-500/30'},
               ].map(c=>(
-                <div key={c.label} className={`p-3 rounded-2xl bg-[var(--bg-panel)] border ${c.b} space-y-1`}>
+                <div key={c.label} className={`p-3 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border ${c.b} space-y-1`}>
                   <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{c.label}</div>
                   <div className={`text-base font-mono font-bold ${c.c}`}>{c.v}</div>
                 </div>
@@ -1236,14 +1236,14 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
         const sched = instructorPaymentSchedules.find(s => s.instructorId === createPayModal);
         if (!sched) return null;
         return (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
             <div className="bg-[var(--bg-panel)] border border-gold/40 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
               <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
                 <div>
                   <h3 className="text-sm font-bold font-serif text-[var(--text-primary)]">Record Instructor Payment</h3>
                   <p className="text-[10px] text-[var(--text-muted)]">{sched.instructorName} — {monthLabel(sched.nextDueDate)}</p>
                 </div>
-                <button onClick={() => setCreatePayModal(null)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-all"><X className="w-4 h-4" /></button>
+                <button onClick={() => setCreatePayModal(null)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all"><X className="w-4 h-4" /></button>
               </div>
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-warning text-xs space-y-1">
                 <div className="font-bold flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" />Two-step process</div>
@@ -1262,7 +1262,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                   <textarea rows={2} value={createPayForm.notes} onChange={e=>setCreatePayForm(f=>({...f,notes:e.target.value}))} className={FC} /></div>
                 <div className="flex gap-2 pt-1">
                   <button type="submit" className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:brightness-110 transition-all">Create Payment Record</button>
-                  <button type="button" onClick={()=>setCreatePayModal(null)} className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-[var(--text-primary)] font-semibold text-xs transition-all">Cancel</button>
+                  <button type="button" onClick={()=>setCreatePayModal(null)} className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all">Cancel</button>
                 </div>
               </form>
             </div>
@@ -1274,14 +1274,14 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
           MODAL: Confirm Instructor Transfer (Step 2 — Confirmed)
           ════════════════════════════════════════════════════ */}
       {confirmPayModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-[var(--bg-panel)] border border-emerald-500/40 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
               <div>
                 <h3 className="text-sm font-bold font-serif text-[var(--text-primary)]">Confirm Payment Transfer</h3>
                 <p className="text-[10px] text-[var(--text-muted)]">{confirmPayModal.instructorName} — {confirmPayModal.periodLabel}</p>
               </div>
-              <button onClick={()=>setConfirmPayModal(null)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-all"><X className="w-4 h-4" /></button>
+              <button onClick={()=>setConfirmPayModal(null)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all"><X className="w-4 h-4" /></button>
             </div>
             <div className="space-y-2 text-xs text-[var(--text-secondary)]">
               <div className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-default)] grid grid-cols-2 gap-2">
@@ -1298,7 +1298,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
               <button onClick={handleConfirmInstructorPayment} className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5">
                 <CheckCircle className="w-4 h-4" /> Yes, Confirm Transfer
               </button>
-              <button onClick={()=>setConfirmPayModal(null)} className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-[var(--text-primary)] font-semibold text-xs transition-all">Cancel</button>
+              <button onClick={()=>setConfirmPayModal(null)} className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all">Cancel</button>
             </div>
           </div>
         </div>
@@ -1308,14 +1308,14 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
           MODAL: Review Student Payment (Approve / Reject)
           ════════════════════════════════════════════════════ */}
       {reviewStudentPayModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-[var(--bg-panel)] border border-gold/40 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
               <div>
                 <h3 className="text-sm font-bold font-serif text-[var(--text-primary)]">Review Student Payment</h3>
                 <p className="text-[10px] text-[var(--text-muted)]">{reviewStudentPayModal.studentName} — {reviewStudentPayModal.paymentMonth}</p>
               </div>
-              <button onClick={()=>{setReviewStudentPayModal(null);setReviewAction(null);}} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-all"><X className="w-4 h-4" /></button>
+              <button onClick={()=>{setReviewStudentPayModal(null);setReviewAction(null);}} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all"><X className="w-4 h-4" /></button>
             </div>
 
             {/* Payment info */}
@@ -1356,7 +1356,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                   <textarea rows={2} value={approveForm.notes} onChange={e=>setApproveForm(f=>({...f,notes:e.target.value}))} className={FC} /></div>
                 <div className="flex gap-2">
                   <button type="submit" className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all">Confirm Approval</button>
-                  <button type="button" onClick={()=>setReviewAction(null)} className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-[var(--text-primary)] text-xs font-semibold transition-all">Back</button>
+                  <button type="button" onClick={()=>setReviewAction(null)} className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] text-xs font-semibold transition-all">Back</button>
                 </div>
               </form>
             )}
@@ -1369,7 +1369,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                   <textarea rows={3} required value={rejectForm.reason} onChange={e=>setRejectForm(f=>({...f,reason:e.target.value}))} placeholder="e.g. Screenshot unclear, wrong amount, duplicate submission…" className={FC} /></div>
                 <div className="flex gap-2">
                   <button type="submit" className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition-all">Confirm Rejection</button>
-                  <button type="button" onClick={()=>setReviewAction(null)} className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-[var(--text-primary)] text-xs font-semibold transition-all">Back</button>
+                  <button type="button" onClick={()=>setReviewAction(null)} className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] text-xs font-semibold transition-all">Back</button>
                 </div>
               </form>
             )}
@@ -1381,11 +1381,11 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
           MODAL: Create Student Payment Record
           ════════════════════════════════════════════════════ */}
       {createStudentPayModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-[var(--bg-panel)] border border-gold/40 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
               <h3 className="text-sm font-bold font-serif text-[var(--text-primary)]">Create Student Payment Record</h3>
-              <button onClick={()=>setCreateStudentPayModal(false)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-all"><X className="w-4 h-4" /></button>
+              <button onClick={()=>setCreateStudentPayModal(false)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all"><X className="w-4 h-4" /></button>
             </div>
             <form onSubmit={handleCreateStudentPayment} className="space-y-3 text-xs">
               <div><label className={LC}>Student <span className="text-danger">*</span></label>
@@ -1399,7 +1399,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                 <input type="month" required value={createStudentPayForm.paymentMonth} onChange={e=>setCreateStudentPayForm(f=>({...f,paymentMonth:e.target.value}))} className={FC} /></div>
               <div className="flex gap-2 pt-1">
                 <button type="submit" className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:brightness-110 transition-all">Create Record</button>
-                <button type="button" onClick={()=>setCreateStudentPayModal(false)} className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-[var(--text-primary)] text-xs font-semibold transition-all">Cancel</button>
+                <button type="button" onClick={()=>setCreateStudentPayModal(false)} className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] text-xs font-semibold transition-all">Cancel</button>
               </div>
             </form>
           </div>
@@ -1410,11 +1410,11 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
           MODAL: Add Manual Income Entry
           ════════════════════════════════════════════════════ */}
       {incomeModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-[var(--bg-panel)] border border-gold/40 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
               <h3 className="text-sm font-bold font-serif text-[var(--text-primary)]">Add Income Entry</h3>
-              <button onClick={()=>setIncomeModalOpen(false)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-all"><X className="w-4 h-4" /></button>
+              <button onClick={()=>setIncomeModalOpen(false)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all"><X className="w-4 h-4" /></button>
             </div>
             <form onSubmit={handleAddIncomeSubmit} className="space-y-3 text-xs">
               <div><label className={LC}>Type <span className="text-danger">*</span></label>
@@ -1439,7 +1439,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                 <textarea rows={2} value={incomeForm.notes} onChange={e=>setIncomeForm(f=>({...f,notes:e.target.value}))} className={FC} /></div>
               <div className="flex gap-2 pt-1">
                 <button type="submit" className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all">Save Income</button>
-                <button type="button" onClick={()=>setIncomeModalOpen(false)} className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-[var(--text-primary)] text-xs font-semibold transition-all">Cancel</button>
+                <button type="button" onClick={()=>setIncomeModalOpen(false)} className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] text-xs font-semibold transition-all">Cancel</button>
               </div>
             </form>
           </div>
@@ -1450,11 +1450,11 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
           MODAL: Add Manual Expense Entry
           ════════════════════════════════════════════════════ */}
       {expenseModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-[var(--bg-panel)] border border-gold/40 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
               <h3 className="text-sm font-bold font-serif text-[var(--text-primary)]">Add Expense Entry</h3>
-              <button onClick={()=>setExpenseModalOpen(false)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-white/10 transition-all"><X className="w-4 h-4" /></button>
+              <button onClick={()=>setExpenseModalOpen(false)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all"><X className="w-4 h-4" /></button>
             </div>
             <form onSubmit={handleAddExpenseSubmit} className="space-y-3 text-xs">
               <div><label className={LC}>Type <span className="text-danger">*</span></label>
@@ -1489,7 +1489,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                 <textarea rows={2} value={expenseForm.notes} onChange={e=>setExpenseForm(f=>({...f,notes:e.target.value}))} className={FC} /></div>
               <div className="flex gap-2 pt-1">
                 <button type="submit" className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition-all">Save Expense</button>
-                <button type="button" onClick={()=>setExpenseModalOpen(false)} className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-[var(--text-primary)] text-xs font-semibold transition-all">Cancel</button>
+                <button type="button" onClick={()=>setExpenseModalOpen(false)} className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] text-xs font-semibold transition-all">Cancel</button>
               </div>
             </form>
           </div>

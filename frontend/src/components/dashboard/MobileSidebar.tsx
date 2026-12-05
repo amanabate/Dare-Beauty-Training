@@ -47,7 +47,7 @@ export function SidebarToggle({ open, onToggle }: { open: boolean; onToggle: () 
       onClick={onToggle}
       aria-label={open ? 'Close menu' : 'Open menu'}
       aria-expanded={open}
-      className="lg:hidden p-2 -ml-1 rounded-xl bg-white/5 hover:bg-white/10 text-[var(--text-primary)] border border-[var(--border-default)] shrink-0"
+      className="lg:hidden p-2 -ml-1 rounded-xl bg-[var(--bg-glass)] hover:bg-hover text-[var(--text-primary)] border border-[var(--border-default)] shrink-0"
     >
       {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
     </button>
@@ -57,5 +57,5 @@ export function SidebarToggle({ open, onToggle }: { open: boolean; onToggle: () 
 /** Dimmed overlay behind the open drawer; tapping it closes the drawer. */
 export function SidebarBackdrop({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open) return null;
-  return <div className="fixed inset-0 z-[65] bg-black/60 backdrop-blur-[2px] lg:hidden" onClick={onClose} aria-hidden />;
+  return <div className="fixed inset-0 z-[65] bg-overlay backdrop-blur-[2px] lg:hidden" onClick={onClose} aria-hidden />;
 }
