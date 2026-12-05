@@ -15,7 +15,7 @@ class UserResource extends JsonResource
             'fullName' => $this->full_name,
             'email' => $this->email,
             'role' => $this->role,
-            'phone' => $this->whenNotNull($this->phone),
+            'phone' => $this->phone,
             'programEnrolled' => $this->whenNotNull($this->program_enrolled),
             'joinedDate' => $this->joined_date?->toDateString(),
         ];

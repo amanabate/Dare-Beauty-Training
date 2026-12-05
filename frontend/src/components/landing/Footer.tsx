@@ -17,7 +17,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpenContact }) => {
   return (
-    <footer id="contact" className="bg-[#111111] surface-dark dark:bg-[#0B0B0B] text-white pt-20 pb-10 border-t border-gold/30 text-xs transition-colors duration-300">
+    <footer id="contact" className="bg-[#111111] surface-dark dark:bg-section text-white pt-20 pb-10 border-t border-gold/30 text-xs transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Footer Top Grid */}

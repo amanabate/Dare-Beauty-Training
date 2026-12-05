@@ -14,7 +14,7 @@ export const ProcessTimeline: React.FC<ProcessTimelineProps> = ({ currentLang, o
   const stepWord = currentLang === 'en' ? 'Step' : currentLang === 'am' ? 'ደረጃ' : 'Sadarkaa';
 
   return (
-    <section className="py-24 bg-[#FFF8F0]/80 dark:bg-[#0B0B0B] relative overflow-hidden border-t border-b border-line transition-colors duration-300">
+    <section className="py-24 bg-[#FFF8F0]/80 dark:bg-section relative overflow-hidden border-t border-b border-line transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}

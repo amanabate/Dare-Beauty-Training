@@ -21,6 +21,7 @@ Route::prefix('auth')->group(function () {
     Route::post('signin', [AuthController::class, 'signin'])->middleware('throttle:auth');
     Route::post('signup', [AuthController::class, 'signup'])->middleware('throttle:auth');
     Route::get('me', [AuthController::class, 'me'])->middleware('jwt');
+    Route::patch('me', [AuthController::class, 'updateAccount'])->middleware('jwt');
 });
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
@@ -77,6 +78,7 @@ Route::get('health', fn () => response()->json([
         'POST   /api/auth/signin',
         'POST   /api/auth/signup',
         'GET    /api/auth/me',
+        'PATCH  /api/auth/me',
         'GET    /api/dashboard/students',
         'GET    /api/dashboard/students/:id',
         'POST   /api/dashboard/students',

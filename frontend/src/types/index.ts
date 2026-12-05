@@ -90,7 +90,8 @@ export interface ApplicationFormData {
 export interface UserAccount {
   id: string;
   fullName: string;
-  email: string;
+  /** Optional: accounts are made with a phone number; email can be added in Settings. */
+  email?: string | null;
   role: 'Student' | 'Applicant' | 'Instructor' | 'Admin';
   phone?: string;
   avatarUrl?: string;
@@ -107,8 +108,13 @@ export interface AppNotification {
   message: string;
   type: NotificationType;
   priority: NotificationPriority;
+  /** Display time for old saved items; new items use createdAt. */
   timestamp: string;
+  /** ISO time it was created; shown as "5 min ago". */
+  createdAt?: string;
   isRead: boolean;
   actionUrl?: string;
+  /** Dashboard tab that holds the related record, e.g. 'admissions'. */
+  tab?: string;
 }
 

@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
-  X, CheckCircle2, User, Mail, Phone,
-  AlertCircle, ChevronRight, ChevronLeft, Award, Upload, Image,
+  X, CheckCircle2, User, Mail, Phone, AlertCircle, ArrowRight, ArrowLeft, Award,
+  Upload, ChevronDown, Check, MapPin, GraduationCap, BookOpen, Info,
 } from 'lucide-react';
 import { usePublicPrograms } from '../../data/programsStore';
+import { instituteInfo } from '../../data/instituteData';
 import { Language } from '../../types';
 
 interface ApplicationModalProps {
@@ -31,24 +32,45 @@ const applicationSchema = z.object({
 
 type FormValues = z.infer<typeof applicationSchema>;
 
-// ── shared input class ─────────────────────────────────────────────────────────
+const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
+
+// Same field styling as the sign-in and sign-up pages.
 const INPUT =
-  'w-full pl-10 pr-4 py-3 rounded-xl bg-tile/80 ' +
-  'border border-gold/35 dark:border-gold/25 text-sm ' +
-  'text-ink placeholder-gray-400 dark:placeholder-gray-500 ' +
-  'focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold ' +
-  'transition-all duration-200 backdrop-blur-sm';
-
+  'w-full bg-[var(--bg-input)] border border-[var(--border-default)] hover:border-[var(--border-strong)] ' +
+  'focus:border-gold rounded-xl py-3.5 pl-11 pr-4 text-base sm:text-sm text-[var(--text-primary)] ' +
+  'outline-none transition-all placeholder-[var(--text-muted)]';
 const SELECT =
-  'w-full px-4 py-3 rounded-xl bg-tile/80 ' +
-  'border border-gold/35 dark:border-gold/25 text-sm ' +
-  'text-ink ' +
-  'focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold ' +
-  'transition-all duration-200 backdrop-blur-sm appearance-none cursor-pointer';
+  'w-full appearance-none cursor-pointer bg-[var(--bg-input)] border border-[var(--border-default)] ' +
+  'hover:border-[var(--border-strong)] focus:border-gold rounded-xl py-3.5 pl-11 pr-10 text-base sm:text-sm ' +
+  'text-[var(--text-primary)] outline-none transition-all';
+const LABEL = 'block text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-1.5';
+const ICON = 'w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none';
+const PRIMARY =
+  'flex items-center justify-center gap-2.5 py-4 px-4 sm:px-6 rounded-xl bg-gold hover:brightness-110 active:scale-[.99] ' +
+  'text-black font-bold text-[13px] sm:text-sm uppercase tracking-wider sm:tracking-widest whitespace-nowrap shadow-xl shadow-gold/20 transition-all';
+const SECONDARY =
+  'flex items-center justify-center gap-2 py-4 px-4 sm:px-5 rounded-xl border border-[var(--border-default)] ' +
+  'hover:border-gold/60 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-semibold transition-all';
 
-const LABEL =
-  'block text-[11px] font-bold uppercase tracking-widest ' +
-  'text-body mb-2';
+const choiceClass = (active: boolean) =>
+  `flex items-center gap-3 px-4 py-3.5 rounded-xl border cursor-pointer select-none transition-all ${
+    active
+      ? 'border-gold bg-gold/10'
+      : 'border-[var(--border-default)] bg-[var(--bg-input)] hover:border-[var(--border-strong)]'
+  }`;
+
+const RadioDot = ({ active }: { active: boolean }) => (
+  <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${active ? 'border-gold' : 'border-[var(--border-strong)]'}`}>
+    {active && <span className="w-2 h-2 rounded-full bg-gold" />}
+  </span>
+);
+
+const FieldError = ({ message }: { message?: string }) =>
+  message ? (
+    <p className="mt-1.5 text-[11px] text-danger flex items-center gap-1">
+      <AlertCircle className="w-3 h-3 shrink-0" />{message}
+    </p>
+  ) : null;
 
 export const ApplicationModal: React.FC<ApplicationModalProps> = ({
   isOpen,
@@ -57,16 +79,19 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
   currentLang,
   onSubmitApplication,
 }) => {
-  const [step, setStep]               = useState<number>(1);
+  const [step, setStep]               = useState<1 | 2>(1);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [refId, setRefId]             = useState<string>('');
   const [paymentScreenshot, setPaymentScreenshot] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
+  const [receiptError, setReceiptError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
     watch,
+    trigger,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(applicationSchema),
@@ -86,24 +111,92 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
   const programs          = usePublicPrograms();
   const selectedProgramId = watch('programId');
   const selectedProgram   = programs.find(p => p.id === selectedProgramId) ?? programs[0];
+  const durationOptions   = selectedProgram?.durationOptions ?? [];
+  const duration          = watch('duration');
+
+  // Keep the chosen duration valid for the chosen program.
+  useEffect(() => {
+    if (durationOptions.length && !durationOptions.includes(duration)) {
+      setValue('duration', durationOptions[0]);
+    }
+  }, [selectedProgramId, durationOptions, duration, setValue]);
+
+  // Close on Escape.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
+  const t = {
+    badge:     currentLang === 'am' ? 'የኦንላይን ምዝገባ' : currentLang === 'om' ? 'Galmee Sararaa' : 'Online Admission',
+    title:     currentLang === 'am' ? 'የስልጠና ማመልከቻ' : currentLang === 'om' ? 'Unka Iyyannoo Leenjii' : 'Enrollment Application',
+    sub:       currentLang === 'am' ? 'ማመልከቻዎን በሁለት ቀላል ደረጃዎች ያጠናቅቁ።' : currentLang === 'om' ? 'Iyyannoo kee tarkaanfii lamaan xumuri.' : 'Complete your application in two short steps.',
+    step1:     currentLang === 'am' ? 'የግል መረጃ' : currentLang === 'om' ? 'Odeeffannoo Dhuunfaa' : 'Personal Details',
+    step1Hint: currentLang === 'am' ? 'ስም፣ ስልክ፣ ኢሜይል' : 'Name, phone and email',
+    step2:     currentLang === 'am' ? 'ኮርስ እና ክፍያ' : currentLang === 'om' ? 'Koorsii fi Kaffaltii' : 'Program & Payment',
+    step2Hint: currentLang === 'am' ? 'ኮርስ፣ ጊዜ፣ ደረሰኝ' : 'Program, duration and receipt',
+    stepOf:    (n: number) => currentLang === 'am' ? `ደረጃ ${n} ከ 2` : `Step ${n} of 2`,
+    name:      currentLang === 'am' ? 'ሙሉ ስም' : 'Full Name',
+    phone:     currentLang === 'am' ? 'ስልክ ቁጥር' : 'Phone Number',
+    email:     currentLang === 'am' ? 'ኢሜይል' : 'Email Address',
+    gender:    currentLang === 'am' ? 'ፆታ' : 'Gender',
+    female:    currentLang === 'am' ? 'ሴት' : 'Female',
+    male:      currentLang === 'am' ? 'ወንድ' : 'Male',
+    next:      currentLang === 'am' ? 'ቀጣይ' : 'Continue',
+    back:      currentLang === 'am' ? 'ተመለስ' : 'Back',
+    program:   currentLang === 'am' ? 'የስልጠና ዘርፍ' : 'Training Program',
+    duration:  currentLang === 'am' ? 'የስልጠና ጊዜ' : 'Duration',
+    education: currentLang === 'am' ? 'የትምህርት ደረጃ' : 'Educational Qualification',
+    receipt:   currentLang === 'en' ? 'Registration Payment Receipt' : currentLang === 'am' ? 'የምዝገባ ክፍያ ደረሰኝ' : 'Raagaa Kaffaltii Galmee',
+    upload:    currentLang === 'en' ? 'Upload payment screenshot' : currentLang === 'am' ? 'የክፍያ ደረሰኝ ስክሪንሾት ይጫኑ' : "Suuraa Raagaa Ol'kaa'i",
+    uploadHint: 'JPG, PNG or HEIC · max 5 MB',
+    uploaded:  currentLang === 'en' ? 'Receipt uploaded' : currentLang === 'am' ? 'ደረሰኝ ተጭኗል' : "Raagaan Ol'kaa'e",
+    remove:    currentLang === 'en' ? 'Remove' : currentLang === 'am' ? 'አስወግድ' : 'Balleessi',
+    receiptNeeded: currentLang === 'en' ? 'Please upload your registration payment receipt.'
+      : currentLang === 'am' ? 'እባክዎ የምዝገባ ክፍያ ደረሰኝዎን ይጫኑ።'
+      : "Maaloo raagaa kaffaltii galmee keessanii ol'kaa'aa.",
+    receiptTooBig: 'The image is larger than 5 MB. Please choose a smaller screenshot.',
+    receiptInfo: currentLang === 'en'
+      ? 'Upload a clear screenshot of your registration fee payment (bank transfer, mobile money or Telebirr confirmation).'
+      : currentLang === 'am'
+      ? 'እባክዎ የምዝገባ ክፍያዎን ያረጋገጠ (ባንክ ዝውውር፣ ሞባይል ገንዘብ ወይም ቴሌብር) ግልጽ ስክሪንሾት ይጫኑ።'
+      : "Maaloo suuraa raagaa kaffaltii galmee keessanii (dabarsaa baankii, maallaqa mobaayilaa ykn Telebirr) ifa ta'e ol'kaa'aa.",
+    submit:    currentLang === 'am' ? 'ማመልከቻ ላክ' : 'Submit Application',
+    panelTitle: currentLang === 'am' ? 'የውበት ሙያ ጉዞዎን ይጀምሩ' : 'Start your beauty career.',
+    panelText: currentLang === 'am'
+      ? 'በተግባር ላይ ያተኮረ ስልጠና፣ እውቅና ያለው ሰርተፊኬት እና የስራ ትስስር።'
+      : 'Hands-on training, an accredited certificate and job placement support.',
+  };
+
+  const goNext = async () => {
+    const ok = await trigger(['fullName', 'phone', 'email', 'gender']);
+    if (ok) setStep(2);
+  };
+
+  const pickReceipt = (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > MAX_RECEIPT_BYTES) {
+      setReceiptError(t.receiptTooBig);
+      return;
+    }
+    setReceiptError(null);
+    setPaymentScreenshot(file);
+    const reader = new FileReader();
+    reader.onloadend = () => setScreenshotPreview(reader.result as string);
+    reader.readAsDataURL(file);
+  };
 
   const onSubmit = (data: FormValues) => {
-    // Validate payment screenshot
     if (!paymentScreenshot) {
-      alert(
-        currentLang === 'en'
-          ? 'Please upload your registration payment receipt'
-          : currentLang === 'am'
-          ? 'እባክዎ የምዝገባ ክፍያ ደረሰኝዎን ይጫኑ'
-          : 'Maaloo raagaa kaffaltii galmee keessanii ol\'kaa\'aa'
-      );
+      setReceiptError(t.receiptNeeded);
       return;
     }
 
     const randomRef = 'DARE-' + Math.floor(100000 + Math.random() * 900000);
     setRefId(randomRef);
 
-    // Create application object
     const application = {
       id: `APP-${Date.now()}`,
       name: data.fullName,
@@ -120,431 +213,299 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
       referenceNumber: randomRef,
     };
 
-    // Pass to parent handler
-    if (onSubmitApplication) {
-      onSubmitApplication(application);
-    }
-
+    onSubmitApplication?.(application);
     setIsSubmitted(true);
   };
 
   if (!isOpen) return null;
 
-  const t = {
-    badge:      currentLang === 'am' ? 'የኦንላይን ምዝገባ ፎርም' : currentLang === 'om' ? 'Unka Galmee Sararaa' : 'Official Online Admission',
-    title:      currentLang === 'am' ? 'የስልጠና ማመልከቻ' : currentLang === 'om' ? 'Unka Iyyannoo Leenjii' : 'Enrollment Application',
-    sub:        currentLang === 'am' ? 'ደሬ የሴቶች እና የወንዶች የውበት ሙያ ማሰልጠኛ ተቋም' : currentLang === 'om' ? 'Dhaabbata Leenjii Miidhagina Dubartootaa fi Dhiiraa Dare' : "Dare Women's & Men's Beauty Training Institute",
-    step1:      currentLang === 'am' ? 'የግል መረጃ' : currentLang === 'om' ? 'Odeeffannoo Dhuunfaa' : 'Personal Details',
-    step2:      currentLang === 'am' ? 'ኮርስ' : currentLang === 'om' ? 'Koorsii' : 'Program',
-    name:       currentLang === 'am' ? 'ሙሉ ስም *' : 'Full Name *',
-    phone:      currentLang === 'am' ? 'ስልክ ቁጥር *' : 'Phone Number *',
-    email:      currentLang === 'am' ? 'ኢሜይል *' : 'Email Address *',
-    gender:     currentLang === 'am' ? 'ፆታ *' : 'Gender *',
-    female:     currentLang === 'am' ? 'ሴት' : 'Female',
-    male:       currentLang === 'am' ? 'ወንድ' : 'Male',
-    next:       currentLang === 'am' ? 'ቀጣይ →' : 'Next: Program →',
-    back:       currentLang === 'am' ? '← ተመለስ' : '← Back',
-    program:    currentLang === 'am' ? 'የሚፈልጉትን ዘርፍ ይምረጡ *' : 'Select Training Program *',
-    duration:   currentLang === 'am' ? 'የስልጠና ጊዜ *' : 'Duration *',
-    education:  currentLang === 'am' ? 'የትምህርት ደረጃ' : 'Educational Qualification',
-    submit:     currentLang === 'am' ? 'ማመልከቻ ላክ ✓' : 'Submit Application ✓',
-  };
+  const steps = [
+    { n: 1, title: t.step1, hint: t.step1Hint },
+    { n: 2, title: t.step2, hint: t.step2Hint },
+  ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md overflow-y-auto">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 16 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 16 }}
-        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-full max-w-xl my-8"
-      >
-        {/* ── Glow halo behind card ── */}
-        <div className="absolute inset-x-8 -bottom-6 h-16 bg-gold/20 blur-2xl rounded-full pointer-events-none" />
+    <div
+      className="app-modal fixed inset-0 z-[80] bg-overlay backdrop-blur-sm overflow-y-auto"
+      onClick={onClose}
+    >
+      <div className="min-h-full flex items-stretch sm:items-center justify-center sm:p-6">
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.title}
+          onClick={e => e.stopPropagation()}
+          initial={{ opacity: 0, y: 16, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-full sm:max-w-4xl flex bg-[var(--bg-surface)] sm:rounded-3xl overflow-hidden sm:border sm:border-[var(--border-default)] shadow-2xl"
+        >
+          {/* ── Photo panel (tablet and desktop) ─────────────────────────── */}
+          <aside className="surface-dark hidden md:flex md:w-[38%] relative shrink-0">
+            <img
+              src="/images/dare_about_training_1785909267732.jpg"
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/55 to-black/85" />
 
-        {/* ── Card ── */}
-        <div className="relative rounded-3xl overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.45)] border border-gold/30">
+            <div className="relative z-10 flex flex-col justify-between p-8 w-full">
+              <div className="flex items-center gap-3">
+                <img src="/images/dareLogo.jpeg" alt="" className="w-10 h-10 rounded-full object-cover border-2 border-gold/60 shrink-0" />
+                <div>
+                  <span className="block font-serif text-lg font-bold text-white leading-none">{instituteInfo.nameShort}</span>
+                  <span className="block text-[10px] tracking-[0.25em] text-gold-ink uppercase font-mono mt-1">Admissions</span>
+                </div>
+              </div>
 
-          {/* Gold top bar */}
-          <div className="h-1 w-full bg-gradient-to-r from-gold-dark via-gold to-gold-dark" />
+              <div className="space-y-6">
+                <div>
+                  <p className="text-2xl font-serif font-bold text-white leading-snug">{t.panelTitle}</p>
+                  <p className="text-xs text-gray-300 leading-relaxed mt-2">{t.panelText}</p>
+                </div>
 
-          {/* Card body */}
-          <div className="bg-tile px-7 pt-7 pb-8 sm:px-10 sm:pt-8 sm:pb-10">
+                {/* Steps */}
+                <ol className="space-y-3">
+                  {steps.map(s => {
+                    const done = isSubmitted || step > s.n;
+                    const current = !isSubmitted && step === s.n;
+                    return (
+                      <li key={s.n} className="flex items-center gap-3">
+                        <span className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border transition-colors shrink-0 ${
+                          done ? 'bg-gold border-gold text-black'
+                            : current ? 'border-gold text-gold-ink bg-gold/10'
+                            : 'border-white/25 text-gray-400'
+                        }`}>
+                          {done ? <Check className="w-4 h-4" /> : s.n}
+                        </span>
+                        <div className="min-w-0">
+                          <div className={`text-sm font-semibold ${current || done ? 'text-white' : 'text-gray-400'}`}>{s.title}</div>
+                          <div className="text-[11px] text-gray-400">{s.hint}</div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
 
-            {/* Close */}
+              <div className="pt-5 border-t border-white/15 space-y-1.5 text-[11px] text-gray-300">
+                <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-gold-ink shrink-0" />{instituteInfo.phonePrimary}</p>
+                <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-gold-ink shrink-0" />Tsara Tsion, Burayu, Sheger City</p>
+              </div>
+            </div>
+          </aside>
+
+          {/* ── Form side ─────────────────────────────────────────────────── */}
+          <div className="flex-1 min-w-0 px-5 pt-6 pb-8 sm:px-8 sm:pt-8 md:px-10 md:py-10 relative">
             <button
+              type="button"
               onClick={onClose}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center
-                bg-black/5 dark:bg-white/8 hover:bg-gold/20 text-[var(--text-muted)]
-                hover:text-gold-ink transition-all duration-200 z-10"
               aria-label="Close"
+              className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-colors z-10"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
 
             {!isSubmitted ? (
               <>
-                {/* ── Header ── */}
-                <div className="mb-7">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full
-                    bg-gold/12 border border-gold/30 mb-3">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-gold-ink ">
-                      {t.badge}
-                    </span>
-                  </div>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-ink leading-tight">
-                    {t.title}
-                  </h2>
-                  <p className="text-xs text-[var(--text-muted)] mt-1.5 font-sans">
-                    {t.sub}
-                  </p>
+                {/* Brand mark (phones only; the photo panel shows it on larger screens) */}
+                <div className="flex items-center space-x-2.5 mb-5 md:hidden">
+                  <img src="/images/dareLogo.jpeg" alt="" className="w-9 h-9 rounded-full object-cover border border-gold/50 shadow-lg shrink-0" />
+                  <span className="text-[10px] font-mono tracking-[0.2em] text-gold-ink uppercase font-bold">{t.badge}</span>
                 </div>
 
-                {/* ── Step indicator ── */}
-                <div className="flex items-center gap-3 mb-8">
-                  {/* Step 1 */}
-                  <div className="flex items-center gap-2">
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all duration-300 ${
-                      step >= 1
-                        ? 'bg-[#111] dark:bg-gold border-[#111] dark:border-gold text-white dark:text-black'
-                        : 'bg-transparent border-gray-300 dark:border-gray-600 text-[var(--text-muted)]'
-                    }`}>1</div>
-                    <span className={`text-xs font-semibold hidden sm:inline transition-colors ${
-                      step >= 1 ? 'text-ink ' : 'text-[var(--text-muted)]'
-                    }`}>{t.step1}</span>
-                  </div>
+                <h2 className="text-[1.75rem] sm:text-[2rem] font-serif font-bold text-[var(--text-primary)] leading-tight pr-10">
+                  {t.title}
+                </h2>
+                <p className="text-sm text-[var(--text-secondary)] mt-1">{t.sub}</p>
 
-                  {/* Connector */}
-                  <div className="flex-1 h-px relative overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-                    <motion.div
-                      className="absolute inset-y-0 left-0 bg-gradient-to-r from-gold to-gold"
-                      initial={{ width: '0%' }}
-                      animate={{ width: step >= 2 ? '100%' : '0%' }}
-                      transition={{ duration: 0.4 }}
-                    />
+                {/* Progress */}
+                <div className="mt-6 mb-6">
+                  <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest mb-2">
+                    <span className="text-gold-ink font-bold">{t.stepOf(step)}</span>
+                    <span className="text-[var(--text-muted)]">{step === 1 ? t.step1 : t.step2}</span>
                   </div>
-
-                  {/* Step 2 */}
-                  <div className="flex items-center gap-2">
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all duration-300 ${
-                      step >= 2
-                        ? 'bg-[#111] dark:bg-gold border-[#111] dark:border-gold text-white dark:text-black'
-                        : 'bg-transparent border-gray-300 dark:border-gray-600 text-[var(--text-muted)]'
-                    }`}>2</div>
-                    <span className={`text-xs font-semibold hidden sm:inline transition-colors ${
-                      step >= 2 ? 'text-ink ' : 'text-[var(--text-muted)]'
-                    }`}>{t.step2}</span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[1, 2].map(n => (
+                      <span key={n} className={`h-1 rounded-full transition-colors duration-300 ${step >= n ? 'bg-gold' : 'bg-[var(--border-default)]'}`} />
+                    ))}
                   </div>
                 </div>
 
-                {/* ── Form ── */}
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={handleSubmit(onSubmit)} noValidate>
                   <AnimatePresence mode="wait">
-
-                    {/* ── STEP 1 ── */}
                     {step === 1 && (
                       <motion.div
                         key="step1"
-                        initial={{ opacity: 0, x: -18 }}
+                        initial={{ opacity: 0, x: -14 }}
                         animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -18 }}
-                        transition={{ duration: 0.22 }}
-                        className="space-y-5"
+                        exit={{ opacity: 0, x: -14 }}
+                        transition={{ duration: 0.2 }}
+                        className="space-y-4 sm:space-y-5"
                       >
-                        {/* Full Name */}
                         <div>
-                          <label className={LABEL}>{t.name}</label>
+                          <label htmlFor="app-name" className={LABEL}>{t.name} *</label>
                           <div className="relative">
-                            <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-ink pointer-events-none" />
-                            <input
-                              type="text"
-                              {...register('fullName')}
-                              placeholder="e.g. Abebech Tadesse / Kebede Alemu"
-                              className={INPUT}
-                            />
+                            <User className={ICON} />
+                            <input id="app-name" type="text" autoComplete="name" {...register('fullName')} placeholder="e.g. Abebech Tadesse" className={INPUT} />
                           </div>
-                          {errors.fullName && (
-                            <p className="mt-1.5 text-[11px] text-danger flex items-center gap-1">
-                              <AlertCircle className="w-3 h-3 shrink-0" />{errors.fullName.message}
-                            </p>
-                          )}
+                          <FieldError message={errors.fullName?.message} />
                         </div>
 
-                        {/* Phone + Email */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className={LABEL}>{t.phone}</label>
+                            <label htmlFor="app-phone" className={LABEL}>{t.phone} *</label>
                             <div className="relative">
-                              <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-ink pointer-events-none" />
-                              <input
-                                type="tel"
-                                {...register('phone')}
-                                placeholder="0911234567"
-                                className={INPUT}
-                              />
+                              <Phone className={ICON} />
+                              <input id="app-phone" type="tel" inputMode="tel" autoComplete="tel" {...register('phone')} placeholder="0911234567" className={INPUT} />
                             </div>
-                            {errors.phone && (
-                              <p className="mt-1.5 text-[11px] text-danger flex items-center gap-1">
-                                <AlertCircle className="w-3 h-3 shrink-0" />{errors.phone.message}
-                              </p>
-                            )}
+                            <FieldError message={errors.phone?.message} />
                           </div>
                           <div>
-                            <label className={LABEL}>{t.email}</label>
+                            <label htmlFor="app-email" className={LABEL}>{t.email} *</label>
                             <div className="relative">
-                              <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-ink pointer-events-none" />
-                              <input
-                                type="email"
-                                {...register('email')}
-                                placeholder="example@gmail.com"
-                                className={INPUT}
-                              />
+                              <Mail className={ICON} />
+                              <input id="app-email" type="email" autoComplete="email" {...register('email')} placeholder="you@mail.com" className={INPUT} />
                             </div>
-                            {errors.email && (
-                              <p className="mt-1.5 text-[11px] text-danger flex items-center gap-1">
-                                <AlertCircle className="w-3 h-3 shrink-0" />{errors.email.message}
-                              </p>
-                            )}
+                            <FieldError message={errors.email?.message} />
                           </div>
                         </div>
 
-                        {/* Gender */}
                         <div>
-                          <label className={LABEL}>{t.gender}</label>
+                          <span className={LABEL}>{t.gender} *</span>
                           <div className="grid grid-cols-2 gap-3">
-                            {(['female', 'male'] as const).map((g) => {
-                              const label = g === 'female' ? t.female : t.male;
-                              const isActive = watch('gender') === g;
+                            {(['female', 'male'] as const).map(g => {
+                              const active = watch('gender') === g;
                               return (
-                                <label
-                                  key={g}
-                                  className={`relative flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 select-none
-                                    ${isActive
-                                      ? 'border-gold bg-gold/10 dark:bg-gold/12'
-                                      : 'border-gray-200 dark:border-gray-700 bg-white/60 dark:bg-white/5 hover:border-gold/50'
-                                    }`}
-                                >
-                                  <input
-                                    type="radio"
-                                    value={g}
-                                    {...register('gender')}
-                                    className="sr-only"
-                                  />
-                                  {/* custom radio dot */}
-                                  <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                                    isActive ? 'border-gold' : 'border-gray-300 dark:border-gray-600'
-                                  }`}>
-                                    {isActive && <span className="w-2 h-2 rounded-full bg-gold" />}
-                                  </span>
-                                  <span className="text-sm font-semibold text-ink ">{label}</span>
+                                <label key={g} className={choiceClass(active)}>
+                                  <input type="radio" value={g} {...register('gender')} className="sr-only" />
+                                  <RadioDot active={active} />
+                                  <span className="text-sm font-semibold text-[var(--text-primary)]">{g === 'female' ? t.female : t.male}</span>
                                 </label>
                               );
                             })}
                           </div>
                         </div>
 
-                        {/* Next button */}
-                        <div className="pt-2 flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => setStep(2)}
-                            className="flex items-center gap-2 px-7 py-3 rounded-xl bg-[#111] surface-dark dark:bg-gold
-                              text-white dark:text-black text-xs font-bold uppercase tracking-widest
-                              hover:bg-gold hover:text-black dark:hover:bg-gold
-                              shadow-md hover:shadow-gold/30 transition-all duration-200"
-                          >
-                            {t.next}
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                        </div>
+                        <button type="button" onClick={goNext} className={`${PRIMARY} w-full mt-2`}>
+                          {t.next}
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
                       </motion.div>
                     )}
 
-                    {/* ── STEP 2 ── */}
                     {step === 2 && (
                       <motion.div
                         key="step2"
-                        initial={{ opacity: 0, x: 18 }}
+                        initial={{ opacity: 0, x: 14 }}
                         animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 18 }}
-                        transition={{ duration: 0.22 }}
-                        className="space-y-5"
+                        exit={{ opacity: 0, x: 14 }}
+                        transition={{ duration: 0.2 }}
+                        className="space-y-4 sm:space-y-5"
                       >
-                        {/* Program select */}
                         <div>
-                          <label className={LABEL}>{t.program}</label>
+                          <label htmlFor="app-program" className={LABEL}>{t.program} *</label>
                           <div className="relative">
-                            <select
-                              {...register('programId')}
-                              className={SELECT}
-                            >
-                              {programs.map((p) => (
-                                <option key={p.id} value={p.id} className="bg-tile ">
-                                  {p.name}
-                                </option>
+                            <BookOpen className={ICON} />
+                            <select id="app-program" {...register('programId')} className={SELECT}>
+                              {programs.map(p => (
+                                <option key={p.id} value={p.id}>{p.name}</option>
                               ))}
                             </select>
-                            {/* chevron */}
-                            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-gold-ink">▾</span>
+                            <ChevronDown className="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
                           </div>
                         </div>
 
-                        {/* Duration */}
-                        <div>
-                          <label className={LABEL}>{t.duration}</label>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {(selectedProgram?.durationOptions ?? []).map((dur) => {
-                              const isActive = watch('duration') === dur;
-                              return (
-                                <label
-                                  key={dur}
-                                  className={`flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 select-none
-                                    ${isActive
-                                      ? 'border-gold bg-gold/10 dark:bg-gold/12'
-                                      : 'border-gray-200 dark:border-gray-700 bg-white/60 dark:bg-white/5 hover:border-gold/50'
-                                    }`}
-                                >
-                                  <input
-                                    type="radio"
-                                    value={dur}
-                                    {...register('duration')}
-                                    className="sr-only"
-                                  />
-                                  <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                                    isActive ? 'border-gold' : 'border-gray-300 dark:border-gray-600'
-                                  }`}>
-                                    {isActive && <span className="w-2 h-2 rounded-full bg-gold" />}
-                                  </span>
-                                  <span className="text-sm font-semibold text-ink ">{dur}</span>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Education */}
-                        <div>
-                          <label className={LABEL}>{t.education}</label>
-                          <div className="relative">
-                            <select {...register('educationLevel')} className={SELECT}>
-                              <option value="Grade 8 Complete"          className="bg-tile ">Grade 8 Complete</option>
-                              <option value="Grade 10 Complete"         className="bg-tile ">Grade 10 Complete</option>
-                              <option value="Grade 12 Complete"         className="bg-tile ">Grade 12 Complete</option>
-                              <option value="College/University Degree" className="bg-tile ">College / University Degree</option>
-                            </select>
-                            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-gold-ink">▾</span>
-                          </div>
-                        </div>
-
-                        {/* Payment Screenshot Upload */}
-                        <div>
-                          <label className={LABEL}>
-                            {currentLang === 'en' ? 'Registration Payment Receipt' : currentLang === 'am' ? 'የምዝገባ ክፍያ ደረሰኝ' : 'Raagaa Kaffaltii Galmee'}
-                            <span className="text-danger ml-1">*</span>
-                          </label>
-                          <div className="space-y-2">
-                            <label
-                              htmlFor="payment-screenshot"
-                              className={`relative flex items-center justify-center gap-3 p-6 rounded-xl border-2 border-dashed cursor-pointer transition-all duration-200
-                                ${screenshotPreview
-                                  ? 'border-gold bg-gold/10'
-                                  : 'border-gray-300 dark:border-gray-600 bg-white/60 dark:bg-white/5 hover:border-gold/60'
-                                }`}
-                            >
-                              <input
-                                id="payment-screenshot"
-                                type="file"
-                                accept="image/*"
-                                className="sr-only"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) {
-                                    setPaymentScreenshot(file);
-                                    const reader = new FileReader();
-                                    reader.onloadend = () => {
-                                      setScreenshotPreview(reader.result as string);
-                                    };
-                                    reader.readAsDataURL(file);
-                                  }
-                                }}
-                              />
-                              {screenshotPreview ? (
-                                <div className="flex items-center gap-3">
-                                  <div className="w-16 h-16 rounded-lg overflow-hidden border-2 border-gold/50 shrink-0">
-                                    <img src={screenshotPreview} alt="Payment receipt" className="w-full h-full object-cover" />
-                                  </div>
-                                  <div className="text-left">
-                                    <div className="text-sm font-semibold text-ink flex items-center gap-1.5">
-                                      <CheckCircle2 className="w-4 h-4 text-success" />
-                                      {currentLang === 'en' ? 'Receipt Uploaded' : currentLang === 'am' ? 'ደረሰኝ ተጭኗል' : 'Raagaan Ol\'kaa\'e'}
-                                    </div>
-                                    <div className="text-xs text-[var(--text-muted)] mt-0.5">
-                                      {paymentScreenshot?.name}
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        setPaymentScreenshot(null);
-                                        setScreenshotPreview(null);
-                                      }}
-                                      className="text-xs text-danger hover:text-danger mt-1 underline"
-                                    >
-                                      {currentLang === 'en' ? 'Remove' : currentLang === 'am' ? 'አስወግድ' : 'Balleessi'}
-                                    </button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <>
-                                  <Upload className="w-6 h-6 text-gold-ink" />
-                                  <div className="text-center">
-                                    <div className="text-sm font-semibold text-ink ">
-                                      {currentLang === 'en' ? 'Upload Payment Screenshot' : currentLang === 'am' ? 'የክፍያ ደረሰኝ ስክሪንሾት ይጫኑ' : 'Suuraa Raagaa Ol\'kaa\'i'}
-                                    </div>
-                                    <div className="text-xs text-[var(--text-muted)] mt-1">
-                                      {currentLang === 'en' ? 'JPG, PNG or HEIC (Max 5MB)' : 'JPG, PNG ወይም HEIC'}
-                                    </div>
-                                  </div>
-                                </>
-                              )}
-                            </label>
-                            <div className="flex items-start gap-2 p-3 rounded-xl bg-blue-500/10 border border-blue-500/25">
-                              <AlertCircle className="w-4 h-4 text-info shrink-0 mt-0.5" />
-                              <p className="text-[11px] text-info dark:text-blue-200 leading-relaxed">
-                                {currentLang === 'en'
-                                  ? 'Please upload a clear screenshot of your registration fee payment (bank transfer, mobile money, or Telebirr confirmation).'
-                                  : currentLang === 'am'
-                                  ? 'እባክዎ የምዝገባ ክፍያዎን ያረጋገጠ (ባንክ ዝውውር፣ ሞባይል ገንዘብ ወይም ቴሌብር) ግልጽ ስክሪንሾት ይጫኑ።'
-                                  : 'Maaloo suuraa raagaa kaffaltii galmee keessanii (dabarsaa baankii, maallaqa mobaayilaa ykn Telebirr) ifa ta\'e ol\'kaa\'aa.'}
-                              </p>
+                        {durationOptions.length > 0 && (
+                          <div>
+                            <span className={LABEL}>{t.duration} *</span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              {durationOptions.map(dur => {
+                                const active = duration === dur;
+                                return (
+                                  <label key={dur} className={choiceClass(active)}>
+                                    <input type="radio" value={dur} {...register('duration')} className="sr-only" />
+                                    <RadioDot active={active} />
+                                    <span className="text-sm font-semibold text-[var(--text-primary)]">{dur}</span>
+                                  </label>
+                                );
+                              })}
                             </div>
                           </div>
+                        )}
+
+                        <div>
+                          <label htmlFor="app-education" className={LABEL}>{t.education}</label>
+                          <div className="relative">
+                            <GraduationCap className={ICON} />
+                            <select id="app-education" {...register('educationLevel')} className={SELECT}>
+                              <option value="Grade 8 Complete">Grade 8 Complete</option>
+                              <option value="Grade 10 Complete">Grade 10 Complete</option>
+                              <option value="Grade 12 Complete">Grade 12 Complete</option>
+                              <option value="College/University Degree">College / University Degree</option>
+                            </select>
+                            <ChevronDown className="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+                          </div>
                         </div>
 
-                        {/* Actions */}
-                        <div className="pt-2 flex items-center justify-between gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setStep(1)}
-                            className="flex items-center gap-1.5 px-5 py-3 rounded-xl
-                              border-2 border-gray-200 dark:border-gray-700
-                              text-[var(--text-secondary)] text-xs font-semibold uppercase
-                              hover:border-gold/60 hover:text-ink 
-                              transition-all duration-200"
-                          >
-                            <ChevronLeft className="w-4 h-4" />
+                        {/* Payment receipt */}
+                        <div>
+                          <span className={LABEL}>{t.receipt} <span className="text-danger">*</span></span>
+                          {screenshotPreview ? (
+                            <div className="flex items-center gap-3 p-3 rounded-xl border border-gold/50 bg-gold/10">
+                              <img src={screenshotPreview} alt="Payment receipt" className="w-14 h-14 rounded-lg object-cover border border-[var(--border-default)] shrink-0" />
+                              <div className="min-w-0 flex-1">
+                                <div className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" />{t.uploaded}
+                                </div>
+                                <div className="text-xs text-[var(--text-muted)] truncate mt-0.5">{paymentScreenshot?.name}</div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => { setPaymentScreenshot(null); setScreenshotPreview(null); }}
+                                className="text-xs font-semibold text-danger px-3 py-2 rounded-lg hover:bg-red-500/10 transition-colors shrink-0"
+                              >
+                                {t.remove}
+                              </button>
+                            </div>
+                          ) : (
+                            <label
+                              htmlFor="payment-screenshot"
+                              className={`flex items-center gap-4 p-4 rounded-xl border border-dashed cursor-pointer transition-colors ${
+                                receiptError ? 'border-red-500/60 bg-red-500/5' : 'border-[var(--border-strong)] bg-[var(--bg-input)] hover:border-gold/60'
+                              }`}
+                            >
+                              <span className="w-11 h-11 rounded-xl bg-gold/15 text-gold-ink flex items-center justify-center shrink-0">
+                                <Upload className="w-5 h-5" />
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block text-sm font-semibold text-[var(--text-primary)]">{t.upload}</span>
+                                <span className="block text-xs text-[var(--text-muted)] mt-0.5">{t.uploadHint}</span>
+                              </span>
+                            </label>
+                          )}
+                          <input
+                            id="payment-screenshot"
+                            type="file"
+                            accept="image/*"
+                            className="sr-only"
+                            onChange={e => { pickReceipt(e.target.files?.[0]); e.target.value = ''; }}
+                          />
+                          <FieldError message={receiptError ?? undefined} />
+                          <p className="mt-2 flex items-start gap-2 text-[11px] text-[var(--text-muted)] leading-relaxed">
+                            <Info className="w-3.5 h-3.5 shrink-0 mt-px text-gold-ink" />
+                            {t.receiptInfo}
+                          </p>
+                        </div>
+
+                        <div className="flex gap-3 pt-2">
+                          <button type="button" onClick={() => setStep(1)} className={SECONDARY}>
+                            <ArrowLeft className="w-4 h-4" />
                             {t.back}
                           </button>
-                          <button
-                            type="submit"
-                            className="flex items-center gap-2 px-8 py-3 rounded-xl
-                              bg-gradient-to-r from-gold-dark to-gold
-                              text-black text-xs font-bold uppercase tracking-widest
-                              shadow-lg shadow-gold/30
-                              hover:shadow-gold/50 hover:brightness-110
-                              transition-all duration-200"
-                          >
+                          <button type="submit" className={`${PRIMARY} flex-1`}>
                             {t.submit}
+                            <ArrowRight className="w-4 h-4" />
                           </button>
                         </div>
                       </motion.div>
@@ -553,68 +514,50 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                 </form>
               </>
             ) : (
-              /* ── Success state ── */
+              /* ── Success ── */
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3 }}
-                className="py-6 text-center space-y-5"
+                className="min-h-[60vh] md:min-h-[28rem] flex flex-col items-center justify-center text-center gap-5 py-6"
               >
-                {/* Icon */}
-                <div className="relative w-20 h-20 mx-auto">
-                  <div className="absolute inset-0 rounded-full bg-gold/15 animate-ping opacity-50" />
-                  <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-gold to-gold-dark flex items-center justify-center shadow-lg shadow-gold/30">
-                    <CheckCircle2 className="w-10 h-10 text-black" />
-                  </div>
+                <div className="w-16 h-16 rounded-full bg-gold flex items-center justify-center shadow-xl shadow-gold/20">
+                  <CheckCircle2 className="w-8 h-8 text-black" />
                 </div>
 
                 <div>
-                  <h3 className="font-serif text-2xl font-bold text-ink mb-2">
-                    {currentLang === 'en' ? 'Application Submitted!' : 'ማመልከቻዎ ተልኳል!'}
+                  <h3 className="text-[1.75rem] font-serif font-bold text-[var(--text-primary)] leading-tight">
+                    {currentLang === 'en' ? 'Application submitted' : 'ማመልከቻዎ ተልኳል'}
                   </h3>
-                  <p className="text-sm text-[var(--text-muted)] max-w-sm mx-auto leading-relaxed">
+                  <p className="text-sm text-[var(--text-secondary)] max-w-sm mx-auto leading-relaxed mt-2">
                     {currentLang === 'en'
-                      ? "Thank you for choosing Dare. Our admissions counselor will contact you within 24 hours."
+                      ? 'Thank you for choosing Dare. Our admissions team will check your receipt and contact you within 24 hours.'
                       : 'ደሬን ስለመረጡ እናመሰግናለን። ቡድናችን በ 24 ሰዓት ውስጥ ያናግርዎታል።'}
                   </p>
                 </div>
 
-                {/* Ref ID */}
-                <div className="mx-auto max-w-xs rounded-2xl bg-gold/10 border border-gold/40 p-5 space-y-1">
-                  <div className="flex items-center justify-center gap-1.5 mb-2">
-                    <Award className="w-4 h-4 text-gold-ink" />
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-gold-ink ">
-                      {currentLang === 'en' ? 'Reference Number' : 'የምዝገባ ቁጥር'}
-                    </span>
+                <div className="w-full max-w-xs rounded-2xl bg-[var(--bg-input)] border border-[var(--border-default)] p-5">
+                  <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-gold-ink">
+                    <Award className="w-3.5 h-3.5" />
+                    {currentLang === 'en' ? 'Reference number' : 'የምዝገባ ቁጥር'}
                   </div>
-                  <span className="font-mono text-2xl font-bold text-ink tracking-wider">
-                    {refId}
-                  </span>
-                  <p className="text-[11px] text-[var(--text-muted)] mt-1">Keep this number for your records</p>
+                  <div className="font-mono text-2xl font-bold text-[var(--text-primary)] tracking-wider mt-2">{refId}</div>
+                  <p className="text-[11px] text-[var(--text-muted)] mt-1">Keep this number for your records.</p>
                 </div>
 
-                {/* Campus info */}
-                <div className="text-xs text-[var(--text-muted)] space-y-0.5">
-                  <p>📍 Campus: Shager, Burayu, Tsara Tsion</p>
-                  <p>📞 Admission Hotline: +251 911 23 45 67</p>
+                <div className="text-xs text-[var(--text-muted)] space-y-1">
+                  <p className="flex items-center justify-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-gold-ink" />Tsara Tsion, Burayu, Sheger City</p>
+                  <p className="flex items-center justify-center gap-1.5"><Phone className="w-3.5 h-3.5 text-gold-ink" />{instituteInfo.phonePrimary}</p>
                 </div>
 
-                <button
-                  onClick={onClose}
-                  className="px-10 py-3 rounded-xl bg-[#111] surface-dark dark:bg-gold
-                    text-white dark:text-black text-xs font-bold uppercase tracking-widest
-                    hover:bg-gold hover:text-black dark:hover:bg-gold
-                    shadow-md transition-all duration-200"
-                >
-                  {currentLang === 'en' ? 'Close Window' : 'መስኮቱን ዝጋ'}
+                <button type="button" onClick={onClose} className={`${PRIMARY} w-full max-w-xs`}>
+                  {currentLang === 'en' ? 'Done' : 'ዝጋ'}
                 </button>
               </motion.div>
             )}
           </div>
-          {/* Bottom decorative line */}
-          <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 };

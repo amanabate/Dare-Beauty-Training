@@ -42,9 +42,11 @@ import {
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { StatCard } from './StatCard';
+import { SidebarProfile } from './SidebarProfile';
+import { AccountSettingsCard } from './AccountSettingsCard';
 import { DetailBody, DetailHeader, DetailImage, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass } from './DetailPanel';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
-import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
+import { MobileTabBar, SidebarBackdrop, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import { INITIAL_ASSESSMENTS, PracticalAssessment, scoreToCompetency, avgScore } from './InstructorDashboard';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line
@@ -298,7 +300,6 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       {/* Top Header Bar */}
       <header className="bg-[var(--bg-panel)] border-b border-gold/30 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <SidebarToggle open={sidebar.open} onToggle={sidebar.toggle} />
           <img
               src="/images/dareLogo.jpeg"
               alt="Dare Institute Logo"
@@ -343,28 +344,27 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       <div className="flex-1 flex overflow-hidden">
         {/* Left Navigation Sidebar */}
         <SidebarBackdrop open={sidebar.open} onClose={sidebar.close} />
+        <MobileTabBar
+          items={[
+            { id: 'overview', label: 'Overview', icon: <GraduationCap /> },
+            { id: 'program', label: 'Program', icon: <BookOpen /> },
+            { id: 'attendance', label: 'Attendance', icon: <CalendarCheck /> },
+            { id: 'payments', label: 'Fees', icon: <CreditCard /> },
+          ]}
+          active={activeTab}
+          onSelect={setActiveTab}
+          moreOpen={sidebar.open}
+          onMore={sidebar.toggle}
+        />
         <aside className={sidebarClasses(sidebar.open)} onClick={sidebar.closeOnNavigate}>
           <div className="space-y-1">
-            {/* Student Mini Avatar Card */}
-            <div className="p-3 mb-3 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-gold/30 flex items-center space-x-3">
-              <img
-                src={profilePhoto}
-                alt={STUDENT_DATA.fullName}
-                className="w-10 h-10 rounded-full object-cover border-2 border-gold"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-[var(--text-primary)] truncate">{STUDENT_DATA.fullName}</div>
-                <div className="text-[10px] text-gold-ink font-mono font-bold truncate">{STUDENT_DATA.id}</div>
-              </div>
-            </div>
-
             <div className="px-3 py-1 text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest font-bold">
               Main
             </div>
 
             <button
               onClick={() => setActiveTab('overview')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'overview'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -376,7 +376,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('program')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'program'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -388,7 +388,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('attendance')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'attendance'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -403,7 +403,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('assessments')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'assessments'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -415,7 +415,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('payments')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'payments'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -424,12 +424,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <CreditCard className="w-4 h-4" />
               <span>Fees</span>
             </button>
-          </div>
 
-          <div className="pt-3 border-t border-[var(--border-default)] mt-4 space-y-2">
             <button
               onClick={() => setActiveTab('settings')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'settings'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -438,31 +436,21 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <Settings className="w-4 h-4" />
               <span>Settings</span>
             </button>
-            
-            <div className="p-3 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-default)] flex items-center space-x-3">
-              <img
-                src={profilePhoto}
-                alt={STUDENT_DATA.fullName}
-                className="w-8 h-8 rounded-full object-cover border-2 border-gold shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-[var(--text-primary)] truncate">{STUDENT_DATA.fullName}</div>
-                <div className="text-[10px] text-[var(--text-secondary)] font-mono">Student</div>
-              </div>
-            </div>
-            
-            <button
-              onClick={onLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-danger hover:text-danger hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all"
-            >
-              <LogOut className="w-4 h-4 shrink-0" />
-              <span>Sign Out</span>
-            </button>
           </div>
+
+          {/* Signed-in account + sign out */}
+          <SidebarProfile
+            name={STUDENT_DATA.fullName}
+            role="Student"
+            photo={profilePhoto}
+            active={activeTab === 'settings'}
+            onOpenSettings={() => setActiveTab('settings')}
+            onSignOut={onLogout}
+          />
         </aside>
 
         {/* Right Main Content Pane */}
-        <main className="flex-1 min-w-0 bg-[var(--bg-sidebar)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
+        <main className="flex-1 min-w-0 bg-[var(--bg-sidebar)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6 pb-24 sm:pb-24">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
@@ -546,6 +534,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           {/* TAB 2: SETTINGS */}
           {activeTab === 'settings' && (
             <div className="max-w-4xl mx-auto space-y-6">
+              {/* Phone + email used to sign in (saved to the server) */}
+              <AccountSettingsCard />
+
               {/* Profile Settings Card */}
               <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-6">
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">

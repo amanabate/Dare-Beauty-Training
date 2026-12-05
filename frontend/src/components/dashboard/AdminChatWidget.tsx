@@ -371,7 +371,7 @@ export const AdminChatWidget: React.FC<AdminChatWidgetProps> = ({ userRole = 'gu
 
   // ── Render ──────────────────────────────────────────────────────────────
   return (
-    <div className="fixed bottom-6 right-6 z-[9999] font-sans">
+    <div className="chat-fab fixed bottom-6 right-6 z-[9999] font-sans">
 
       {/* ── FAB trigger button ── */}
       <motion.button

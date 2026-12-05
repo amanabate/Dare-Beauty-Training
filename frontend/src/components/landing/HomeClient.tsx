@@ -18,6 +18,7 @@ import { ApplicationModal } from '../modals/ApplicationModal';
 import { ProgramDetailModal } from '../modals/ProgramDetailModal';
 import { ContactModal } from '../modals/ContactModal';
 import { Language, TrainingProgram, UserAccount } from '@/types';
+import { pushNotification } from '../../data/notificationsStore';
 import { useTheme } from '../shared/ThemeProvider';
 export function HomeClient() {
   const [searchParams] = useSearchParams();
@@ -65,6 +66,13 @@ export function HomeClient() {
       // Save back to localStorage
       localStorage.setItem('dare_applications', JSON.stringify(apps));
       console.log('✅ Application saved successfully!');
+      pushNotification({
+        title: 'New Student Application',
+        message: `${application?.name || 'A new applicant'} applied for ${application?.program || 'a program'}${application?.duration ? ` (${application.duration})` : ''}. Review the receipt in Admissions.`,
+        type: 'application',
+        priority: 'high',
+        tab: 'admissions',
+      });
       
       // Verify it was saved
       const verified = localStorage.getItem('dare_applications');
@@ -84,7 +92,7 @@ export function HomeClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] font-sans relative transition-colors duration-300">
+    <div className="home-page min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] font-sans relative transition-colors duration-300">
       {/* Background glows */}
       <div className="bg-glow-layer">
         <div className="bg-glow-top-left" />

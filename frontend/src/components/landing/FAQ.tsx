@@ -16,7 +16,7 @@ export const FAQ: React.FC<FAQProps> = ({ currentLang }) => {
   };
 
   return (
-    <section id="faq" className="py-24 bg-[#FFF8F0]/80 dark:bg-[#0B0B0B] relative border-t border-b border-line transition-colors duration-300">
+    <section id="faq" className="py-24 bg-[#FFF8F0]/80 dark:bg-section relative border-t border-b border-line transition-colors duration-300">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}

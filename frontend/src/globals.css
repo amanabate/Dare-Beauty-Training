@@ -371,6 +371,59 @@ html[data-theme="light"] .bg-vignette {
   background: radial-gradient(ellipse at center, transparent 50%, rgba(122, 95, 0, 0.06) 100%);
 }
 
+/* ── Home page in dark mode ─────────────────────────────────────────────────────
+   A softer, warmer dark than the dashboards' near-black: deep espresso and charcoal
+   surfaces, warm ivory text and gold-tinted lines, so the page reads as dark but not
+   flat. Only the page's content changes; the top header (<header>) keeps the
+   standard dark colours. */
+html[data-theme="dark"] .home-page {
+  background-color: #16120f;
+}
+
+html[data-theme="dark"] .home-page > :not(header) {
+  --bg-base: #16120f;
+  --bg-surface: #1b1612;
+  --bg-panel: #211b16;
+  --bg-card: rgba(43, 35, 28, 0.62);
+  --bg-glass: rgba(255, 236, 205, 0.05);
+  --bg-input: #1e1914;
+
+  --text-primary: #fbf6ee;
+  --text-secondary: #bdb3a6;
+  --text-muted: #9d9284;
+
+  --border-subtle: rgba(233, 195, 73, 0.07);
+  --border-default: rgba(233, 195, 73, 0.13);
+  --border-strong: rgba(233, 195, 73, 0.22);
+
+  --landing-section: #1a1511;
+  --landing-tile: #241e18;
+  --landing-well: #2d261f;
+  --landing-line: #3a3128;
+  --landing-body: #ddd4c7;
+
+  --bg-inset: rgba(10, 7, 4, 0.35);
+  --bg-hover: rgba(255, 236, 205, 0.08);
+  --shadow-card: 0 1px 2px rgba(10, 6, 2, 0.35), 0 12px 28px -14px rgba(10, 6, 2, 0.7);
+}
+
+/* Warmer, slightly stronger gold glow and a gentler vignette for depth. */
+html[data-theme="dark"] .home-page .bg-glow-top-left {
+  background: rgba(233, 195, 73, 0.09);
+}
+html[data-theme="dark"] .home-page .bg-glow-bottom-right {
+  background: rgba(214, 140, 80, 0.08);
+}
+html[data-theme="dark"] .home-page .bg-vignette {
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(8, 5, 2, 0.35) 100%);
+}
+
+/* Alternate sections get a faint gold sheen at the top edge instead of a hard black band. */
+html[data-theme="dark"] .home-page main > section.bg-section,
+html[data-theme="dark"] .home-page main section[class*="dark:bg-section"] {
+  background-image: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(233, 195, 73, 0.06), transparent 70%);
+}
+
 /* Phones & tablets: tables with 5+ columns inside a horizontal scroller keep a readable
    width and scroll sideways instead of squeezing every cell. */
 @media (max-width: 1023px) {
@@ -411,4 +464,40 @@ html.theme-switching *::after {
   html.theme-switching * {
     transition: none !important;
   }
+}
+
+/* ── Home hero (first screen) in light mode ─────────────────────────────────────
+   Stays close to the dark look: a warm dark overlay on the photo, just a little lighter
+   than dark mode, with white text and gold accents. The rest of the page and the header
+   keep the normal light theme. */
+html[data-theme="light"] .home-page #home {
+  --bg-base: #2b241d;
+  --bg-glass: rgba(255, 246, 232, 0.08);
+  --text-primary: #ffffff;
+  --text-secondary: #e3dbcf;
+  --text-muted: #bfb4a6;
+  --border-subtle: rgba(255, 236, 205, 0.16);
+  --border-default: rgba(233, 195, 73, 0.30);
+  --gold-ink: #E9C349;
+  color-scheme: dark;
+}
+
+/* Phones/tablets: when a dashboard's bottom tab bar is on screen, lift the chat button above it. */
+@media (max-width: 1023px) {
+  body:has(.mobile-tabbar) .chat-fab {
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Phones/tablets: on the sign-in and sign-up pages the chat button would cover the form,
+   so it is hidden there (it stays on desktop). */
+@media (max-width: 1023px) {
+  body:has(.auth-page) .chat-fab {
+    display: none;
+  }
+}
+
+/* The chat button would sit over the enrollment form's buttons, so hide it while the form is open. */
+body:has(.app-modal) .chat-fab {
+  display: none;
 }

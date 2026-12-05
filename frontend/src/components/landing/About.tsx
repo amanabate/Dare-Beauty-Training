@@ -120,7 +120,7 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
               </div>
 
               {/* Floating Badge */}
-              <div className="absolute -bottom-6 -left-6 bg-[#111111] surface-dark dark:bg-[#0B0B0B] text-white p-5 border border-gold shadow-xl max-w-xs hidden sm:block">
+              <div className="absolute -bottom-6 -left-6 bg-[#111111] surface-dark dark:bg-section text-white p-5 border border-gold shadow-xl max-w-xs hidden sm:block">
                 <div className="flex items-center space-x-3">
                   <ShieldCheck className="w-8 h-8 text-gold-ink shrink-0" />
                   <div>

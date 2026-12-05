@@ -85,16 +85,17 @@ export function useAuthPage() {
 
   /** Sign in against the API. */
   const apiSignIn = async (
-    email: string,
+    login: string,
     password: string,
     onError: (msg: string) => void,
   ) => {
     setIsLoading(true);
     try {
+      // `login` is an email address or a phone number; the server works out which.
       const res = await fetch('/api/auth/signin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ login: login.trim(), password }),
       });
 
       if (res.ok) {
@@ -119,7 +120,8 @@ export function useAuthPage() {
   const apiSignUp = async (
     payload: {
       fullName: string;
-      email: string;
+      /** Optional: many students have no email; it can be added later in Settings. */
+      email?: string;
       phone: string;
       password: string;
       role: 'Student' | 'Applicant' | 'Instructor';
@@ -180,6 +182,12 @@ export function useAuthPage() {
   // Translation table
   const t = {
     email:      currentLang === 'en' ? 'Email Address'    : currentLang === 'am' ? 'ኢሜይል አድራሻ'       : 'Teessoo Imeelii',
+    login:      currentLang === 'en' ? 'Phone Number or Email' : currentLang === 'am' ? 'ስልክ ቁጥር ወይም ኢሜይል' : 'Lakkoofsa Bilbilaa ykn Imeelii',
+    loginHint:  currentLang === 'en' ? '0911 234 567 or you@mail.com' : currentLang === 'am' ? '0911 234 567 ወይም you@mail.com' : '0911 234 567 ykn you@mail.com',
+    phoneHint:  currentLang === 'en' ? 'You will sign in with this number. You can add an email later in Settings.'
+              : currentLang === 'am' ? 'በዚህ ቁጥር ይገባሉ። ኢሜይል በኋላ በቅንብሮች ውስጥ ማከል ይችላሉ።'
+              : "Lakkoofsa kanaan seentu. Imeelii booda Qindaa'ina keessatti dabaluu dandeessu.",
+    badPhone:   currentLang === 'en' ? 'Please enter a valid phone number (e.g. 0911 234 567).' : currentLang === 'am' ? 'እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ።' : 'Maaloo lakkoofsa bilbilaa sirrii galchaa.',
     phone:      currentLang === 'en' ? 'Phone Number'     : currentLang === 'am' ? 'ስልክ ቁጥር'          : 'Lakkoofsa Bilbilaa',
     password:   currentLang === 'en' ? 'Password'         : currentLang === 'am' ? 'የይለፍ ቃል'          : 'Jecha Darbiinsaa',
     confirm:    currentLang === 'en' ? 'Confirm Password' : currentLang === 'am' ? 'የይለፍ ቃል ያረጋግጡ'  : 'Mirkaneessaa',

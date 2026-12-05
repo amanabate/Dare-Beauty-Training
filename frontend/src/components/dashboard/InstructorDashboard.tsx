@@ -43,11 +43,13 @@ import { Language, ThemeMode, UserAccount } from '../../types';
 import { exportToCSV } from '../../utils/exportUtils';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { StatCard } from './StatCard';
+import { SidebarProfile } from './SidebarProfile';
+import { AccountSettingsCard } from './AccountSettingsCard';
 import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
 import { DetailBody, DetailHeader, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass, stopRowClick } from './DetailPanel';
 import { AttendanceSuccessModal } from '../modals/AttendanceSuccessModal';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
-import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
+import { MobileTabBar, SidebarBackdrop, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
@@ -480,7 +482,6 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
       {/* Top Bar Header */}
       <header className="bg-[var(--bg-panel)] border-b border-gold/30 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <SidebarToggle open={sidebar.open} onToggle={sidebar.toggle} />
           <img
               src="/images/dareLogo.jpeg"
               alt="Dare Institute Logo"
@@ -525,28 +526,27 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar Navigation */}
         <SidebarBackdrop open={sidebar.open} onClose={sidebar.close} />
+        <MobileTabBar
+          items={[
+            { id: 'overview', label: 'Overview', icon: <UserCheck /> },
+            { id: 'schedule', label: 'Timetable', icon: <Calendar /> },
+            { id: 'attendance', label: 'Attendance', icon: <CalendarCheck /> },
+            { id: 'grades', label: 'Grades', icon: <Award /> },
+          ]}
+          active={activeTab}
+          onSelect={setActiveTab}
+          moreOpen={sidebar.open}
+          onMore={sidebar.toggle}
+        />
         <aside className={sidebarClasses(sidebar.open)} onClick={sidebar.closeOnNavigate}>
           <div className="space-y-1">
-            {/* Instructor Mini Card */}
-            <div className="p-3 mb-3 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-gold/30 flex items-center space-x-3">
-              <img
-                src={INSTRUCTOR_DATA.photo}
-                alt={INSTRUCTOR_DATA.name}
-                className="w-10 h-10 rounded-full object-cover border-2 border-gold"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-[var(--text-primary)] truncate">{INSTRUCTOR_DATA.name}</div>
-                <div className="text-[10px] text-gold-ink font-mono truncate">{INSTRUCTOR_DATA.id}</div>
-              </div>
-            </div>
-
             <div className="px-3 py-1 text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest font-bold">
               Main
             </div>
 
             <button
               onClick={() => setActiveTab('overview')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'overview'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -558,7 +558,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('schedule')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'schedule'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -570,7 +570,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('students')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'students'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -583,7 +583,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('attendance')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'attendance'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -595,7 +595,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('grades')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'grades'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -607,7 +607,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('addassessment')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'addassessment'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -619,7 +619,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('programs')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'programs'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -631,7 +631,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('reports')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'reports'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -641,12 +641,9 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               <span>Reports</span>
             </button>
 
-          </div>
-
-          <div className="pt-3 border-t border-[var(--border-default)] mt-4 space-y-2">
             <button
               onClick={() => setActiveTab('settings')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'settings'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -655,31 +652,22 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               <Settings className="w-4 h-4" />
               <span>Settings</span>
             </button>
-            
-            <div className="p-3 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-default)] flex items-center space-x-3">
-              <img
-                src="/images/dareLogo.jpeg"
-                alt="Dare"
-                className="w-8 h-8 rounded-full object-cover border border-gold/40 shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-[var(--text-primary)] truncate">{INSTRUCTOR_DATA.name}</div>
-                <div className="text-[10px] text-[var(--text-secondary)] font-mono">Instructor</div>
-              </div>
-            </div>
-            
-            <button
-              onClick={onLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-danger hover:text-danger hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all"
-            >
-              <LogOut className="w-4 h-4 shrink-0" />
-              <span>Sign Out</span>
-            </button>
+
           </div>
+
+          {/* Signed-in account + sign out */}
+          <SidebarProfile
+            name={INSTRUCTOR_DATA.name}
+            role="Instructor"
+            photo={INSTRUCTOR_DATA.photo}
+            active={activeTab === 'settings'}
+            onOpenSettings={() => setActiveTab('settings')}
+            onSignOut={onLogout}
+          />
         </aside>
 
         {/* Right Main Content Panel */}
-        <main className="flex-1 min-w-0 bg-[var(--bg-sidebar)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
+        <main className="flex-1 min-w-0 bg-[var(--bg-sidebar)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6 pb-24 sm:pb-24">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
@@ -1050,10 +1038,10 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                         <thead>
                           <tr className="border-b border-[var(--border-default)]">
                             <th className="p-3 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wide">Student</th>
-                            <th className="p-3 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wide text-center">ID</th>
+                            <th className="p-3 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wide text-center hidden xl:table-cell">ID</th>
                             <th className="p-3 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wide">Course</th>
                             <th className="p-3 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wide text-center">Avg Score</th>
-                            <th className="p-3 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wide text-center">Assessments</th>
+                            <th className="p-3 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wide text-center hidden xl:table-cell">Assessments</th>
                             <th className="p-3 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wide text-center">Attendance</th>
                             <th className="p-3 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wide text-center">Status</th>
                             <th className="p-3 text-[10px] font-mono font-bold text-[var(--text-secondary)] uppercase tracking-wide text-right">Actions</th>
@@ -1079,7 +1067,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                                     <div className="font-bold text-[var(--text-primary)] text-sm"><span className={rowTitleClass}>{s.name}</span></div>
                                     <div className="text-[10px] text-[var(--text-secondary)]">{s.shift} Shift</div>
                                   </td>
-                                  <td className="p-3 text-center">
+                                  <td className="p-3 text-center hidden xl:table-cell">
                                     <span className="font-mono text-gold-ink text-xs font-bold">{s.id}</span>
                                   </td>
                                   <td className="p-3">
@@ -1088,7 +1076,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                                   <td className="p-3 text-center">
                                     <span className="font-mono font-bold text-gold-ink text-base">{avg}%</span>
                                   </td>
-                                  <td className="p-3 text-center">
+                                  <td className="p-3 text-center hidden xl:table-cell">
                                     <span className="font-mono text-[var(--text-primary)]">{mine.length}</span>
                                   </td>
                                   <td className="p-3 text-center">
@@ -1452,6 +1440,9 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
           {/* TAB 8: SETTINGS */}
           {activeTab === 'settings' && (
             <div className="max-w-4xl mx-auto space-y-6">
+              {/* Phone + email used to sign in (saved to the server) */}
+              <AccountSettingsCard />
+
               {/* Profile Settings Card */}
               <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-6">
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">

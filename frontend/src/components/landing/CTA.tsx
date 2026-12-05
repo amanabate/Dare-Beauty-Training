@@ -11,7 +11,7 @@ interface CTAProps {
 
 export const CTA: React.FC<CTAProps> = ({ currentLang, onOpenApply, onOpenContact }) => {
   return (
-    <section className="py-24 bg-[#111111] surface-dark dark:bg-[#0B0B0B] text-white relative overflow-hidden border-t border-gold/40 transition-colors duration-300">
+    <section className="py-24 bg-[#111111] surface-dark dark:bg-section text-white relative overflow-hidden border-t border-gold/40 transition-colors duration-300">
       {/* Background Accent Lines */}
       <div className="absolute inset-0 bg-[radial-gradient(#E9C349_1px,transparent_1px)] [background-size:32px_32px] opacity-10 pointer-events-none" />
 

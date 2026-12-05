@@ -123,7 +123,7 @@ export const Admissions: React.FC<AdmissionsProps> = ({ currentLang, onOpenApply
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="lg:col-span-5 bg-[#111111] surface-dark dark:bg-[#171717] text-white p-8 border border-gold shadow-2xl relative"
+            className="lg:col-span-5 bg-[#111111] surface-dark dark:bg-tile text-white p-8 border border-gold shadow-2xl relative"
           >
             <div className="inline-block px-3 py-1 bg-gold text-black text-[10px] font-bold uppercase tracking-widest mb-4">
               {currentLang === 'en' ? 'Instant Registration' : currentLang === 'am' ? 'የቀጥታ ኦንላይን ምዝገባ' : 'Galmee Kallattii Sararaa'}

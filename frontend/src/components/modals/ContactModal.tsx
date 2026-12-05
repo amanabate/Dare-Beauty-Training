@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { X, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
 import { instituteInfo } from '../../data/instituteData';
 import { Language } from '../../types';
+import { pushNotification } from '../../data/notificationsStore';
 
 const TikTokIcon: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24">
@@ -33,6 +34,13 @@ export const ContactModal: React.FC<ContactModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const contact = [formData.phone, formData.email].filter(Boolean).join(' · ');
+    pushNotification({
+      title: 'New Inquiry Received',
+      message: `${formData.name || 'A visitor'}${contact ? ` (${contact})` : ''} asked: "${formData.message.trim() || 'No message'}"`,
+      type: 'inquiry',
+      priority: 'medium',
+    });
     setSubmitted(true);
   };
 

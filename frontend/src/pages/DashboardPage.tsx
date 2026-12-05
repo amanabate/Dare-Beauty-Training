@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState, type ComponentType } from 'react';
 import { useNavigate } from 'react-router';
 import { Language, ThemeMode, UserAccount } from '@/types';
 import { useTheme } from '@/components/shared/ThemeProvider';
+import { USER_UPDATED_EVENT } from '@/components/dashboard/AccountSettingsCard';
 import { usePageTitle } from '@/utils/usePageTitle';
 
 export interface DashboardProps {
@@ -28,6 +29,13 @@ export function DashboardPage({ Dashboard }: { Dashboard: ComponentType<Dashboar
       const savedLang = localStorage.getItem('hc-lang') as Language | null;
       if (savedLang) setCurrentLang(savedLang);
     } catch { /* ignore */ }
+  }, []);
+
+  // Settings → Sign-in Details saves the account; show the new details right away.
+  useEffect(() => {
+    const onUpdated = (e: Event) => setUser((e as CustomEvent<UserAccount>).detail);
+    window.addEventListener(USER_UPDATED_EVENT, onUpdated);
+    return () => window.removeEventListener(USER_UPDATED_EVENT, onUpdated);
   }, []);
 
   const handleChangeLang = (lang: Language) => {

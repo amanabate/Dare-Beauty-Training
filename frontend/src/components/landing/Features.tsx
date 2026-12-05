@@ -90,7 +90,7 @@ export const Features: React.FC<FeaturesProps> = ({ currentLang }) => {
                 </p>
               </div>
             ) : (
-              <div className="h-full bg-[#111111] surface-dark dark:bg-[#171717] text-white p-6 sm:p-8 border border-gold flex flex-col justify-between relative shadow-xl overflow-hidden">
+              <div className="h-full bg-[#111111] surface-dark dark:bg-tile text-white p-6 sm:p-8 border border-gold flex flex-col justify-between relative shadow-xl overflow-hidden">
                 <div>
                   <div className="text-xs font-mono tracking-widest text-gold-ink uppercase mb-2">
                     ★ {currentLang === 'en' ? 'Exclusive Benefit' : currentLang === 'am' ? 'ልዩ እድል' : 'Carraa Addaa'}

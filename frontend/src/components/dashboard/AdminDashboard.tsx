@@ -29,7 +29,6 @@ import {
   RefreshCw,
   Upload,
   Phone,
-  Mail,
   MapPin,
   ChevronRight,
   ChevronDown,
@@ -69,12 +68,16 @@ import {
 } from './FinanceDashboard';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { StatCard } from './StatCard';
+import { SidebarProfile } from './SidebarProfile';
+import { AccountSettingsCard } from './AccountSettingsCard';
 import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
 import { ProgramsPanel } from './ProgramsPanel';
 import { ManagedProgram, usePublicPrograms } from '../../data/programsStore';
 import { NotificationCenter } from './NotificationCenter';
+import { NotificationsPanel } from './NotificationsPanel';
+import { useNotifications } from '../../data/notificationsStore';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
-import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
+import { MobileTabBar, SidebarBackdrop, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import {
   AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -161,6 +164,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const unreadNotifications = useNotifications().filter(n => !n.isRead).length;
   const sidebar = useMobileSidebar();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState('All');
@@ -847,7 +851,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Top Navigation Bar */}
       <header className="bg-[var(--bg-panel)] border-b border-gold/30 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <SidebarToggle open={sidebar.open} onToggle={sidebar.toggle} />
           <img
               src="/images/dareLogo.jpeg"
               alt="Dare Institute Logo"
@@ -909,7 +912,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* Notifications Bell — lives in dashboard, not landing page */}
           <NotificationCenter
             currentLang={currentLang}
-            onOpenApply={() => {}}
+            onOpenAll={() => setActiveTab('notifications')}
           />
 
           <button
@@ -926,6 +929,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <div className="flex-1 flex overflow-hidden">
         {/* Sidebar Navigation */}
         <SidebarBackdrop open={sidebar.open} onClose={sidebar.close} />
+        <MobileTabBar
+          items={[
+            { id: 'overview', label: 'Overview', icon: <LayoutDashboard /> },
+            { id: 'students', label: 'Students', icon: <Users /> },
+            { id: 'admissions', label: 'Admissions', icon: <FileText />, badge: applications.filter(a => a.status === 'Pending Approval').length },
+            { id: 'finance', label: 'Finance', icon: <DollarSign /> },
+          ]}
+          active={activeTab}
+          onSelect={setActiveTab}
+          moreOpen={sidebar.open}
+          onMore={sidebar.toggle}
+        />
         <aside className={sidebarClasses(sidebar.open)} onClick={sidebar.closeOnNavigate}>
           <div className="space-y-1">
             <div className="relative md:hidden mb-2">
@@ -945,7 +960,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('overview')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'overview'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -960,7 +975,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('students')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'students'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -973,7 +988,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('admissions')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'admissions'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -996,7 +1011,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('programs')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'programs'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1008,7 +1023,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('instructors')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'instructors'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1020,7 +1035,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('attendance')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'attendance'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1032,7 +1047,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('certificates')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'certificates'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1044,7 +1059,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('fees')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'fees'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1063,7 +1078,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('finance')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'finance'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1080,7 +1095,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('notifications')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'notifications'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1090,12 +1105,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <Bell className="w-4 h-4" />
                 <span>Notifications</span>
               </div>
+              {unreadNotifications > 0 && (
+                <span className={`font-mono text-[10px] font-bold px-2 py-0.5 rounded-full ${activeTab === 'notifications' ? 'bg-black/15' : 'bg-gold text-black'}`}>
+                  {unreadNotifications > 99 ? '99+' : unreadNotifications}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setActiveTab('settings')}
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+                activeTab === 'settings'
+                  ? 'bg-gold text-black shadow-md font-bold'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
+              }`}
+            >
+              <Settings className="w-4 h-4" />
+              <span>Settings</span>
             </button>
 
             {/* ── Trash ── */}
             <button
               onClick={() => setActiveTab('trash')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'trash'
                   ? 'bg-red-500/20 text-danger shadow-md font-bold border border-red-500/30'
                   : 'text-[var(--text-secondary)] hover:text-danger hover:bg-red-500/10'
@@ -1113,44 +1145,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
           </div>
 
-          {/* User Footer info inside Sidebar */}
-          <div className="pt-3 border-t border-[var(--border-default)] mt-4 space-y-2">
-            <div className="p-3 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-default)] flex items-center space-x-3">
-              <img
-                src="/images/dareLogo.jpeg"
-                alt="Dare"
-                className="w-8 h-8 rounded-full object-cover border border-gold/40 shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-bold text-[var(--text-primary)] truncate">{currentUser?.fullName || 'Super Administrator'}</div>
-                <div className="text-[10px] text-[var(--text-secondary)] font-mono">Role: {currentUser?.role || 'System Admin'}</div>
-              </div>
-            </div>
-            
-            <button
-              onClick={() => setActiveTab('settings')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
-                activeTab === 'settings'
-                  ? 'bg-gold text-black shadow-md font-bold'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
-              }`}
-            >
-              <Settings className="w-4 h-4" />
-              <span>Settings</span>
-            </button>
-            
-            <button
-              onClick={onLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-danger hover:text-danger hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all"
-            >
-              <LogOut className="w-4 h-4 shrink-0" />
-              <span>Sign Out</span>
-            </button>
-          </div>
+          {/* Signed-in account + sign out */}
+          <SidebarProfile
+            name={currentUser?.fullName || 'Administrator'}
+            role={currentUser?.role === 'Admin' || !currentUser?.role ? 'Administrator' : currentUser.role}
+            active={activeTab === 'settings'}
+            onOpenSettings={() => setActiveTab('settings')}
+            onSignOut={onLogout}
+          />
         </aside>
 
         {/* Workspace Panel */}
-        <main className="flex-1 min-w-0 bg-[var(--bg-sidebar)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
+        <main className="flex-1 min-w-0 bg-[var(--bg-sidebar)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6 pb-24 sm:pb-24">
           {/* GUARD 1: Unauthenticated or Non-Staff Role Guard */}
           {(isUnauthenticated || isStudentOrApplicant) ? (
             <div className="max-w-2xl mx-auto py-16 px-6">
@@ -1468,7 +1474,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {s.status}
                           </span>
                         </td>
-                        <td className="p-3.5 text-right space-x-2 cursor-default" onClick={e => e.stopPropagation()}>
+                        <td className="p-3.5 text-right space-x-2 cursor-default whitespace-nowrap" onClick={e => e.stopPropagation()}>
                           <button
                             onClick={() => openTranscript(s)}
                             className="px-2.5 py-1 rounded-lg bg-hover text-xs font-semibold hover:bg-hover-strong text-gold-ink"
@@ -1535,7 +1541,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <th className="p-3.5">Application</th>
                         <th className="p-3.5">Applicant</th>
                         <th className="p-3.5">Program</th>
-                        <th className="p-3.5">Applied</th>
+                        <th className="p-3.5 hidden xl:table-cell">Applied</th>
                         <th className="p-3.5">Status</th>
                         <th className="p-3.5 text-right">Actions</th>
                       </tr>
@@ -1565,10 +1571,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <div className="text-[11px] text-[var(--text-muted)]">{app.email}</div>
                           </td>
                           <td className="p-3.5">
-                            <div className="text-[var(--text-primary)]">{app.program}</div>
+                            <div className="text-[var(--text-primary)] min-w-[9rem]">{app.program}</div>
                             <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{app.shift} · {app.duration}</div>
                           </td>
-                          <td className="p-3.5 text-[var(--text-secondary)] font-mono whitespace-nowrap">{app.date}</td>
+                          <td className="p-3.5 text-[var(--text-secondary)] font-mono whitespace-nowrap hidden xl:table-cell">{app.date}</td>
                           <td className="p-3.5">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
                               app.status === 'Approved & Registered'
@@ -1590,6 +1596,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               <button
                                 onClick={() => openReceipt(app)}
                                 title={viewedReceipts.has(app.id) ? 'Receipt checked. View again' : 'View payment screenshot'}
+                                aria-label="Receipt"
                                 className={`px-2.5 py-1.5 rounded-lg hover:bg-hover border font-semibold inline-flex items-center gap-1 whitespace-nowrap ${
                                   viewedReceipts.has(app.id)
                                     ? 'bg-[var(--bg-glass)] border-emerald-500/30 text-success'
@@ -1599,7 +1606,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 }`}
                               >
                                 {viewedReceipts.has(app.id) ? <CheckCircle className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                                Receipt
+                                <span className="hidden xl:inline">Receipt</span>
                               </button>
                               {app.status === 'Pending Approval' && (
                                 <>
@@ -1607,38 +1614,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     onClick={() => handleApproveApplication(app.id)}
                                     disabled={!viewedReceipts.has(app.id)}
                                     title={viewedReceipts.has(app.id) ? 'Approve application' : 'View the receipt first'}
+                                    aria-label="Approve"
                                     className="px-2.5 py-1.5 rounded-lg bg-emerald-600 enabled:hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
                                   >
                                     <CheckCircle className="w-3.5 h-3.5" />
-                                    Approve
+                                    <span className="hidden xl:inline">Approve</span>
                                   </button>
                                   <button
                                     onClick={() => handleRejectApplication(app.id)}
                                     disabled={!viewedReceipts.has(app.id)}
                                     title={viewedReceipts.has(app.id) ? 'Reject application' : 'View the receipt first'}
+                                    aria-label="Reject"
                                     className="px-2.5 py-1.5 rounded-lg bg-red-600/80 enabled:hover:bg-red-600 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
                                   >
                                     <XCircle className="w-3.5 h-3.5" />
-                                    Reject
+                                    <span className="hidden xl:inline">Reject</span>
                                   </button>
                                 </>
                               )}
                               {app.status === 'Rejected' && (
                                 <button
                                   onClick={() => handleRecoverApplication(app.id)}
+                                  title="Move back to pending" aria-label="Recover"
                                   className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap"
                                 >
                                   <RefreshCw className="w-3.5 h-3.5" />
-                                  Recover
+                                  <span className="hidden xl:inline">Recover</span>
                                 </button>
                               )}
                               {app.status === 'Approved & Registered' && (
                                 <button
                                   onClick={() => handleRevertApprovedApplication(app.id)}
+                                  title="Move back to pending" aria-label="Revert"
                                   className="px-2.5 py-1.5 rounded-lg bg-amber-600/70 hover:bg-amber-600 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap"
                                 >
                                   <RefreshCw className="w-3.5 h-3.5" />
-                                  Revert
+                                  <span className="hidden xl:inline">Revert</span>
                                 </button>
                               )}
                             </div>
@@ -1718,19 +1729,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             onClick={() => handleApproveApplication(app.id)}
                             disabled={!viewedReceipts.has(app.id)}
                             title={viewedReceipts.has(app.id) ? 'Approve application' : 'View the receipt first'}
+                                    aria-label="Approve"
                             className="flex-1 py-2 rounded-xl bg-emerald-600 enabled:hover:bg-emerald-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <CheckCircle className="w-3.5 h-3.5" />
-                            Approve
+                            <span className="hidden xl:inline">Approve</span>
                           </button>
                           <button
                             onClick={() => handleRejectApplication(app.id)}
                             disabled={!viewedReceipts.has(app.id)}
                             title={viewedReceipts.has(app.id) ? 'Reject application' : 'View the receipt first'}
+                                    aria-label="Reject"
                             className="flex-1 py-2 rounded-xl bg-red-600/80 enabled:hover:bg-red-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <XCircle className="w-3.5 h-3.5" />
-                            Reject
+                            <span className="hidden xl:inline">Reject</span>
                           </button>
                         </div>
                       )}
@@ -1738,6 +1751,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {app.status === 'Rejected' && (
                         <button
                           onClick={() => handleRecoverApplication(app.id)}
+                                  title="Move back to pending" aria-label="Recover"
                           className="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
@@ -1753,6 +1767,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </div>
                           <button
                             onClick={() => handleRevertApprovedApplication(app.id)}
+                                  title="Move back to pending" aria-label="Revert"
                             className="w-full py-2 rounded-xl bg-amber-600/70 hover:bg-amber-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-1"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
@@ -1809,9 +1824,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
                         <th className="p-3.5">Instructor</th>
                         <th className="p-3.5">Teaches</th>
-                        <th className="p-3.5">Experience</th>
+                        <th className="p-3.5 hidden xl:table-cell">Experience</th>
                         <th className="p-3.5">Students</th>
-                        <th className="p-3.5">Phone</th>
+                        <th className="p-3.5 hidden xl:table-cell">Phone</th>
                         <th className="p-3.5">Status</th>
                         <th className="p-3.5 text-right">Actions</th>
                       </tr>
@@ -1854,9 +1869,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               ))}
                             </div>
                           </td>
-                          <td className="p-3.5 font-mono text-[var(--text-secondary)] whitespace-nowrap">{ins.experience}</td>
+                          <td className="p-3.5 font-mono text-[var(--text-secondary)] whitespace-nowrap hidden xl:table-cell">{ins.experience}</td>
                           <td className="p-3.5 font-mono font-bold text-[var(--text-primary)]">{ins.activeStudents}</td>
-                          <td className="p-3.5 font-mono text-[var(--text-secondary)] whitespace-nowrap">{ins.phone}</td>
+                          <td className="p-3.5 font-mono text-[var(--text-secondary)] whitespace-nowrap hidden xl:table-cell">{ins.phone}</td>
                           <td className="p-3.5">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold font-mono ${
                               ins.status === 'Active'
@@ -1870,15 +1885,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={() => startEditInstructor(ins)}
+                                title="Edit" aria-label="Edit"
                                 className="px-2.5 py-1.5 rounded-lg bg-gold/10 hover:bg-gold/20 text-gold-ink font-bold inline-flex items-center gap-1 border border-gold/20 whitespace-nowrap"
                               >
-                                <Edit className="w-3 h-3" /> Edit
+                                <Edit className="w-3 h-3" /> <span className="hidden xl:inline">Edit</span>
                               </button>
                               <button
                                 onClick={() => setConfirmTarget({ id: ins.id, type: 'instructor', label: ins.name })}
+                                title="Remove" aria-label="Remove"
                                 className="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-danger font-bold inline-flex items-center gap-1 whitespace-nowrap"
                               >
-                                <Trash2 className="w-3 h-3" /> Remove
+                                <Trash2 className="w-3 h-3" /> <span className="hidden xl:inline">Remove</span>
                               </button>
                             </div>
                           </td>
@@ -2271,64 +2288,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {/* TAB: NOTIFICATIONS */}
           {activeTab === 'notifications' && (
-            <div className="space-y-5">
-              {/* Header */}
-              <div className="pb-4 border-b border-[var(--border-default)]">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="px-2.5 py-1 rounded-full bg-gold/20 text-gold-ink text-[10px] font-mono font-bold border border-gold/30 flex items-center gap-1.5">
-                    <Bell className="w-3 h-3" /> Notifications
-                  </span>
-                  <span className="text-[10px] font-mono text-[var(--text-muted)]">REAL-TIME ALERTS</span>
-                </div>
-                <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Notification Center</h2>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  Monitor applications, inquiries, payments, system events, and student activity in real-time.
-                </p>
-              </div>
-
-              {/* Info Banner */}
-              <div className="flex items-start gap-4 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/25">
-                <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0">
-                  <Bell className="w-5 h-5 text-info" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-sm font-bold text-[var(--text-primary)] mb-1">Centralized Notification Hub</h3>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                    The notification bell icon <Bell className="w-3 h-3 inline" /> in the top header bar provides instant access to all system alerts, application submissions, payment confirmations, and inquiry messages. Click the bell to view a live dropdown feed, or visit this tab for full notification management with filtering, bulk actions, and export capabilities.
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <span className="px-2 py-1 rounded-lg bg-emerald-500/15 text-success text-[10px] font-mono border border-emerald-500/30">✓ Applications</span>
-                    <span className="px-2 py-1 rounded-lg bg-amber-500/15 text-warning text-[10px] font-mono border border-amber-500/30">✓ Inquiries</span>
-                    <span className="px-2 py-1 rounded-lg bg-purple-500/15 text-purple-400 text-[10px] font-mono border border-purple-500/30">✓ Payments</span>
-                    <span className="px-2 py-1 rounded-lg bg-blue-500/15 text-info text-[10px] font-mono border border-blue-500/30">✓ System Events</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Stats */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <StatCard label="Total" value="-" icon={<Bell />} tone="neutral" />
-                <StatCard label="Unread" value="-" icon={<Mail />} tone="success" />
-                <StatCard label="Applications" value="-" icon={<FileText />} tone="warning" />
-                <StatCard label="System" value="-" icon={<Settings />} tone="info" />
-              </div>
-
-              {/* Placeholder Content */}
-              <div className="p-12 text-center rounded-2xl border-2 border-dashed border-[var(--border-default)] bg-[var(--bg-glass)]">
-                <div className="w-16 h-16 rounded-full bg-gold/15 flex items-center justify-center mx-auto mb-4">
-                  <Bell className="w-8 h-8 text-gold-ink" />
-                </div>
-                <h3 className="text-sm font-bold text-[var(--text-primary)] mb-2">Access via Header Bell Icon</h3>
-                <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
-                  Click the notification bell <Bell className="w-3 h-3 inline" /> in the top header bar to view and manage all real-time alerts. The dropdown provides quick access to unread notifications, filtering options, and mark-as-read actions. This dedicated tab serves as a permanent archive and management interface.
-                </p>
-              </div>
-            </div>
+            <NotificationsPanel onNavigate={tab => setActiveTab(tab as AdminTab)} />
           )}
 
           {/* TAB: SETTINGS */}
           {activeTab === 'settings' && (
             <div className="max-w-4xl mx-auto space-y-6">
+              {/* Phone + email used to sign in (saved to the server) */}
+              <AccountSettingsCard />
+
               {/* Profile Settings Card */}
               <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-6">
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
@@ -2349,14 +2317,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div>
                     <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold">Role</label>
                     <input type="text" readOnly value={currentUser?.role || 'Super Admin'} className="w-full mt-1 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] cursor-not-allowed opacity-75" />
-                  </div>
-                  <div>
-                    <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold">Email Address</label>
-                    <input type="text" readOnly value={currentUser?.email || 'admin@darebeauty.edu.et'} className="w-full mt-1 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] cursor-not-allowed opacity-75" />
-                  </div>
-                  <div>
-                    <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold">Phone Number</label>
-                    <input type="text" readOnly value={currentUser?.phone || '+251 11 234 5678'} className="w-full mt-1 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] cursor-not-allowed opacity-75" />
                   </div>
                 </div>
               </div>

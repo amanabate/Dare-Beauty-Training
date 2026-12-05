@@ -61,7 +61,7 @@ export function StatCard({ label, value, unit, icon, tone = 'neutral', hint, hin
           {unit && <span className="font-sans text-xs font-semibold text-[var(--text-muted)]">{unit}</span>}
         </div>
         {hint && (
-          <p className={`mt-2 text-xs font-medium truncate ${TONE_TEXT[hintTone ?? (tone === 'neutral' ? 'neutral' : tone)]}`}>
+          <p className={`mt-2 text-xs font-medium leading-snug ${TONE_TEXT[hintTone ?? (tone === 'neutral' ? 'neutral' : tone)]}`}>
             {hint}
           </p>
         )}

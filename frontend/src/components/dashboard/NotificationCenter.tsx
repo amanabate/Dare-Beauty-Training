@@ -1,4 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  useNotifications, pushNotification, setRead, markAllRead, removeNotifications, clearNotifications, timeAgo,
+} from '../../data/notificationsStore';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Bell, 
@@ -9,7 +12,6 @@ import {
   MessageSquare, 
   ShieldCheck, 
   CreditCard, 
-  Filter, 
   Clock, 
   ChevronRight,
   Plus
@@ -20,89 +22,35 @@ interface NotificationCenterProps {
   currentLang?: Language;
   onOpenReportsModal?: () => void;
   onOpenApply?: () => void;
+  /** Opens the full Notifications page (admin). */
+  onOpenAll?: () => void;
 }
-
-const INITIAL_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: 'notif-101',
-    title: 'New Student Application',
-    message: 'Hawi Girma submitted an application for Professional Hair Dressing & Styling (3 Months duration).',
-    type: 'application',
-    priority: 'high',
-    timestamp: '5 mins ago',
-    isRead: false
-  },
-  {
-    id: 'notif-102',
-    title: 'New Inquiry Received',
-    message: 'Kaleb Tadesse asked: "Do you offer weekend shifts for Barbering & Men\'s Grooming?"',
-    type: 'inquiry',
-    priority: 'medium',
-    timestamp: '28 mins ago',
-    isRead: false
-  },
-  {
-    id: 'notif-103',
-    title: 'Tuition Fee Payment Verified',
-    message: 'Abebe Kebede completed 6,000 ETB installment payment via Telebirr (Receipt REC-88401).',
-    type: 'payment',
-    priority: 'medium',
-    timestamp: '1 hour ago',
-    isRead: true
-  },
-  {
-    id: 'notif-104',
-    title: 'Prisma DB Auto-Backup Successful',
-    message: 'System database snapshot backup completed with 100% record integrity verification.',
-    type: 'system',
-    priority: 'low',
-    timestamp: '3 hours ago',
-    isRead: true
-  },
-  {
-    id: 'notif-105',
-    title: 'New Student Application',
-    message: 'Birtukan Mamo submitted an application for Makeup Artistry & Beauty Therapy.',
-    type: 'application',
-    priority: 'high',
-    timestamp: '5 hours ago',
-    isRead: false
-  }
-];
 
 export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   currentLang = 'en',
   onOpenReportsModal,
-  onOpenApply
+  onOpenAll,
 }) => {
-  // Start with default notifications; hydrate from localStorage after mount
-  const [notifications, setNotifications] = useState<AppNotification[]>(INITIAL_NOTIFICATIONS);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('dare_notifications_v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) setNotifications(parsed);
-      }
-    } catch {}
-  }, []);
-
+  const notifications = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'unread' | 'application' | 'inquiry' | 'system'>('all');
   const [toastNotification, setToastNotification] = useState<AppNotification | null>(null);
 
-  // Sync to localStorage
+  // Toast for notifications that arrive while the page is open (from this tab or another one)
+  const newestId = notifications[0]?.id;
+  const seenNewest = useRef(newestId);
   useEffect(() => {
-    try {
-      localStorage.setItem('dare_notifications_v1', JSON.stringify(notifications));
-    } catch {}
-  }, [notifications]);
+    if (!newestId || newestId === seenNewest.current) return;
+    seenNewest.current = newestId;
+    const newest = notifications[0];
+    if (newest.isRead) return;
+    setToastNotification(newest);
+    const t = setTimeout(() => setToastNotification(null), 6000);
+    return () => clearTimeout(t);
+  }, [newestId, notifications]);
 
-  // Derived unread count
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
-  // Filtered notifications list
   const filteredNotifications = notifications.filter(n => {
     if (activeTab === 'unread') return !n.isRead;
     if (activeTab === 'application') return n.type === 'application';
@@ -111,22 +59,10 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
     return true;
   });
 
-  // Action handlers
-  const markAsRead = (id: string) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
-  };
-
-  const markAllAsRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
-  };
-
-  const deleteNotification = (id: string) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
-  };
-
-  const clearAll = () => {
-    setNotifications([]);
-  };
+  const markAsRead = (id: string) => setRead([id], true);
+  const markAllAsRead = markAllRead;
+  const deleteNotification = (id: string) => removeNotifications([id]);
+  const clearAll = clearNotifications;
 
   // Simulate incoming real-time notification
   const handleSimulateAlert = () => {
@@ -135,23 +71,13 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
     const randomName = sampleNames[Math.floor(Math.random() * sampleNames.length)];
     const randomCourse = sampleCourses[Math.floor(Math.random() * sampleCourses.length)];
 
-    const newNotif: AppNotification = {
-      id: `notif-${Date.now()}`,
+    pushNotification({
       title: 'New Student Application Received',
-      message: `${randomName} just applied online for ${randomCourse}. Review application details in Admin Center.`,
+      message: `${randomName} just applied online for ${randomCourse}. Review application details in Admissions.`,
       type: 'application',
       priority: 'high',
-      timestamp: 'Just now',
-      isRead: false
-    };
-
-    setNotifications(prev => [newNotif, ...prev]);
-    setToastNotification(newNotif);
-
-    // Auto dismiss toast after 6s
-    setTimeout(() => {
-      setToastNotification(null);
-    }, 6000);
+      tab: 'admissions',
+    });
   };
 
   const getTypeIcon = (type: NotificationType) => {
@@ -297,7 +223,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                           </h4>
                           <span className="text-[9px] font-mono text-[var(--text-muted)] shrink-0 flex items-center space-x-0.5">
                             <Clock className="w-2.5 h-2.5" />
-                            <span>{notif.timestamp}</span>
+                            <span>{timeAgo(notif)}</span>
                           </span>
                         </div>
 
@@ -338,6 +264,16 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 >
                   Clear all history
                 </button>
+
+                {onOpenAll && (
+                  <button
+                    onClick={() => { setIsOpen(false); onOpenAll(); }}
+                    className="text-[10px] text-gold-ink font-bold hover:underline flex items-center space-x-1"
+                  >
+                    <span>View all</span>
+                    <ChevronRight className="w-3 h-3" />
+                  </button>
+                )}
 
                 {onOpenReportsModal && (
                   <button
