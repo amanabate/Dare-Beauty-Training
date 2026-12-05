@@ -1,0 +1,143 @@
+import { useEffect, useState } from 'react';
+import { TrainingProgram } from '../types';
+import { programsData } from './programsData';
+
+/**
+ * Single source of truth for training programs.
+ *
+ * Programs live in the backend (`/api/programs`). The landing page, the application form
+ * and the admin dashboard all read through here, so a program the admin adds, edits or
+ * hides shows up everywhere. If the API can't be reached the public pages fall back to
+ * the bundled list in programsData.ts, so the site never renders without programs.
+ */
+
+export type ProgramStatus = 'Active' | 'Hidden';
+export type ProgramCategory = TrainingProgram['category'];
+
+/** A program as the admin manages it: the public fields plus fee, instructor and visibility. */
+export interface ManagedProgram extends TrainingProgram {
+  fee: number | null;
+  instructor: string | null;
+  status: ProgramStatus;
+  sortOrder: number;
+}
+
+/** Fields the admin form sends; the server makes the id. */
+export type ProgramInput = Omit<ManagedProgram, 'id' | 'sortOrder'> & { sortOrder?: number };
+
+export const PROGRAM_CATEGORIES: { id: ProgramCategory; label: string }[] = [
+  { id: 'hair', label: 'Hair Dressing' },
+  { id: 'barber', label: 'Barbering' },
+  { id: 'makeup', label: 'Makeup' },
+  { id: 'nails', label: 'Nail Technology' },
+  { id: 'therapy', label: 'Beauty Therapy' },
+  { id: 'lashes', label: 'Eyelashes' },
+  { id: 'waxing', label: 'Waxing' },
+];
+
+export class ProgramApiError extends Error {
+  constructor(message: string, public fieldErrors: Record<string, string[]> = {}) {
+    super(message);
+  }
+}
+
+// ── Public list (landing page, application form) ────────────────────────────────
+
+let publicCache: TrainingProgram[] | null = null;
+let inflight: Promise<TrainingProgram[]> | null = null;
+const listeners = new Set<(programs: TrainingProgram[]) => void>();
+
+async function fetchPublicPrograms(): Promise<TrainingProgram[]> {
+  try {
+    const res = await fetch('/api/programs', { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body: { data: TrainingProgram[] } = await res.json();
+    return Array.isArray(body.data) ? body.data : programsData;
+  } catch {
+    return publicCache ?? programsData;
+  }
+}
+
+/** Re-read the public list and push it to every mounted page (call after an admin change). */
+export function refreshPublicPrograms(): Promise<TrainingProgram[]> {
+  inflight ??= fetchPublicPrograms().then(list => {
+    publicCache = list;
+    inflight = null;
+    listeners.forEach(fn => fn(list));
+    return list;
+  });
+  return inflight;
+}
+
+/** Programs visitors can see and apply for. Starts from the bundled list, then the live one. */
+export function usePublicPrograms(): TrainingProgram[] {
+  const [programs, setPrograms] = useState<TrainingProgram[]>(publicCache ?? programsData);
+
+  useEffect(() => {
+    listeners.add(setPrograms);
+    if (publicCache) setPrograms(publicCache);
+    else void refreshPublicPrograms();
+    return () => { listeners.delete(setPrograms); };
+  }, []);
+
+  return programs;
+}
+
+// ── Admin management ───────────────────────────────────────────────────────────
+
+function authHeaders(): HeadersInit {
+  let token: string | null = null;
+  try { token = localStorage.getItem('dare_auth_token'); } catch { /* ignore */ }
+  return {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, { ...init, headers: authHeaders() });
+  } catch {
+    throw new ProgramApiError('Cannot reach the server. Check that the backend is running.');
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401) throw new ProgramApiError('Your session has expired. Please sign in again.');
+    if (res.status === 403) throw new ProgramApiError('Only admins can manage programs.');
+    throw new ProgramApiError(body.error || body.message || `Request failed (${res.status}).`, body.errors || {});
+  }
+  return body as T;
+}
+
+export async function listAdminPrograms(): Promise<ManagedProgram[]> {
+  const body = await adminRequest<{ data: ManagedProgram[] }>('/api/dashboard/programs');
+  return body.data;
+}
+
+export async function createProgram(input: ProgramInput): Promise<ManagedProgram> {
+  const body = await adminRequest<{ data: ManagedProgram }>('/api/dashboard/programs', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  void refreshPublicPrograms();
+  return body.data;
+}
+
+export async function updateProgram(id: string, input: Partial<ProgramInput>): Promise<ManagedProgram> {
+  const body = await adminRequest<{ data: ManagedProgram }>(`/api/dashboard/programs/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+  void refreshPublicPrograms();
+  return body.data;
+}
+
+export async function deleteProgram(id: string): Promise<void> {
+  await adminRequest(`/api/dashboard/programs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  void refreshPublicPrograms();
+}
+
+export const formatFee = (fee: number | null | undefined) =>
+  fee == null ? 'Not set' : `${fee.toLocaleString('en-US')} ETB`;

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\InstructorController;
+use App\Http\Controllers\Api\ProgramController;
 use App\Http\Controllers\Api\StudentController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,11 +37,19 @@ Route::prefix('dashboard')->group(function () {
         Route::post('students', [StudentController::class, 'store']);
         Route::patch('students/{student}', [StudentController::class, 'update']);
         Route::delete('students/{student}', [StudentController::class, 'destroy']);
+
+        Route::get('programs', [ProgramController::class, 'adminIndex']);
+        Route::post('programs', [ProgramController::class, 'store']);
+        Route::patch('programs/{program}', [ProgramController::class, 'update']);
+        Route::delete('programs/{program}', [ProgramController::class, 'destroy']);
     });
 
     // Students see only their own records (enforced in the controller).
     Route::get('attendance', [AttendanceController::class, 'index'])->middleware('jwt:Admin,Instructor,Student');
 });
+
+// ── Programs (public: the landing page and application form read this) ─────────
+Route::get('programs', [ProgramController::class, 'index']);
 
 // ── Applications ──────────────────────────────────────────────────────────────
 Route::prefix('applications')->group(function () {
@@ -81,6 +90,11 @@ Route::get('health', fn () => response()->json([
         'PATCH  /api/applications/:id/reject',
         'GET    /api/dashboard/instructors',
         'GET    /api/dashboard/instructors/:id',
+        'GET    /api/programs',
+        'GET    /api/dashboard/programs',
+        'POST   /api/dashboard/programs',
+        'PATCH  /api/dashboard/programs/:id',
+        'DELETE /api/dashboard/programs/:id',
         'POST   /api/chat',
         'POST   /api/chat/stream',
     ],

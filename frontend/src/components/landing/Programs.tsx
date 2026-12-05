@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Clock, CheckCircle2, ArrowRight, ChevronDown, ChevronUp, BookOpen } from 'lucide-react';
-import { programsData } from '../../data/programsData';
+import { usePublicPrograms } from '../../data/programsStore';
 import { TrainingProgram, Language } from '../../types';
 import { Coverflow } from '../shared/Coverflow';
 
@@ -21,7 +21,10 @@ export const Programs: React.FC<ProgramsProps> = ({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const collapse = useCallback(() => setExpandedId(null), []);
 
-  const categories = [
+  // Managed from the admin dashboard's Programs page.
+  const programsData = usePublicPrograms();
+
+  const allCategories = [
     { id: 'all', label: currentLang === 'en' ? 'All Programs' : currentLang === 'am' ? 'ሁሉም' : 'Hunda' },
     { id: 'hair', label: currentLang === 'en' ? 'Hair Dressing' : currentLang === 'am' ? 'የሴቶች ፀጉር' : 'Rifeensa Dubartootaa' },
     { id: 'barber', label: currentLang === 'en' ? 'Barbering' : currentLang === 'am' ? 'ባርበሪንግ' : 'Baarbarii' },
@@ -31,6 +34,9 @@ export const Programs: React.FC<ProgramsProps> = ({
     { id: 'lashes', label: currentLang === 'en' ? 'Eyelashes' : currentLang === 'am' ? 'የዓይን ቆብ' : 'Ija Haguuggii' },
     { id: 'waxing', label: currentLang === 'en' ? 'Hair Waxing' : currentLang === 'am' ? 'ዋክሲንግ' : 'Waaksiingii' },
   ];
+
+  // Only offer filters that have at least one program.
+  const categories = allCategories.filter(c => c.id === 'all' || programsData.some(p => p.category === c.id));
 
   const filteredPrograms = selectedCategory === 'all'
     ? programsData

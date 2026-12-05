@@ -68,6 +68,9 @@ import {
 } from './FinanceDashboard';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { StatCard } from './StatCard';
+import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
+import { ProgramsPanel } from './ProgramsPanel';
+import { ManagedProgram, usePublicPrograms } from '../../data/programsStore';
 import { NotificationCenter } from './NotificationCenter';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
@@ -96,7 +99,6 @@ type AdminTab =
   | 'programs'
   | 'instructors'
   | 'attendance'
-  | 'grades'
   | 'certificates'
   | 'fees'
   | 'settings'
@@ -120,14 +122,6 @@ const INITIAL_APPLICATIONS = [
   { id: 'APP-8801', name: 'Hawi Girma', phone: '+251 95 111 2233', email: 'hawi@gmail.com', program: 'Hair Dressing & Styling', duration: '3 Months', shift: 'Morning', status: 'Pending Approval', paymentReceipt: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80', date: '2026-08-04' },
   { id: 'APP-8802', name: 'Birtukan Mamo', phone: '+251 96 222 3344', email: 'birtukan@gmail.com', program: 'Makeup Artistry', duration: '6 Months', shift: 'Afternoon', status: 'Pending Approval', paymentReceipt: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80', date: '2026-08-03' },
   { id: 'APP-8803', name: 'Sileshi Bekele', phone: '+251 97 333 4455', email: 'sileshi@gmail.com', program: 'Barbering & Grooming', duration: '3 Months', shift: 'Weekend', status: 'Approved', paymentReceipt: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80', date: '2026-08-01' }
-];
-
-const INITIAL_PROGRAMS = [
-  { id: 'prog-1', name: 'Hair Dressing & Styling', amharicName: 'የፀጉር አሰራር እና ስታይሊንግ', duration: '3 or 6 Months', units: 12, fee: '8,500 ETB', instructor: 'Selamawit Abera', status: 'Active' },
-  { id: 'prog-2', name: 'Barbering & Men\'s Grooming', amharicName: 'የወንዶች ፀጉር ቁረጣ እና ውበት', duration: '3 Months', units: 8, fee: '7,500 ETB', instructor: 'Tigist Haile', status: 'Active' },
-  { id: 'prog-3', name: 'Makeup Artistry & Cosmetics', amharicName: 'የሜካፕ ጥበብ እና ውበት', duration: '3 Months', units: 10, fee: '9,000 ETB', instructor: 'Marta Assefa', status: 'Active' },
-  { id: 'prog-4', name: 'Nail Care & Art Technology', amharicName: 'የጥፍር እንክብካቤ እና ዲዛይን', duration: '3 Months', units: 6, fee: '6,000 ETB', instructor: 'Frehiwot Zewde', status: 'Active' },
-  { id: 'prog-5', name: 'Beauty Therapy & Spa Spa', amharicName: 'የስፓ እና የውበት ህክምና', duration: '6 Months', units: 14, fee: '12,000 ETB', instructor: 'Marta Assefa', status: 'Active' }
 ];
 
 const INITIAL_INSTRUCTORS = [
@@ -186,7 +180,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Datasets State
   const [students, setStudents] = useState(INITIAL_STUDENTS);
   const [applications, setApplications] = useState(INITIAL_APPLICATIONS);
-  const [programs, setPrograms] = useState(INITIAL_PROGRAMS);
+  // Live programs (managed on the Programs page); used for counts and registration fees.
+  const programs = usePublicPrograms();
   const [instructors, setInstructors] = useState(INITIAL_INSTRUCTORS);
   const [certificates, setCertificates] = useState(INITIAL_CERTIFICATES);
   const [faqs, setFaqs] = useState(INITIAL_FAQS);
@@ -241,6 +236,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [selectedCertPrint, setSelectedCertPrint] = useState<typeof INITIAL_CERTIFICATES[0] | null>(null);
   // Certificates page has its own top tabs: issued certificates and student transcripts.
   const [certView, setCertView] = useState<'certificates' | 'transcripts'>('certificates');
+  // Cards or table rows; each list remembers its own choice between visits.
+  const [certLayout, setCertLayout] = usePersistedLayout('admin-cert-layout');
+  const [admissionsLayout, setAdmissionsLayout] = usePersistedLayout('admin-admissions-layout');
+  const [instructorsLayout, setInstructorsLayout] = usePersistedLayout('admin-instructors-layout');
 
   // ── Trash bin ────────────────────────────────────────────────────────────
   type TrashItem = {
@@ -504,9 +503,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           }
         ]);
         // Log registration fee as confirmed income in Finance
-        const matchedProgram = programs.find(p => p.name === app.program);
-        const feeStr = matchedProgram?.fee ?? '0 ETB';
-        const feeAmount = parseInt(feeStr.replace(/[^0-9]/g, ''), 10) || 0;
+        const matchedProgram = programs.find(p => p.name === app.program) as Partial<ManagedProgram> | undefined;
+        const feeAmount = matchedProgram?.fee ?? 0;
         logRegistrationFeeAsIncome(
           app.name, newRegId, app.program, feeAmount,
           currentUser?.fullName || 'Admin',
@@ -814,6 +812,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     win.document.close();
   };
 
+  // Opens the Edit Instructor drawer (used by both the card and table views).
+  const startEditInstructor = (ins: typeof instructors[number]) => {
+    setEditInstructor(ins);
+    setEditForm({
+      name: ins.name,
+      phone: ins.phone,
+      experience: ins.experience,
+      subjects: ins.subjects ?? [ins.course],
+      status: ins.status,
+    });
+  };
+
   return (
     <div className="fixed inset-0 z-50 bg-[var(--bg-base)]/95 backdrop-blur-md flex flex-col font-sans text-[var(--text-primary)] overflow-hidden">
       {/* Top Navigation Bar */}
@@ -1000,18 +1010,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             >
               <CalendarCheck className="w-4 h-4" />
               <span>Attendance</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('grades')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
-                activeTab === 'grades'
-                  ? 'bg-gold text-black shadow-md font-bold'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
-              }`}
-            >
-              <Award className="w-4 h-4" />
-              <span>Grades</span>
             </button>
 
             <button
@@ -1215,13 +1213,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <span>Attendance Logs</span>
                     </button>
                     <button
-                      onClick={() => setActiveTab('grades')}
-                      className="p-2.5 rounded-xl bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
-                    >
-                      <Award className="w-4 h-4 text-gold-ink" />
-                      <span>Grades & Competency</span>
-                    </button>
-                    <button
                       onClick={() => setActiveTab('programs')}
                       className="p-2.5 rounded-xl bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
                     >
@@ -1297,7 +1288,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     Welcome back, {currentUser?.fullName || 'Institute Director'}
                   </h2>
                   <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-xl">
-                    Monitoring 1,455 active students across 5 accredited vocational beauty programs in Addis Ababa, Ethiopia.
+                    Monitoring 1,455 active students across {programs.length} accredited vocational beauty programs in Addis Ababa, Ethiopia.
                   </p>
                 </div>
 
@@ -1315,7 +1306,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* Quick Metrics Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
                 <StatCard label="Students" value="1,455" icon={<Users />} tone="gold" hint="+18.4% this term" hintTone="success" />
-                <StatCard label="Programs" value="5" unit="tracks" icon={<BookOpen />} tone="info" hint="3 and 6 month courses" hintTone="neutral" />
+                <StatCard label="Programs" value={programs.length} icon={<BookOpen />} tone="info" hint="On the website" hintTone="neutral" />
                 <StatCard label="Instructors" value="14" icon={<UserCog />} tone="neutral" hint="100% certified" hintTone="success" />
                 <StatCard
                   label="Admissions"
@@ -1474,6 +1465,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Online Application & Payment Verification</h2>
                   <p className="text-xs text-[var(--text-secondary)]">Review pending admissions, verify uploaded receipt screenshots, and assign registration numbers.</p>
                 </div>
+                <div className="flex items-center gap-2 shrink-0">
+                <LayoutToggle value={admissionsLayout} onChange={setAdmissionsLayout} />
                 <button
                   onClick={() => {
                     try {
@@ -1494,10 +1487,110 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gold text-black text-xs font-bold hover:brightness-110 transition-all"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
-                  Refresh Applications
+                  <span className="hidden sm:inline">Refresh Applications</span>
                 </button>
+                </div>
               </div>
 
+              {admissionsLayout === 'table' && (
+                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
+                        <th className="p-3.5">Application</th>
+                        <th className="p-3.5">Applicant</th>
+                        <th className="p-3.5">Program</th>
+                        <th className="p-3.5">Applied</th>
+                        <th className="p-3.5">Status</th>
+                        <th className="p-3.5 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                      {applications.map(app => (
+                        <tr key={app.id} className="hover:bg-hover transition-colors align-top">
+                          <td className="p-3.5 font-mono text-gold-ink font-bold whitespace-nowrap">{app.id}</td>
+                          <td className="p-3.5">
+                            <div className="font-semibold text-[var(--text-primary)]">{app.name}</div>
+                            <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{app.phone}</div>
+                            <div className="text-[11px] text-[var(--text-muted)]">{app.email}</div>
+                          </td>
+                          <td className="p-3.5">
+                            <div className="text-[var(--text-primary)]">{app.program}</div>
+                            <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{app.shift} · {app.duration}</div>
+                          </td>
+                          <td className="p-3.5 text-[var(--text-secondary)] font-mono whitespace-nowrap">{app.date}</td>
+                          <td className="p-3.5">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
+                              app.status === 'Approved & Registered'
+                                ? 'bg-emerald-500/20 text-success'
+                                : app.status === 'Rejected'
+                                ? 'bg-red-500/20 text-danger'
+                                : 'bg-amber-500/20 text-warning'
+                            }`}>
+                              {app.status}
+                            </span>
+                            {app.status === 'Rejected' && (app as any).rejectionReason && (
+                              <div className="text-[11px] text-danger mt-1.5 max-w-[14rem]" title={(app as any).rejectionReason}>
+                                {(app as any).rejectionReason}
+                              </div>
+                            )}
+                          </td>
+                          <td className="p-3.5">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                onClick={() => setSelectedReceiptUrl(app.paymentReceipt)}
+                                title="View payment screenshot"
+                                className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-glass)] hover:bg-hover border border-[var(--border-default)] text-gold-ink font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                Receipt
+                              </button>
+                              {app.status === 'Pending Approval' && (
+                                <>
+                                  <button
+                                    onClick={() => handleApproveApplication(app.id)}
+                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap"
+                                  >
+                                    <CheckCircle className="w-3.5 h-3.5" />
+                                    Approve
+                                  </button>
+                                  <button
+                                    onClick={() => handleRejectApplication(app.id)}
+                                    className="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap"
+                                  >
+                                    <XCircle className="w-3.5 h-3.5" />
+                                    Reject
+                                  </button>
+                                </>
+                              )}
+                              {app.status === 'Rejected' && (
+                                <button
+                                  onClick={() => handleRecoverApplication(app.id)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap"
+                                >
+                                  <RefreshCw className="w-3.5 h-3.5" />
+                                  Recover
+                                </button>
+                              )}
+                              {app.status === 'Approved & Registered' && (
+                                <button
+                                  onClick={() => handleRevertApprovedApplication(app.id)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-amber-600/70 hover:bg-amber-600 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap"
+                                >
+                                  <RefreshCw className="w-3.5 h-3.5" />
+                                  Revert
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {admissionsLayout === 'cards' && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {applications.map((app) => (
                   <div key={app.id} className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col justify-between space-y-4">
@@ -1589,42 +1682,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 ))}
               </div>
+              )}
             </div>
           )}
 
           {/* TAB 4: PROGRAMS */}
           {activeTab === 'programs' && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Training Programs Curriculum</h2>
-                  <p className="text-xs text-[var(--text-secondary)]">Manage 3-month and 6-month vocational qualification tracks & syllabus units.</p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {programs.map(p => (
-                  <div key={p.id} className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-1 rounded-full bg-gold/10 text-gold-ink font-mono text-[10px] font-bold uppercase">
-                        {p.duration}
-                      </span>
-                      <span className="text-sm font-mono font-bold text-success">{p.fee}</span>
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-bold text-[var(--text-primary)]">{p.name}</h3>
-                      <p className="text-xs text-[var(--text-secondary)] font-serif italic mt-0.5">{p.amharicName}</p>
-                    </div>
-
-                    <div className="p-3 rounded-2xl bg-inset text-xs space-y-1 font-mono text-[var(--text-secondary)]">
-                      <div><span className="text-[var(--text-muted)]">Units Included:</span> {p.units} Practical Modules</div>
-                      <div><span className="text-[var(--text-muted)]">Lead Instructor:</span> {p.instructor}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ProgramsPanel instructorNames={instructors.map(i => i.name)} />
           )}
 
           {/* TAB 5: INSTRUCTORS */}
@@ -1636,13 +1700,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Instructor Faculty Roster</h2>
                   <p className="text-xs text-[var(--text-secondary)]">Assigned beauty professionals and master trainers.</p>
                 </div>
-                <button
-                  onClick={() => setAddInstructorModalOpen(true)}
-                  className="px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs flex items-center space-x-1.5 hover:bg-gold-light transition-all shadow"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Instructor</span>
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <LayoutToggle value={instructorsLayout} onChange={setInstructorsLayout} />
+                  <button
+                    onClick={() => setAddInstructorModalOpen(true)}
+                    className="px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs flex items-center space-x-1.5 hover:bg-gold-light transition-all shadow"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add Instructor</span>
+                  </button>
+                </div>
               </div>
 
               {/* Stats bar */}
@@ -1652,7 +1719,81 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <StatCard label="Students Taught" value={instructors.reduce((s, i) => s + i.activeStudents, 0)} icon={<BookOpen />} tone="info" hint="Across all instructors" hintTone="neutral" />
               </div>
 
+              {/* Instructor table */}
+              {instructorsLayout === 'table' && (
+                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
+                        <th className="p-3.5">Instructor</th>
+                        <th className="p-3.5">Teaches</th>
+                        <th className="p-3.5">Experience</th>
+                        <th className="p-3.5">Students</th>
+                        <th className="p-3.5">Phone</th>
+                        <th className="p-3.5">Status</th>
+                        <th className="p-3.5 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                      {instructors.map(ins => (
+                        <tr key={ins.id} className="hover:bg-hover transition-colors">
+                          <td className="p-3.5">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-xl bg-gold text-black font-bold flex items-center justify-center text-sm font-serif shrink-0">
+                                {ins.name.charAt(0)}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="font-semibold text-[var(--text-primary)] whitespace-nowrap">{ins.name}</div>
+                                <div className="text-[10px] font-mono text-[var(--text-muted)]">{ins.id}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="p-3.5">
+                            <div className="flex flex-wrap gap-1 max-w-[16rem]">
+                              {(ins.subjects ?? [ins.course]).map((subj: string, si: number) => (
+                                <span key={si} className="px-2 py-0.5 rounded-full bg-gold/15 text-gold-ink text-[10px] font-bold border border-gold/25 whitespace-nowrap">
+                                  {subj}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="p-3.5 font-mono text-[var(--text-secondary)] whitespace-nowrap">{ins.experience}</td>
+                          <td className="p-3.5 font-mono font-bold text-[var(--text-primary)]">{ins.activeStudents}</td>
+                          <td className="p-3.5 font-mono text-[var(--text-secondary)] whitespace-nowrap">{ins.phone}</td>
+                          <td className="p-3.5">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold font-mono ${
+                              ins.status === 'Active'
+                                ? 'bg-emerald-500/15 text-success border border-emerald-500/30'
+                                : 'bg-red-500/15 text-danger border border-red-500/30'
+                            }`}>
+                              {ins.status}
+                            </span>
+                          </td>
+                          <td className="p-3.5">
+                            <div className="flex items-center justify-end gap-1.5">
+                              <button
+                                onClick={() => startEditInstructor(ins)}
+                                className="px-2.5 py-1.5 rounded-lg bg-gold/10 hover:bg-gold/20 text-gold-ink font-bold inline-flex items-center gap-1 border border-gold/20 whitespace-nowrap"
+                              >
+                                <Edit className="w-3 h-3" /> Edit
+                              </button>
+                              <button
+                                onClick={() => setConfirmTarget({ id: ins.id, type: 'instructor', label: ins.name })}
+                                className="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-danger font-bold inline-flex items-center gap-1 whitespace-nowrap"
+                              >
+                                <Trash2 className="w-3 h-3" /> Remove
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
               {/* Instructor cards */}
+              {instructorsLayout === 'cards' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                 {instructors.map(ins => (
                   <motion.div
@@ -1714,16 +1855,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {/* Edit + Delete buttons */}
                     <div className="flex gap-2">
                       <button
-                        onClick={() => {
-                          setEditInstructor(ins);
-                          setEditForm({
-                            name: ins.name,
-                            phone: ins.phone,
-                            experience: ins.experience,
-                            subjects: ins.subjects ?? [ins.course],
-                            status: ins.status,
-                          });
-                        }}
+                        onClick={() => startEditInstructor(ins)}
                         className="flex-1 py-1.5 rounded-xl bg-gold/10 hover:bg-gold/20 text-gold-ink text-[11px] font-bold flex items-center justify-center gap-1 transition-all border border-gold/20"
                       >
                         <Edit className="w-3 h-3" /> Edit
@@ -1738,6 +1870,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </motion.div>
                 ))}
               </div>
+              )}
             </div>
           )}
 
@@ -1751,50 +1884,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 isEmbedded={true}
                 role="admin"
               />
-            </div>
-          )}
-
-          {/* TAB 7: GRADES */}
-          {activeTab === 'grades' && (
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Practical Competency & Transcript Center</h2>
-                <p className="text-xs text-[var(--text-secondary)]">Grade practical assessments and generate transcripts.</p>
-              </div>
-
-              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] p-6 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
-                      <th className="py-3">Student ID</th>
-                      <th className="py-3">Full Name</th>
-                      <th className="py-3">Competency Badge</th>
-                      <th className="py-3 text-right">Transcript</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-subtle)]">
-                    {students.map(s => (
-                      <tr key={s.id}>
-                        <td className="py-3 font-mono text-gold-ink">{s.id}</td>
-                        <td className="py-3 font-semibold text-[var(--text-primary)]">{s.name}</td>
-                        <td className="py-3">
-                          <span className="px-2.5 py-0.5 rounded-full bg-gold/20 text-gold-ink text-[10px] font-bold">
-                            {s.competency}
-                          </span>
-                        </td>
-                        <td className="py-3 text-right">
-                          <button
-                            onClick={() => openTranscript(s)}
-                            className="px-3 py-1.5 rounded-xl bg-hover hover:bg-hover-strong text-xs font-bold text-[var(--text-primary)]"
-                          >
-                            Print Transcript
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
             </div>
           )}
 
@@ -1814,7 +1903,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              {/* Top tabs: Certificates | Transcripts */}
+              {/* Top tabs: Certificates | Transcripts, with a Cards | Table switch */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
               <div role="tablist" aria-label="Certificates and transcripts" className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] w-fit">
                 {([
                   { id: 'certificates', label: 'Certificates', icon: <Award className="w-3.5 h-3.5" />, count: certificates.length },
@@ -1840,7 +1930,55 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 ))}
               </div>
 
-              {certView === 'transcripts' && (
+              <LayoutToggle value={certLayout} onChange={setCertLayout} />
+              </div>
+
+              {certView === 'transcripts' && certLayout === 'table' && (
+                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
+                        <th className="p-3.5">Student ID</th>
+                        <th className="p-3.5">Full Name</th>
+                        <th className="p-3.5">Program</th>
+                        <th className="p-3.5">Duration</th>
+                        <th className="p-3.5">Attendance</th>
+                        <th className="p-3.5">Competency</th>
+                        <th className="p-3.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                      {students.map(s => (
+                        <tr key={s.id} className="hover:bg-hover transition-colors">
+                          <td className="p-3.5 font-mono text-gold-ink font-bold">{s.id}</td>
+                          <td className="p-3.5 font-semibold text-[var(--text-primary)]">{s.name}</td>
+                          <td className="p-3.5 text-[var(--text-secondary)]">{s.course}</td>
+                          <td className="p-3.5 text-[var(--text-secondary)] font-mono">{s.duration}</td>
+                          <td className="p-3.5 font-mono">
+                            <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${s.attendance < 75 ? 'bg-red-500/20 text-danger' : 'bg-emerald-500/20 text-success'}`}>
+                              {s.attendance}%
+                            </span>
+                          </td>
+                          <td className="p-3.5">
+                            <span className="px-2 py-0.5 rounded-full bg-gold/15 text-gold-ink text-[10px] font-bold whitespace-nowrap">{s.competency}</span>
+                          </td>
+                          <td className="p-3.5 text-right">
+                            <button
+                              onClick={() => openTranscript(s)}
+                              className="px-3 py-1.5 rounded-lg bg-gold text-black text-xs font-bold hover:bg-gold-light inline-flex items-center gap-1.5 whitespace-nowrap"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              View
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {certView === 'transcripts' && certLayout === 'cards' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {students.map(s => (
                     <div key={s.id} className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 transition-all duration-300 space-y-3">
@@ -1874,7 +2012,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               )}
 
-              {certView === 'certificates' && (
+              {certView === 'certificates' && certLayout === 'table' && (
+                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
+                        <th className="p-3.5">Certificate No.</th>
+                        <th className="p-3.5">Student</th>
+                        <th className="p-3.5">Program</th>
+                        <th className="p-3.5">Issued</th>
+                        <th className="p-3.5">Grade</th>
+                        <th className="p-3.5">Status</th>
+                        <th className="p-3.5 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                      {certificates.map(c => (
+                        <tr key={c.certNo} className="hover:bg-hover transition-colors">
+                          <td className="p-3.5 font-mono text-gold-ink font-bold whitespace-nowrap">{c.certNo}</td>
+                          <td className="p-3.5 font-semibold text-[var(--text-primary)]">{c.studentName}</td>
+                          <td className="p-3.5 text-[var(--text-secondary)]">{c.program}</td>
+                          <td className="p-3.5 text-[var(--text-secondary)] font-mono whitespace-nowrap">{c.issueDate}</td>
+                          <td className="p-3.5 font-semibold text-[var(--text-primary)]">{c.grade}</td>
+                          <td className="p-3.5">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">{c.status}</span>
+                          </td>
+                          <td className="p-3.5 text-right">
+                            <button
+                              onClick={() => setSelectedCertPrint(c)}
+                              className="px-3 py-1.5 rounded-lg bg-gold text-black text-xs font-bold hover:bg-gold-light inline-flex items-center gap-1.5 whitespace-nowrap"
+                            >
+                              <Award className="w-3.5 h-3.5" />
+                              View
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {certView === 'certificates' && certLayout === 'cards' && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {certificates.map(c => (
                   <div key={c.certNo} className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-gold/40 space-y-3">

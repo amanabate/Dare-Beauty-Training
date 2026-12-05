@@ -37,14 +37,13 @@ import {
   Calendar,
   Users,
   LogOut,
-  Grid3x3,
-  List,
   Settings,
 } from 'lucide-react';
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { exportToCSV } from '../../utils/exportUtils';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { StatCard } from './StatCard';
+import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
 import { AttendanceSuccessModal } from '../modals/AttendanceSuccessModal';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
@@ -267,7 +266,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
   const [gradeTab, setGradeTab] = useState<'roster' | 'detail'>('roster');
   const [gradingStudentId, setGradingStudentId] = useState<string | null>(null);
   const [gradeSearchTerm, setGradeSearchTerm] = useState('');
-  const [gradeViewMode, setGradeViewMode] = useState<'cards' | 'rows'>('cards');
+  const [gradeViewMode, setGradeViewMode] = usePersistedLayout('instructor-grades-layout');
 
   // Add / Edit modal
   type AssessmentFormState = {
@@ -957,30 +956,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     </div>
 
                     {/* View Mode Toggle */}
-                    <div className="flex items-center gap-2 p-1 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-default)]">
-                      <button
-                        onClick={() => setGradeViewMode('cards')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                          gradeViewMode === 'cards'
-                            ? 'bg-gold text-black shadow-sm'
-                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                        }`}
-                      >
-                        <Grid3x3 className="w-3.5 h-3.5" />
-                        <span>Cards</span>
-                      </button>
-                      <button
-                        onClick={() => setGradeViewMode('rows')}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                          gradeViewMode === 'rows'
-                            ? 'bg-gold text-black shadow-sm'
-                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                        }`}
-                      >
-                        <List className="w-3.5 h-3.5" />
-                        <span>Rows</span>
-                      </button>
-                    </div>
+                    <LayoutToggle value={gradeViewMode} onChange={setGradeViewMode} />
                   </div>
 
                   {/* Cards View */}
@@ -1065,7 +1041,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                   )}
 
                   {/* Rows View - Table Format */}
-                  {gradeViewMode === 'rows' && (
+                  {gradeViewMode === 'table' && (
                     <div className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] overflow-x-auto">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>

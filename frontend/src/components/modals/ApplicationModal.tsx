@@ -7,7 +7,7 @@ import {
   X, CheckCircle2, User, Mail, Phone,
   AlertCircle, ChevronRight, ChevronLeft, Award, Upload, Image,
 } from 'lucide-react';
-import { programsData } from '../../data/programsData';
+import { usePublicPrograms } from '../../data/programsStore';
 import { Language } from '../../types';
 
 interface ApplicationModalProps {
@@ -82,8 +82,10 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
     },
   });
 
+  // Live list from the admin's Programs page (hidden programs are not offered).
+  const programs          = usePublicPrograms();
   const selectedProgramId = watch('programId');
-  const selectedProgram   = programsData.find(p => p.id === selectedProgramId) || programsData[0];
+  const selectedProgram   = programs.find(p => p.id === selectedProgramId) ?? programs[0];
 
   const onSubmit = (data: FormValues) => {
     // Validate payment screenshot
@@ -107,7 +109,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
       name: data.fullName,
       phone: data.phone,
       email: data.email,
-      program: selectedProgram.name,
+      program: selectedProgram?.name ?? '',
       duration: data.duration,
       shift: 'Morning', // Default
       status: 'Pending Approval' as const,
@@ -376,7 +378,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                               {...register('programId')}
                               className={SELECT}
                             >
-                              {programsData.map((p) => (
+                              {programs.map((p) => (
                                 <option key={p.id} value={p.id} className="bg-tile ">
                                   {p.name}
                                 </option>
@@ -391,7 +393,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                         <div>
                           <label className={LABEL}>{t.duration}</label>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {selectedProgram.durationOptions.map((dur) => {
+                            {(selectedProgram?.durationOptions ?? []).map((dur) => {
                               const isActive = watch('duration') === dur;
                               return (
                                 <label
