@@ -17,6 +17,7 @@ import { Footer } from './Footer';
 import { ApplicationModal } from '../modals/ApplicationModal';
 import { ProgramDetailModal } from '../modals/ProgramDetailModal';
 import { ContactModal } from '../modals/ContactModal';
+import { LogoutConfirmModal } from '../shared/LogoutConfirmModal';
 import { Language, TrainingProgram, UserAccount } from '@/types';
 import { pushNotification } from '../../data/notificationsStore';
 import { useTheme } from '../shared/ThemeProvider';
@@ -51,38 +52,21 @@ export function HomeClient() {
     setApplyModalOpen(true);
   };
 
-  const handleApplicationSubmit = (application: any) => {
-    try {
-      console.log('💾 Saving application:', application);
-      // Get existing applications from localStorage
-      const existingApps = localStorage.getItem('dare_applications');
-      const apps = existingApps ? JSON.parse(existingApps) : [];
-      console.log('💾 Existing applications:', apps.length);
-      
-      // Add new application
-      apps.push(application);
-      console.log('💾 Total applications after adding:', apps.length);
-      
-      // Save back to localStorage
-      localStorage.setItem('dare_applications', JSON.stringify(apps));
-      console.log('✅ Application saved successfully!');
-      pushNotification({
-        title: 'New Student Application',
-        message: `${application?.name || 'A new applicant'} applied for ${application?.program || 'a program'}${application?.duration ? ` (${application.duration})` : ''}. Review the receipt in Admissions.`,
-        type: 'application',
-        priority: 'high',
-        tab: 'admissions',
-      });
-      
-      // Verify it was saved
-      const verified = localStorage.getItem('dare_applications');
-      console.log('✅ Verification - localStorage now contains:', verified ? JSON.parse(verified).length : 0, 'applications');
-    } catch (error) {
-      console.error('❌ Failed to save application:', error);
-    }
+  // The application itself is saved on the server by the form; this only adds a notification.
+  const handleApplicationSubmit = (application: { name?: string; program?: string; duration?: string }) => {
+    pushNotification({
+      title: 'New Student Application',
+      message: `${application?.name || 'A new applicant'} applied for ${application?.program || 'a program'}${application?.duration ? ` (${application.duration})` : ''}. Review the receipt in Admissions.`,
+      type: 'application',
+      priority: 'high',
+      tab: 'admissions',
+    });
   };
 
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+
   const handleSignOut = () => {
+    setConfirmSignOut(false);
     setUser(null);
     try {
       localStorage.removeItem('dare_user_account');
@@ -107,7 +91,13 @@ export function HomeClient() {
         onChangeTheme={setThemeMode}
         onOpenContact={() => setContactModalOpen(true)}
         user={user}
-        onSignOut={handleSignOut}
+        onSignOut={() => setConfirmSignOut(true)}
+      />
+      <LogoutConfirmModal
+        open={confirmSignOut}
+        userName={user?.fullName}
+        onCancel={() => setConfirmSignOut(false)}
+        onConfirm={handleSignOut}
       />
 
       <main>

@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { exportToCSV } from '../../utils/exportUtils';
+import SavePdfButton from '../shared/SavePdfButton';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { StatCard } from './StatCard';
 import { SidebarProfile } from './SidebarProfile';
@@ -781,7 +782,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                   <p className="text-xs text-[var(--text-secondary)]">View progress and evaluate student competency for your active cohorts.</p>
                 </div>
 
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <input
                     type="text"
                     placeholder="Search student by name or ID..."
@@ -796,6 +797,15 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     <Download className="w-3.5 h-3.5" />
                     <span>Export CSV</span>
                   </button>
+                  <SavePdfButton
+                    build={() => ({
+                      filename: 'Assigned_Students_List',
+                      title: 'Assigned Student Roster',
+                      subtitle: 'Students in your active cohorts',
+                      headers: ['ID', 'Student Name', 'Program', 'Shift', 'Attendance', 'Competency'],
+                      rows: filteredStudents.map(s => [s.id, s.name, s.course, s.shift, `${s.attendanceRate}%`, s.competency]),
+                    })}
+                  />
                 </div>
               </div>
 
@@ -866,9 +876,21 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Daily Practical Lab Attendance Entry</h2>
                     <p className="text-xs text-[var(--text-secondary)]">Mark student attendance for Morning Lab Session • August 05, 2026.</p>
                   </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                  <SavePdfButton
+                    compact
+                    build={() => ({
+                      filename: 'Daily_Attendance',
+                      title: 'Daily Practical Lab Attendance',
+                      subtitle: `Roll call • ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
+                      headers: ['ID', 'Student Name', 'Program', 'Shift', 'Today', 'Attendance Rate'],
+                      rows: studentsList.map(s => [s.id, s.name, s.course, s.shift, s.todayAttendance, `${s.attendanceRate}%`]),
+                    })}
+                  />
                   <button onClick={handleSubmitFinalRollCall} className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-emerald-600/20">
                     <UserCheck className="w-4 h-4" /> Submit Final Roll Call
                   </button>
+                  </div>
                 </div>
 
                 <div className="divide-y divide-[var(--border-subtle)]">
@@ -916,6 +938,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                   <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Practical Assessment Scores</h2>
                   <p className="text-xs text-[var(--text-secondary)]">Add, edit, or delete assessment records for each student you teach.</p>
                 </div>
+                <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => exportToCSV(
                     'Practical_Assessments',
@@ -929,6 +952,24 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                 >
                   <Download className="w-3.5 h-3.5" /> Export All CSV
                 </button>
+                <SavePdfButton
+                  build={() => {
+                    const q = gradeSearchTerm.toLowerCase();
+                    const list = studentsList.filter(s => s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+                    return {
+                      filename: 'Grades_Summary',
+                      title: 'Practical Assessment Scores',
+                      subtitle: 'Average score and competency for each student',
+                      headers: ['Student ID', 'Student', 'Program', 'Avg Score', 'Assessments', 'Attendance', 'Competency'],
+                      rows: list.map(s => {
+                        const mine = assessments.filter(a => a.studentId === s.id);
+                        const avg = mine.length ? avgScore(mine) : s.lastGrade;
+                        return [s.id, s.name, s.course, `${avg}%`, mine.length, `${s.attendanceRate}%`, scoreToCompetency(avg)];
+                      }),
+                    };
+                  }}
+                />
+                </div>
               </div>
 
               {/* ── Roster view: one card per student ── */}
@@ -1175,12 +1216,29 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                         <h4 className="font-serif font-bold text-[var(--text-primary)] text-sm">
                           Assessment Records <span className="text-[var(--text-muted)] font-mono font-normal text-xs">({mine.length})</span>
                         </h4>
+                        <div className="flex items-center gap-2">
+                        {mine.length > 0 && (
+                          <SavePdfButton
+                            compact
+                            build={() => ({
+                              filename: `Assessments_${s.id}`,
+                              title: `Assessment Records: ${s.name}`,
+                              subtitle: `${s.id} • ${s.course}`,
+                              headers: ['Unit / Module', 'Date', 'Score', 'Result', 'Notes', 'Graded By'],
+                              rows: mine.map(a => {
+                                const pct = Math.round((a.score / a.maxScore) * 100);
+                                return [a.unit, a.date, `${a.score}/${a.maxScore} (${pct}%)`, scoreToCompetency(pct), a.notes, a.gradedBy];
+                              }),
+                            })}
+                          />
+                        )}
                         <button
                           onClick={() => handleOpenAddAssessment(s.id)}
                           className="px-3.5 py-2 rounded-xl bg-gold text-black font-bold text-xs hover:brightness-110 flex items-center gap-1.5"
                         >
                           <Plus className="w-3.5 h-3.5" /> Add Assessment
                         </button>
+                        </div>
                       </div>
 
                       {mine.length === 0 ? (

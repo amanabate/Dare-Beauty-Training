@@ -3,11 +3,13 @@ import {
   DollarSign, TrendingUp, TrendingDown, AlertCircle, CheckCircle2,
   Clock, AlertTriangle, Plus, X, Download, Printer, Search,
   CreditCard, Users, BookOpen, FileText, Upload,
-  ArrowUpRight, ArrowDownRight, Eye, CheckCircle, XCircle,
+  ArrowUpRight, ArrowDownRight, Eye, CheckCircle, XCircle, Landmark,
 } from 'lucide-react';
+import { PaymentAccountsPanel } from './PaymentAccountsPanel';
 import { DetailBody, DetailHeader, DetailImage, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass, stopRowClick } from './DetailPanel';
 import { StatCard, type StatTone } from './StatCard';
 import { exportToCSV, generatePDFReport } from '../../utils/exportUtils';
+import SavePdfButton from '../shared/SavePdfButton';
 import { Language } from '../../types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -232,7 +234,7 @@ export interface FinanceDashboardProps {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-type FinanceTab = 'overview' | 'instructor-payments' | 'student-payments' | 'income' | 'expenses' | 'reports';
+type FinanceTab = 'overview' | 'instructor-payments' | 'student-payments' | 'income' | 'expenses' | 'reports' | 'payment-accounts';
 
 export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
   currentLang = 'en',
@@ -531,6 +533,7 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
     { id: 'income',              label: 'Income',              icon: <TrendingUp className="w-3.5 h-3.5" /> },
     { id: 'expenses',            label: 'Expenses',            icon: <TrendingDown className="w-3.5 h-3.5" /> },
     { id: 'reports',             label: 'Reports',             icon: <FileText className="w-3.5 h-3.5" /> },
+    { id: 'payment-accounts',    label: 'Payment Accounts',    icon: <Landmark className="w-3.5 h-3.5" /> },
   ];
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -843,10 +846,27 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                 Only Admin-approved payments count as confirmed income. Pending and Rejected submissions are never counted.
               </p>
             </div>
+            <div className="flex items-center gap-2 shrink-0">
+            <SavePdfButton
+              compact
+              build={() => {
+                const list = studentMonthlyPayments.filter(p =>
+                  (!spSearch || p.studentName.toLowerCase().includes(spSearch.toLowerCase()) || p.studentId.toLowerCase().includes(spSearch.toLowerCase()))
+                  && (spStatus === 'all' || p.status === spStatus));
+                return {
+                  filename: 'Student_Payments',
+                  title: 'Student Monthly Payments',
+                  subtitle: spStatus === 'all' ? 'All payment submissions' : `Status: ${spStatus}`,
+                  headers: ['Student', 'ID', 'Program', 'Amount', 'Month', 'Submitted', 'Status', 'Method', 'Reference'],
+                  rows: list.map(p => [p.studentName, p.studentId, p.program, fmt(p.monthlyAmount), p.paymentMonth, p.submittedDate, p.status, p.method, p.reference]),
+                };
+              }}
+            />
             <button onClick={() => setCreateStudentPayModal(true)}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gold text-black text-xs font-bold hover:brightness-110 transition-all shrink-0">
               <Plus className="w-3.5 h-3.5" /> Add Payment Record
             </button>
+            </div>
           </div>
 
           {/* Filters */}
@@ -1071,6 +1091,8 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
       {/* ══════════════════════════════════════════════════════════════════════
           REPORTS & ANALYTICS
           ══════════════════════════════════════════════════════════════════════ */}
+      {activeTab === 'payment-accounts' && <PaymentAccountsPanel />}
+
       {activeTab === 'reports' && (() => {
         const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
         const allYears = Array.from(new Set([

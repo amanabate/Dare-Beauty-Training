@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Models\Student;
 use App\Models\User;
 use App\Services\JwtService;
 use Illuminate\Http\JsonResponse;
@@ -13,6 +14,8 @@ use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
+    private const BAD_PHONE = 'Enter an Ethiopian mobile number starting with 09, 07 or +251 (e.g. 0911 234 567).';
+
     public function __construct(private readonly JwtService $jwt) {}
 
     /**
@@ -84,8 +87,8 @@ class AuthController extends Controller
         ]);
 
         $phoneKey = User::phoneKey($data['phone']);
-        if (! $phoneKey) {
-            return response()->json(['error' => 'Please enter a valid phone number.'], 400);
+        if (! $phoneKey || ! User::isEthiopianPhone($data['phone'])) {
+            return response()->json(['error' => self::BAD_PHONE], 400);
         }
         // Phone numbers sign people in, so each one may belong to one account only.
         if (User::where('phone_key', $phoneKey)->exists()) {
@@ -106,10 +109,35 @@ class AuthController extends Controller
             'program_enrolled' => $data['programEnrolled'] ?? null,
         ]);
 
+        $this->linkToAdmittedStudent($user);
+
         return response()->json([
             'token' => $this->jwt->issue($user),
             'user' => (new UserResource($user))->resolve($request),
         ], 201);
+    }
+
+    /**
+     * Someone who applied without an account and was admitted makes their account afterwards:
+     * connect it to their student record so they get the student dashboard. Matches the phone
+     * number AND the full name, so knowing a student's phone number alone is not enough.
+     */
+    private function linkToAdmittedStudent(User $user): void
+    {
+        if ($user->role !== User::ROLE_APPLICANT || ! $user->phone_key) {
+            return;
+        }
+
+        $name = fn (?string $n) => mb_strtolower(preg_replace('/\s+/u', ' ', trim((string) $n)));
+
+        $student = Student::whereNull('user_id')
+            ->get()
+            ->first(fn (Student $s) => User::phoneKey($s->phone) === $user->phone_key && $name($s->name) === $name($user->full_name));
+
+        if ($student) {
+            $student->update(['user_id' => $user->id]);
+            $user->update(['role' => User::ROLE_STUDENT, 'program_enrolled' => $student->course]);
+        }
     }
 
     /**
@@ -136,8 +164,8 @@ class AuthController extends Controller
 
         if (array_key_exists('phone', $data)) {
             $key = User::phoneKey($data['phone']);
-            if (! $key) {
-                return response()->json(['error' => 'Please enter a valid phone number.'], 400);
+            if (! $key || ! User::isEthiopianPhone($data['phone'])) {
+                return response()->json(['error' => self::BAD_PHONE], 400);
             }
             if (User::where('phone_key', $key)->whereKeyNot($user->id)->exists()) {
                 return response()->json(['error' => 'Another account already uses this phone number.'], 409);

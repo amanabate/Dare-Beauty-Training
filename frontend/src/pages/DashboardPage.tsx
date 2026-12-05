@@ -4,6 +4,7 @@ import { Language, ThemeMode, UserAccount } from '@/types';
 import { useTheme } from '@/components/shared/ThemeProvider';
 import { USER_UPDATED_EVENT } from '@/components/dashboard/AccountSettingsCard';
 import { usePageTitle } from '@/utils/usePageTitle';
+import { LogoutConfirmModal } from '@/components/shared/LogoutConfirmModal';
 
 export interface DashboardProps {
   currentLang: Language;
@@ -20,6 +21,8 @@ export function DashboardPage({ Dashboard }: { Dashboard: ComponentType<Dashboar
   const { themeMode, setThemeMode } = useTheme();
   const [currentLang, setCurrentLang] = useState<Language>('en');
   const [user, setUser] = useState<UserAccount | null>(null);
+  // Every logout button in the dashboards asks first.
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -61,7 +64,13 @@ export function DashboardPage({ Dashboard }: { Dashboard: ComponentType<Dashboar
         themeMode={themeMode}
         onChangeTheme={setThemeMode}
         currentUser={user}
-        onLogout={handleLogout}
+        onLogout={() => setConfirmLogout(true)}
+      />
+      <LogoutConfirmModal
+        open={confirmLogout}
+        userName={user?.fullName}
+        onCancel={() => setConfirmLogout(false)}
+        onConfirm={() => { setConfirmLogout(false); handleLogout(); }}
       />
     </Suspense>
   );

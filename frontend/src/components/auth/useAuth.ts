@@ -13,7 +13,8 @@ export const PROGRAMS = [
 export type Program = typeof PROGRAMS[number];
 
 /** Seeded demo accounts on the backend (database/seeders/UserSeeder.php). */
-const DEMO_CREDENTIALS: Record<'Admin' | 'Instructor' | 'Student', { email: string; password: string }> = {
+/** The seeded test accounts (backend/database/seeders/UserSeeder.php). */
+export const DEMO_CREDENTIALS: Record<'Admin' | 'Instructor' | 'Student', { email: string; password: string }> = {
   Admin: { email: 'admin@darebeauty.edu.et', password: 'admin123' },
   Instructor: { email: 'selamawit@darebeauty.edu.et', password: 'instructor123' },
   Student: { email: 'bethlehem.worku@gmail.com', password: 'student123' },
@@ -23,7 +24,7 @@ const DEMO_CREDENTIALS: Record<'Admin' | 'Instructor' | 'Student', { email: stri
 export const DEMO_USERS: Record<'Admin' | 'Instructor' | 'Student', UserAccount> = {
   Admin: {
     id: 'admin-001',
-    fullName: 'Director Selamawit Abera',
+    fullName: 'Dare Admin',
     email: 'admin@darebeauty.edu.et',
     role: 'Admin',
     phone: '+251 911 223344',
@@ -32,8 +33,8 @@ export const DEMO_USERS: Record<'Admin' | 'Instructor' | 'Student', UserAccount>
   },
   Instructor: {
     id: 'inst-002',
-    fullName: 'Master Instructor Tigist Haile',
-    email: 'tigist.haile@darebeauty.edu.et',
+    fullName: 'Selamawit Abera',
+    email: 'selamawit@darebeauty.edu.et',
     role: 'Instructor',
     phone: '+251 922 334455',
     programEnrolled: 'Advanced Hair Dressing',
@@ -42,7 +43,7 @@ export const DEMO_USERS: Record<'Admin' | 'Instructor' | 'Student', UserAccount>
   Student: {
     id: 'stud-003',
     fullName: 'Bethlehem Worku',
-    email: 'bethlehem.worku@student.dare.et',
+    email: 'bethlehem.worku@gmail.com',
     role: 'Student',
     phone: '+251 933 445566',
     programEnrolled: 'Professional Hair Dressing',
@@ -159,24 +160,38 @@ export function useAuthPage() {
    * dashboard gets a token and features that save to the server (e.g. Programs) work.
    * If the server can't sign them in, fall back to the offline demo user (read-only for server data).
    */
-  const handleDemo = async (role: 'Admin' | 'Instructor' | 'Student') => {
+  /**
+   * Signs in with a seeded test account. Only when the server can't be reached at all does it
+   * open the offline demo (sample data, nothing saved); a server error is shown instead, so a
+   * broken backend is not hidden behind sample data.
+   */
+  const handleDemo = async (role: 'Admin' | 'Instructor' | 'Student', onError?: (msg: string) => void) => {
     setIsLoading(true);
     const { email, password } = DEMO_CREDENTIALS[role];
+    let res: Response;
     try {
-      const res = await fetch('/api/auth/signin', {
+      res = await fetch('/api/auth/signin', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ email, password }),
       });
-      if (res.ok) {
-        const data: { token: string; user: UserAccount } = await res.json();
-        setIsLoading(false);
-        saveUserAndRedirect(data.user, data.token);
-        return;
-      }
-    } catch { /* server unreachable: use the offline demo below */ }
+    } catch {
+      setIsLoading(false);
+      saveUserAndRedirect(DEMO_USERS[role]); // server unreachable: offline demo
+      return;
+    }
     setIsLoading(false);
-    saveUserAndRedirect(DEMO_USERS[role]);
+    if (res.ok) {
+      const data: { token: string; user: UserAccount } = await res.json();
+      saveUserAndRedirect(data.user, data.token);
+      return;
+    }
+    const body = await res.json().catch(() => ({}));
+    onError?.(
+      res.status >= 500
+        ? 'The server could not sign you in. Its database may be unavailable; check the backend.'
+        : body.error || `Sign-in failed (${res.status}).`,
+    );
   };
 
   // Translation table
@@ -187,7 +202,7 @@ export function useAuthPage() {
     phoneHint:  currentLang === 'en' ? 'You will sign in with this number. You can add an email later in Settings.'
               : currentLang === 'am' ? 'በዚህ ቁጥር ይገባሉ። ኢሜይል በኋላ በቅንብሮች ውስጥ ማከል ይችላሉ።'
               : "Lakkoofsa kanaan seentu. Imeelii booda Qindaa'ina keessatti dabaluu dandeessu.",
-    badPhone:   currentLang === 'en' ? 'Please enter a valid phone number (e.g. 0911 234 567).' : currentLang === 'am' ? 'እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ።' : 'Maaloo lakkoofsa bilbilaa sirrii galchaa.',
+    badPhone:   currentLang === 'en' ? 'Enter an Ethiopian mobile number starting with 09, 07 or +251 (e.g. 0911 234 567).' : currentLang === 'am' ? 'እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ።' : 'Maaloo lakkoofsa bilbilaa sirrii galchaa.',
     phone:      currentLang === 'en' ? 'Phone Number'     : currentLang === 'am' ? 'ስልክ ቁጥር'          : 'Lakkoofsa Bilbilaa',
     password:   currentLang === 'en' ? 'Password'         : currentLang === 'am' ? 'የይለፍ ቃል'          : 'Jecha Darbiinsaa',
     confirm:    currentLang === 'en' ? 'Confirm Password' : currentLang === 'am' ? 'የይለፍ ቃል ያረጋግጡ'  : 'Mirkaneessaa',

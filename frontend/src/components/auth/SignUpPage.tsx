@@ -5,6 +5,7 @@ import {
   ArrowLeft, CheckCircle2,
 } from 'lucide-react';
 import { useAuthPage } from './useAuth';
+import { isEthiopianPhone, sanitizePhoneInput, PHONE_PLACEHOLDER, PHONE_MAX_LENGTH } from '../../utils/phone';
 
 export function SignUpPage() {
   const { currentLang, isLoading, t, apiSignUp } = useAuthPage();
@@ -21,7 +22,7 @@ export function SignUpPage() {
     e.preventDefault();
     setError('');
     if (!fullName.trim() || !phone.trim() || !password) { setError(t.fillAll); return; }
-    if (phone.replace(/\D/g, '').length < 9) { setError(t.badPhone); return; }
+    if (!isEthiopianPhone(phone)) { setError(t.badPhone); return; }
     if (password !== confirm) { setError(t.pwMismatch); return; }
     setSuccess(t.created);
     // Phone only: an email can be added later from Settings.
@@ -116,8 +117,8 @@ export function SignUpPage() {
                 <div className="relative">
                   <Phone className={iconClass} />
                   <input id="signup-phone" type="tel" inputMode="tel" required autoComplete="tel"
-                    value={phone} onChange={(e) => setPhone(e.target.value)}
-                    placeholder="0911 234 567"
+                    value={phone} onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
+                    maxLength={PHONE_MAX_LENGTH} placeholder={PHONE_PLACEHOLDER}
                     className={`${inputClass} pl-11 pr-4`} />
                 </div>
                 <p className="mt-1.5 flex items-start gap-1.5 text-[11px] text-[var(--text-muted)] leading-relaxed">

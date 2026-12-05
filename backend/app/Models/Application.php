@@ -12,12 +12,15 @@ class Application extends Model
     use HasFactory, HasPrefixedSequentialId;
 
     public const STATUS_PENDING = 'Pending Approval';
+
     public const STATUS_APPROVED = 'Approved';
+
     public const STATUS_REJECTED = 'Rejected';
 
     protected $fillable = [
         'id', 'full_name', 'email', 'phone', 'program_id', 'duration', 'gender', 'preferred_shift',
-        'education_level', 'message', 'payment_receipt_path', 'status', 'reviewed_by', 'reviewed_at',
+        'education_level', 'message', 'payment_receipt_path', 'payment_method', 'status', 'student_id',
+        'rejection_reason', 'reviewed_by', 'reviewed_at',
     ];
 
     protected function casts(): array
@@ -38,6 +41,16 @@ class Application extends Model
     protected function idStart(): int
     {
         return 8801;
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(Program::class);
     }
 
     public function reviewer(): BelongsTo

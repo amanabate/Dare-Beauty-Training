@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router';
 import { Lock, Mail, Phone, Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react';
-import { useAuthPage, DEMO_USERS } from './useAuth';
+import { useAuthPage, DEMO_CREDENTIALS } from './useAuth';
+import { isEthiopianPhone, sanitizePhoneInput } from '../../utils/phone';
 
 export function SignInPage() {
   const { currentLang, isLoading, t, apiSignIn, handleDemo } = useAuthPage();
@@ -17,6 +18,7 @@ export function SignInPage() {
     e.preventDefault();
     setError('');
     if (!login.trim() || !password) { setError(t.fillAll); return; }
+    if (isPhone && !isEthiopianPhone(login)) { setError(t.badPhone); return; }
     apiSignIn(login, password, setError);
   };
 
@@ -149,7 +151,9 @@ export function SignInPage() {
                   <input
                     id="signin-login"
                     type="text" required autoComplete="username" autoCapitalize="none" spellCheck={false}
-                    value={login} onChange={(e) => setLogin(e.target.value)}
+                    value={login}
+                    // While it looks like a phone number, keep it to digits and the Ethiopian length.
+                    onChange={(e) => { const v = e.target.value; setLogin(/[@a-z]/i.test(v) ? v : sanitizePhoneInput(v)); }}
                     placeholder={t.loginHint}
                     className="w-full bg-[var(--bg-input)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-gold rounded-xl py-3.5 pl-11 pr-4 text-base sm:text-sm text-[var(--text-primary)] outline-none transition-all placeholder-[var(--text-muted)]"
                   />
@@ -222,18 +226,19 @@ export function SignInPage() {
                     key={role}
                     type="button"
                     disabled={isLoading}
-                    onClick={() => handleDemo(role)}
+                    onClick={() => { setError(''); void handleDemo(role, setError); }}
                     className="flex flex-col items-center py-2.5 px-2 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-default)] hover:border-gold/60 hover:bg-[var(--bg-card)] transition-all disabled:opacity-50 group"
                   >
                     <span className={`text-[11px] font-bold font-mono ${color}`}>{label}</span>
                     <span className="text-[9px] text-[var(--text-muted)] mt-0.5 truncate w-full text-center leading-tight">
-                      {DEMO_USERS[role].email}
+                      {DEMO_CREDENTIALS[role].email}
                     </span>
+                    <span className="text-[9px] font-mono text-[var(--text-secondary)] mt-0.5">{DEMO_CREDENTIALS[role].password}</span>
                   </button>
                 ))}
               </div>
               <p className="text-center text-[10px] text-[var(--text-muted)] mt-2 font-mono">
-                {currentLang === 'am' ? 'ማናቸውም የይለፍ ቃል ይቀበላል' : currentLang === 'om' ? 'Jecha darbiinsaa kamiyyuu ni fudhatama' : 'Any password accepted for demo'}
+                {currentLang === 'am' ? 'ለመግባት ይጫኑ፣ ወይም ኢሜይሉን እና የይለፍ ቃሉን ይጻፉ' : currentLang === 'om' ? 'Seenuuf tuqi, ykn imeelii fi jecha darbii barreessi' : 'Tap to sign in, or type the email and password'}
               </p>
             </div>
           </div>

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Application;
+use App\Models\Student;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -108,7 +109,8 @@ class ApplicationTest extends TestCase
 
         $this->patchJson('/api/applications/APP-8801/approve', [], $admin)
             ->assertOk()
-            ->assertJson(['id' => 'APP-8801', 'status' => 'Approved', 'message' => 'Application approved.'])
+            ->assertJson(['id' => 'APP-8801', 'status' => 'Approved'])
+            ->assertJsonPath('student.name', Application::find('APP-8801')->full_name)
             ->assertJsonPath('data.reviewedBy', 'usr-001');
 
         $this->patchJson('/api/applications/APP-8802/reject', [], $admin)
@@ -122,5 +124,89 @@ class ApplicationTest extends TestCase
     public function test_reviewing_an_unknown_application_is_404(): void
     {
         $this->patchJson('/api/applications/APP-0000/approve', [], $this->bearer(User::find('usr-001')))->assertStatus(404);
+    }
+
+    public function test_signup_then_apply_then_approve_makes_a_student_the_admin_can_see(): void
+    {
+        Storage::fake('local');
+        $admin = $this->bearer(User::find('usr-001'));
+
+        // 1. Someone creates an account with their phone number.
+        $this->postJson('/api/auth/signup', ['fullName' => 'Lensa Tolesa', 'phone' => '0910 001 111', 'password' => 'secret123'])
+            ->assertCreated();
+        $this->getJson('/api/dashboard/accounts', $admin)->assertOk()
+            ->assertJsonPath('data.0.fullName', 'Lensa Tolesa')
+            ->assertJsonPath('data.0.applicationId', null);
+
+        // 2. They apply (same number, written differently) and say where they paid.
+        $appId = $this->post('/api/applications', $this->form([
+            'duration' => '3 Months (Basic to Intermediate)',
+            'paymentMethod' => 'Commercial Bank of Ethiopia',
+            'paymentReceipt' => UploadedFile::fake()->image('receipt.jpg'),
+        ]), ['Accept' => 'application/json'])->assertCreated()->json('data.id');
+
+        $this->getJson('/api/applications', $admin)
+            ->assertJsonPath('data.0.id', $appId)
+            ->assertJsonPath('data.0.program', 'Professional Makeup Artistry')
+            ->assertJsonPath('data.0.paymentMethod', 'Commercial Bank of Ethiopia')
+            ->assertJsonPath('data.0.hasReceipt', true);
+        $this->getJson('/api/dashboard/accounts', $admin)->assertJsonPath('data.0.applicationId', $appId);
+        $this->get("/api/applications/{$appId}/receipt", $admin)->assertOk();
+
+        // 3. Admin approves: a student record exists and the account becomes a Student account.
+        $studentId = $this->patchJson("/api/applications/{$appId}/approve", [], $admin)->assertOk()
+            ->assertJsonPath('data.studentId', fn ($id) => str_starts_with($id, 'REG-'))
+            ->json('student.id');
+
+        $student = Student::find($studentId);
+        $this->assertSame('Lensa Tolesa', $student->name);
+        $this->assertSame('Professional Makeup Artistry', $student->course);
+        $this->assertSame('3 Months (Basic to Intermediate)', $student->duration);
+        $user = User::where('full_name', 'Lensa Tolesa')->first();
+        $this->assertSame($user->id, $student->user_id);
+        $this->assertSame(User::ROLE_STUDENT, $user->role);
+
+        $this->getJson('/api/dashboard/students', $admin)->assertJsonFragment(['id' => $studentId, 'name' => 'Lensa Tolesa']);
+        $this->getJson('/api/dashboard/accounts', $admin)->assertJsonCount(0, 'data');
+
+        // Approving twice does not make a second student.
+        $count = Student::count();
+        $this->patchJson("/api/applications/{$appId}/reopen", [], $admin)->assertOk()->assertJsonPath('status', 'Pending Approval');
+        $this->patchJson("/api/applications/{$appId}/approve", [], $admin)->assertOk()->assertJsonPath('student.id', $studentId);
+        $this->assertSame($count, Student::count());
+    }
+
+    public function test_reject_keeps_the_reason_and_receipt_needs_admin(): void
+    {
+        $admin = $this->bearer(User::find('usr-001'));
+        $this->patchJson('/api/applications/APP-8802/reject', ['reason' => 'Receipt is unreadable'], $admin)
+            ->assertOk()->assertJsonPath('data.rejectionReason', 'Receipt is unreadable');
+        $this->get('/api/applications/APP-8802/receipt', ['Accept' => 'application/json'])->assertStatus(401);
+        $this->getJson('/api/dashboard/accounts', $this->bearer(User::find('usr-002')))->assertStatus(403);
+    }
+
+    public function test_apply_first_then_create_an_account_after_approval_links_the_student(): void
+    {
+        $admin = $this->bearer(User::find('usr-001'));
+        $appId = $this->postJson('/api/applications', $this->form(['phone' => '0912 153 376', 'fullName' => 'Amanuel Abate']))
+            ->assertCreated()->json('data.id');
+        $studentId = $this->patchJson("/api/applications/{$appId}/approve", [], $admin)->assertOk()->json('student.id');
+
+        // Same number written differently, same name in different case: linked, a Student.
+        $this->postJson('/api/auth/signup', ['fullName' => 'amanuel  abate', 'phone' => '+251912153376', 'password' => 'secret123'])
+            ->assertCreated()->assertJsonPath('user.role', 'Student');
+        $this->assertNotNull(Student::find($studentId)->user_id);
+    }
+
+    public function test_a_phone_number_alone_does_not_claim_a_student_record(): void
+    {
+        $admin = $this->bearer(User::find('usr-001'));
+        $appId = $this->postJson('/api/applications', $this->form(['phone' => '0912 153 377', 'fullName' => 'Amanuel Abate']))
+            ->json('data.id');
+        $studentId = $this->patchJson("/api/applications/{$appId}/approve", [], $admin)->json('student.id');
+
+        $this->postJson('/api/auth/signup', ['fullName' => 'Someone Else', 'phone' => '0912153377', 'password' => 'secret123'])
+            ->assertCreated()->assertJsonPath('user.role', 'Applicant');
+        $this->assertNull(Student::find($studentId)->user_id);
     }
 }

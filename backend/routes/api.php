@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\ApplicationController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\InstructorController;
+use App\Http\Controllers\Api\PaymentAccountController;
 use App\Http\Controllers\Api\ProgramController;
 use App\Http\Controllers\Api\StudentController;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +45,13 @@ Route::prefix('dashboard')->group(function () {
         Route::post('programs', [ProgramController::class, 'store']);
         Route::patch('programs/{program}', [ProgramController::class, 'update']);
         Route::delete('programs/{program}', [ProgramController::class, 'destroy']);
+
+        Route::get('accounts', [AccountController::class, 'applicants']);
+
+        Route::get('payment-accounts', [PaymentAccountController::class, 'adminIndex']);
+        Route::post('payment-accounts', [PaymentAccountController::class, 'store']);
+        Route::patch('payment-accounts/{paymentAccount}', [PaymentAccountController::class, 'update']);
+        Route::delete('payment-accounts/{paymentAccount}', [PaymentAccountController::class, 'destroy']);
     });
 
     // Students see only their own records (enforced in the controller).
@@ -52,6 +61,9 @@ Route::prefix('dashboard')->group(function () {
 // ── Programs (public: the landing page and application form read this) ─────────
 Route::get('programs', [ProgramController::class, 'index']);
 
+// ── Payment accounts (public: the application form shows where to pay) ─────────
+Route::get('payment-accounts', [PaymentAccountController::class, 'index']);
+
 // ── Applications ──────────────────────────────────────────────────────────────
 Route::prefix('applications')->group(function () {
     Route::post('/', [ApplicationController::class, 'store'])->middleware('throttle:applications');
@@ -60,6 +72,8 @@ Route::prefix('applications')->group(function () {
         Route::get('/', [ApplicationController::class, 'index']);
         Route::patch('{application}/approve', [ApplicationController::class, 'approve']);
         Route::patch('{application}/reject', [ApplicationController::class, 'reject']);
+        Route::patch('{application}/reopen', [ApplicationController::class, 'reopen']);
+        Route::get('{application}/receipt', [ApplicationController::class, 'receipt']);
     });
 });
 
@@ -90,6 +104,9 @@ Route::get('health', fn () => response()->json([
         'POST   /api/applications',
         'PATCH  /api/applications/:id/approve',
         'PATCH  /api/applications/:id/reject',
+        'PATCH  /api/applications/:id/reopen',
+        'GET    /api/applications/:id/receipt',
+        'GET    /api/dashboard/accounts',
         'GET    /api/dashboard/instructors',
         'GET    /api/dashboard/instructors/:id',
         'GET    /api/programs',
@@ -97,6 +114,11 @@ Route::get('health', fn () => response()->json([
         'POST   /api/dashboard/programs',
         'PATCH  /api/dashboard/programs/:id',
         'DELETE /api/dashboard/programs/:id',
+        'GET    /api/payment-accounts',
+        'GET    /api/dashboard/payment-accounts',
+        'POST   /api/dashboard/payment-accounts',
+        'PATCH  /api/dashboard/payment-accounts/:id',
+        'DELETE /api/dashboard/payment-accounts/:id',
         'POST   /api/chat',
         'POST   /api/chat/stream',
     ],

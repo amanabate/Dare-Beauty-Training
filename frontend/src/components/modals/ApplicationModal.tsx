@@ -5,11 +5,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
   X, CheckCircle2, User, Mail, Phone, AlertCircle, ArrowRight, ArrowLeft, Award,
-  Upload, ChevronDown, Check, MapPin, GraduationCap, BookOpen, Info,
+  Upload, ChevronDown, Check, MapPin, GraduationCap, BookOpen, Info, Loader2,
 } from 'lucide-react';
 import { usePublicPrograms } from '../../data/programsStore';
 import { instituteInfo } from '../../data/instituteData';
 import { Language } from '../../types';
+import { PaymentMethodPicker } from './PaymentMethodPicker';
+import { findPaymentAccount, usePaymentAccounts } from '../../data/paymentAccounts';
+import { AdmissionsApiError, submitApplication } from '../../data/admissionsApi';
+import { isEthiopianPhone, sanitizePhoneInput, PHONE_ERROR, PHONE_PLACEHOLDER, PHONE_MAX_LENGTH } from '../../utils/phone';
 
 interface ApplicationModalProps {
   isOpen: boolean;
@@ -22,7 +26,7 @@ interface ApplicationModalProps {
 const applicationSchema = z.object({
   fullName:       z.string().min(3, 'Full name must be at least 3 characters'),
   email:          z.string().email('Please enter a valid email address'),
-  phone:          z.string().min(9, 'Please enter a valid phone number (e.g. 0911234567)'),
+  phone:          z.string().refine(isEthiopianPhone, PHONE_ERROR),
   programId:      z.string().min(1, 'Please select a training program'),
   duration:       z.string().min(1, 'Please select program duration'),
   gender:         z.enum(['female', 'male', 'other']),
@@ -81,10 +85,14 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
 }) => {
   const [step, setStep]               = useState<1 | 2>(1);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
+  const [submitting, setSubmitting]   = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [refId, setRefId]             = useState<string>('');
   const [paymentScreenshot, setPaymentScreenshot] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<string>('');
+  const paymentAccounts = usePaymentAccounts();
 
   const {
     register,
@@ -149,6 +157,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
     program:   currentLang === 'am' ? 'የስልጠና ዘርፍ' : 'Training Program',
     duration:  currentLang === 'am' ? 'የስልጠና ጊዜ' : 'Duration',
     education: currentLang === 'am' ? 'የትምህርት ደረጃ' : 'Educational Qualification',
+    payTo:     currentLang === 'am' ? 'የክፍያ ዘዴ' : currentLang === 'om' ? 'Mala Kaffaltii' : 'Pay Registration Fee To',
     receipt:   currentLang === 'en' ? 'Registration Payment Receipt' : currentLang === 'am' ? 'የምዝገባ ክፍያ ደረሰኝ' : 'Raagaa Kaffaltii Galmee',
     upload:    currentLang === 'en' ? 'Upload payment screenshot' : currentLang === 'am' ? 'የክፍያ ደረሰኝ ስክሪንሾት ይጫኑ' : "Suuraa Raagaa Ol'kaa'i",
     uploadHint: 'JPG, PNG or HEIC · max 5 MB',
@@ -188,33 +197,42 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
     reader.readAsDataURL(file);
   };
 
-  const onSubmit = (data: FormValues) => {
+  const onSubmit = async (data: FormValues) => {
     if (!paymentScreenshot) {
       setReceiptError(t.receiptNeeded);
       return;
     }
-
-    const randomRef = 'DARE-' + Math.floor(100000 + Math.random() * 900000);
-    setRefId(randomRef);
-
-    const application = {
-      id: `APP-${Date.now()}`,
-      name: data.fullName,
-      phone: data.phone,
-      email: data.email,
-      program: selectedProgram?.name ?? '',
-      duration: data.duration,
-      shift: 'Morning', // Default
-      status: 'Pending Approval' as const,
-      paymentReceipt: screenshotPreview || '', // Base64 preview
-      date: new Date().toISOString().slice(0, 10),
-      gender: data.gender,
-      educationLevel: data.educationLevel,
-      referenceNumber: randomRef,
-    };
-
-    onSubmitApplication?.(application);
-    setIsSubmitted(true);
+    setSubmitError(null);
+    setSubmitting(true);
+    const paidTo = findPaymentAccount(paymentAccounts, paymentMethod)?.name ?? '';
+    try {
+      // Goes to the server so the admin sees it, whatever device the applicant uses.
+      const saved = await submitApplication({
+        fullName: data.fullName.trim(),
+        phone: data.phone.trim(),
+        email: data.email.trim(),
+        programId: data.programId,
+        duration: data.duration,
+        gender: data.gender,
+        educationLevel: data.educationLevel,
+        message: data.message,
+        paymentMethod: paidTo,
+        paymentReceipt: paymentScreenshot,
+      });
+      setRefId(saved.id);
+      onSubmitApplication?.({
+        id: saved.id,
+        name: saved.fullName,
+        program: saved.program,
+        duration: saved.duration,
+        paymentMethod: paidTo,
+      });
+      setIsSubmitted(true);
+    } catch (e) {
+      setSubmitError(e instanceof AdmissionsApiError ? e.message : 'Could not send your application. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -226,10 +244,10 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
 
   return (
     <div
-      className="app-modal fixed inset-0 z-[80] bg-overlay backdrop-blur-sm overflow-y-auto"
+      className="app-modal fixed inset-0 z-[80] bg-overlay backdrop-blur-sm overflow-y-auto lg:overflow-hidden lg:bg-[var(--bg-base)]"
       onClick={onClose}
     >
-      <div className="min-h-full flex items-stretch sm:items-center justify-center sm:p-6">
+      <div className="min-h-full lg:h-full flex items-stretch sm:items-center justify-center sm:p-6 lg:p-0">
         <motion.div
           role="dialog"
           aria-modal="true"
@@ -238,34 +256,35 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
           initial={{ opacity: 0, y: 16, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full sm:max-w-4xl flex bg-[var(--bg-surface)] sm:rounded-3xl overflow-hidden sm:border sm:border-[var(--border-default)] shadow-2xl"
+          className="relative w-full sm:max-w-4xl lg:max-w-none lg:h-full flex bg-[var(--bg-surface)] sm:rounded-3xl lg:rounded-none overflow-hidden sm:border sm:border-[var(--border-default)] lg:border-0 shadow-2xl lg:shadow-none"
         >
           {/* ── Photo panel (tablet and desktop) ─────────────────────────── */}
-          <aside className="surface-dark hidden md:flex md:w-[38%] relative shrink-0">
+          <aside className="surface-dark hidden md:flex md:w-[38%] lg:w-[52%] relative shrink-0">
             <img
               src="/images/dare_about_training_1785909267732.jpg"
               alt=""
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/55 to-black/85" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/55 to-black/85 lg:bg-gradient-to-r lg:from-black/10 lg:via-black/40 lg:to-black/80" />
+            <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25" />
 
-            <div className="relative z-10 flex flex-col justify-between p-8 w-full">
+            <div className="relative z-10 flex flex-col justify-between p-8 lg:p-14 w-full">
               <div className="flex items-center gap-3">
-                <img src="/images/dareLogo.jpeg" alt="" className="w-10 h-10 rounded-full object-cover border-2 border-gold/60 shrink-0" />
+                <img src="/images/dareLogo.jpeg" alt="" className="w-10 h-10 lg:w-12 lg:h-12 rounded-full object-cover border-2 border-gold/60 shadow-lg shrink-0" />
                 <div>
-                  <span className="block font-serif text-lg font-bold text-white leading-none">{instituteInfo.nameShort}</span>
-                  <span className="block text-[10px] tracking-[0.25em] text-gold-ink uppercase font-mono mt-1">Admissions</span>
+                  <span className="block font-serif text-lg lg:text-2xl font-bold text-white drop-shadow-lg leading-none">{instituteInfo.nameShort}</span>
+                  <span className="block text-[10px] lg:text-[11px] tracking-[0.25em] text-gold-ink uppercase font-mono mt-1">Admissions</span>
                 </div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-6 lg:space-y-8">
                 <div>
-                  <p className="text-2xl font-serif font-bold text-white leading-snug">{t.panelTitle}</p>
-                  <p className="text-xs text-gray-300 leading-relaxed mt-2">{t.panelText}</p>
+                  <p className="text-2xl lg:text-[2.25rem] font-serif font-bold text-white leading-snug lg:leading-tight drop-shadow-md lg:max-w-sm">{t.panelTitle}</p>
+                  <p className="text-xs lg:text-sm text-gray-300 leading-relaxed mt-2 lg:mt-4 lg:max-w-xs">{t.panelText}</p>
                 </div>
 
                 {/* Steps */}
-                <ol className="space-y-3">
+                <ol className="space-y-3 lg:space-y-4">
                   {steps.map(s => {
                     const done = isSubmitted || step > s.n;
                     const current = !isSubmitted && step === s.n;
@@ -288,7 +307,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                 </ol>
               </div>
 
-              <div className="pt-5 border-t border-white/15 space-y-1.5 text-[11px] text-gray-300">
+              <div className="pt-5 border-t border-white/15 space-y-1.5 text-[11px] lg:text-xs text-gray-300">
                 <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-gold-ink shrink-0" />{instituteInfo.phonePrimary}</p>
                 <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-gold-ink shrink-0" />Tsara Tsion, Burayu, Sheger City</p>
               </div>
@@ -296,20 +315,32 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
           </aside>
 
           {/* ── Form side ─────────────────────────────────────────────────── */}
-          <div className="flex-1 min-w-0 px-5 pt-6 pb-8 sm:px-8 sm:pt-8 md:px-10 md:py-10 relative">
+          <div className="flex-1 min-w-0 px-5 pt-6 pb-8 sm:px-8 sm:pt-8 md:px-10 md:py-10 lg:p-0 lg:h-full lg:overflow-y-auto relative">
+            {/* Desktop: same "Back to Home" link as the sign-in page */}
+            <button
+              type="button"
+              onClick={onClose}
+              className="hidden lg:flex absolute top-8 left-8 z-20 items-center space-x-1.5 text-xs text-[var(--text-muted)] hover:text-gold-ink transition-colors group"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+              <span>Back to Home</span>
+            </button>
+
+            <div className="lg:min-h-full lg:flex lg:items-center lg:justify-center lg:px-10 lg:pt-20 lg:pb-12">
+            <div className="w-full lg:max-w-[460px]">
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-colors z-10"
+              className="lg:hidden absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-colors z-10"
             >
               <X className="w-5 h-5" />
             </button>
 
             {!isSubmitted ? (
               <>
-                {/* Brand mark (phones only; the photo panel shows it on larger screens) */}
-                <div className="flex items-center space-x-2.5 mb-5 md:hidden">
+                {/* Brand mark (phones and desktop, like the sign-in page; hidden on tablets where the photo panel shows it) */}
+                <div className="flex items-center space-x-2.5 mb-5 lg:mb-8 md:hidden lg:flex">
                   <img src="/images/dareLogo.jpeg" alt="" className="w-9 h-9 rounded-full object-cover border border-gold/50 shadow-lg shrink-0" />
                   <span className="text-[10px] font-mono tracking-[0.2em] text-gold-ink uppercase font-bold">{t.badge}</span>
                 </div>
@@ -357,7 +388,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                             <label htmlFor="app-phone" className={LABEL}>{t.phone} *</label>
                             <div className="relative">
                               <Phone className={ICON} />
-                              <input id="app-phone" type="tel" inputMode="tel" autoComplete="tel" {...register('phone')} placeholder="0911234567" className={INPUT} />
+                              <input id="app-phone" type="tel" inputMode="tel" autoComplete="tel" {...register('phone', { onChange: e => { e.target.value = sanitizePhoneInput(e.target.value); } })} maxLength={PHONE_MAX_LENGTH} placeholder={PHONE_PLACEHOLDER} className={INPUT} />
                             </div>
                             <FieldError message={errors.phone?.message} />
                           </div>
@@ -448,6 +479,9 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                           </div>
                         </div>
 
+                        {/* Where to pay */}
+                        <PaymentMethodPicker accounts={paymentAccounts} value={paymentMethod} onChange={setPaymentMethod} label={t.payTo} />
+
                         {/* Payment receipt */}
                         <div>
                           <span className={LABEL}>{t.receipt} <span className="text-danger">*</span></span>
@@ -503,11 +537,17 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                             <ArrowLeft className="w-4 h-4" />
                             {t.back}
                           </button>
-                          <button type="submit" className={`${PRIMARY} flex-1`}>
-                            {t.submit}
-                            <ArrowRight className="w-4 h-4" />
+                          <button type="submit" disabled={submitting} className={`${PRIMARY} flex-1 disabled:opacity-60 disabled:cursor-wait`}>
+                            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                            {submitting ? (currentLang === 'am' ? 'በመላክ ላይ…' : 'Sending…') : t.submit}
+                            {!submitting && <ArrowRight className="w-4 h-4" />}
                           </button>
                         </div>
+                        {submitError && (
+                          <div role="alert" className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-danger">
+                            <AlertCircle className="w-4 h-4 shrink-0 mt-px" />{submitError}
+                          </div>
+                        )}
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -545,6 +585,17 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                   <p className="text-[11px] text-[var(--text-muted)] mt-1">Keep this number for your records.</p>
                 </div>
 
+                {/* Next step: an account with the same phone number and name opens the student portal */}
+                <p className="w-full max-w-xs text-xs text-[var(--text-secondary)] leading-relaxed p-3 rounded-xl border border-gold/30 bg-gold/5">
+                  {currentLang === 'am'
+                    ? 'ከጸደቀ በኋላ የተማሪ ፖርታልዎን ለማየት በዚሁ ስልክ ቁጥር እና ሙሉ ስም መለያ ይፍጠሩ።'
+                    : 'To use the student portal, '}
+                  {currentLang !== 'am' && (
+                    <a href="/auth/signup" className="font-bold text-gold-ink underline underline-offset-2">create an account</a>
+                  )}
+                  {currentLang !== 'am' && ' with the same phone number and full name (or sign in if you already have one). It opens once you are approved.'}
+                </p>
+
                 <div className="text-xs text-[var(--text-muted)] space-y-1">
                   <p className="flex items-center justify-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-gold-ink" />Tsara Tsion, Burayu, Sheger City</p>
                   <p className="flex items-center justify-center gap-1.5"><Phone className="w-3.5 h-3.5 text-gold-ink" />{instituteInfo.phonePrimary}</p>
@@ -555,6 +606,8 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                 </button>
               </motion.div>
             )}
+            </div>
+            </div>
           </div>
         </motion.div>
       </div>

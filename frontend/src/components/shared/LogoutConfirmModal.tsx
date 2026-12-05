@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { LogOut, X } from 'lucide-react';
 
@@ -15,6 +15,14 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
   onCancel,
   userName,
 }) => {
+  // Escape cancels.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onCancel]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -39,7 +47,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
             transition={{ type: 'spring', damping: 24, stiffness: 320 }}
             className="fixed inset-0 z-[9999] flex items-center justify-center p-4 pointer-events-none"
           >
-            <div className="pointer-events-auto w-full max-w-sm bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-3xl shadow-2xl overflow-hidden">
+            <div role="alertdialog" aria-modal="true" aria-label="Sign out" className="pointer-events-auto w-full max-w-sm bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-3xl shadow-2xl overflow-hidden">
 
               {/* Header */}
               <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-[var(--border-subtle)]">
@@ -51,6 +59,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
                 </div>
                 <button
                   onClick={onCancel}
+                  aria-label="Close"
                   className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)] transition-all"
                 >
                   <X className="w-4 h-4" />
@@ -68,7 +77,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
                   </p>
                 )}
                 <p className="text-xs text-[var(--text-muted)] pt-1">
-                  You will be returned to the home page and will need to sign in again to access your portal.
+                  You will need to sign in again to open your portal.
                 </p>
               </div>
 
@@ -76,6 +85,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
               <div className="px-6 pb-6 flex gap-3">
                 <button
                   onClick={onCancel}
+                  autoFocus
                   className="flex-1 py-2.5 rounded-xl border border-[var(--border-default)] text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-all"
                 >
                   Cancel

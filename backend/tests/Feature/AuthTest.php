@@ -119,6 +119,24 @@ class AuthTest extends TestCase
             ->assertStatus(409)->assertJsonPath('error', 'An account with this email already exists.');
     }
 
+    public function test_signup_and_settings_accept_only_ethiopian_mobile_numbers(): void
+    {
+        foreach (['091123456', '09112345678', '0811234567', '+251 811 234 567', '+1 202 555 0100', '911234567', '+25191123456'] as $phone) {
+            $this->assertFalse(User::isEthiopianPhone($phone), $phone);
+        }
+        foreach (['0911 234 567', '0711-234-567', '+251 911 234 568', '+251711234569'] as $phone) {
+            $this->assertTrue(User::isEthiopianPhone($phone), $phone);
+        }
+
+        $bad = 'Enter an Ethiopian mobile number starting with 09, 07 or +251 (e.g. 0911 234 567).';
+        $this->postJson('/api/auth/signup', ['fullName' => 'X Y', 'phone' => '09112345678', 'password' => 'x'])
+            ->assertStatus(400)->assertJsonPath('error', $bad);
+        $token = $this->postJson('/api/auth/signup', ['fullName' => 'X Y', 'phone' => '+251 711 234 567', 'password' => 'x'])
+            ->assertStatus(201)->json('token');
+        $this->patchJson('/api/auth/me', ['phone' => '12345678901'], ['Authorization' => "Bearer {$token}"])
+            ->assertStatus(400)->assertJsonPath('error', $bad);
+    }
+
     public function test_signup_requires_name_phone_and_password(): void
     {
         $this->postJson('/api/auth/signup', ['phone' => '0955000004', 'password' => 'x'])
@@ -128,7 +146,7 @@ class AuthTest extends TestCase
         $this->postJson('/api/auth/signup', ['fullName' => 'X', 'phone' => '0955000004', 'email' => 'not-an-email', 'password' => 'x'])
             ->assertStatus(400);
         $this->postJson('/api/auth/signup', ['fullName' => 'X', 'phone' => '12-34', 'password' => 'x'])
-            ->assertStatus(400)->assertJsonPath('error', 'Please enter a valid phone number.');
+            ->assertStatus(400)->assertJsonPath('error', 'Enter an Ethiopian mobile number starting with 09, 07 or +251 (e.g. 0911 234 567).');
     }
 
     public function test_me_returns_the_token_payload(): void

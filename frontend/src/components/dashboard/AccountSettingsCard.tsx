@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, KeyRound, Loader2, Mail, Phone } from 'lucide-react';
 import { UserAccount } from '../../types';
+import { isEthiopianPhone, sanitizePhoneInput, PHONE_ERROR, PHONE_PLACEHOLDER, PHONE_MAX_LENGTH } from '../../utils/phone';
 
 const USER_KEY = 'dare_user_account';
 const TOKEN_KEY = 'dare_auth_token';
@@ -57,6 +58,11 @@ export function AccountSettingsCard() {
     if (!phone.trim()) {
       setStatus('error');
       setMessage('Phone number cannot be empty; you sign in with it.');
+      return;
+    }
+    if (!isEthiopianPhone(phone)) {
+      setStatus('error');
+      setMessage(PHONE_ERROR);
       return;
     }
     setStatus('saving');
@@ -127,8 +133,8 @@ export function AccountSettingsCard() {
             <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
             <input
               id="acct-phone" type="tel" inputMode="tel" autoComplete="tel"
-              value={phone} onChange={e => { setPhone(e.target.value); setStatus('idle'); }}
-              placeholder="0911 234 567" disabled={!hasToken} className={INPUT}
+              value={phone} onChange={e => { setPhone(sanitizePhoneInput(e.target.value)); setStatus('idle'); }}
+              maxLength={PHONE_MAX_LENGTH} placeholder={PHONE_PLACEHOLDER} disabled={!hasToken} className={INPUT}
             />
           </div>
         </div>

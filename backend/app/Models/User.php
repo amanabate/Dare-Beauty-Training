@@ -75,6 +75,15 @@ class User extends Authenticatable
         return strlen($digits) >= 7 ? $digits : null;
     }
 
+    /**
+     * True for an Ethiopian mobile number: 09XXXXXXXX or 07XXXXXXXX, or the same after +251
+     * (+2519XXXXXXXX). Spaces, dashes and brackets are ignored.
+     */
+    public static function isEthiopianPhone(?string $phone): bool
+    {
+        return preg_match('/^(?:\+251|0)[79]\d{8}$/', preg_replace('/[\s\-()]+/', '', (string) $phone)) === 1;
+    }
+
     /** True when the sign-in text looks like a phone number rather than an email. */
     public static function looksLikePhone(string $login): bool
     {

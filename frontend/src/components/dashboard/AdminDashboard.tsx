@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -54,6 +54,7 @@ import {
 } from 'lucide-react';
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { exportToCSV } from '../../utils/exportUtils';
+import SavePdfButton from '../shared/SavePdfButton';
 import {
   FinanceDashboard,
   InstructorPaymentArrangement,
@@ -75,7 +76,13 @@ import { ProgramsPanel } from './ProgramsPanel';
 import { ManagedProgram, usePublicPrograms } from '../../data/programsStore';
 import { NotificationCenter } from './NotificationCenter';
 import { NotificationsPanel } from './NotificationsPanel';
-import { useNotifications } from '../../data/notificationsStore';
+import { pushNotification, useNotifications } from '../../data/notificationsStore';
+import { Loader2 as LoaderIcon, AlertCircle as AlertIcon, UserPlus as UserPlusIcon } from 'lucide-react';
+import {
+  ApiApplication, ApiStudent, ApplicantAccount, AdmissionsApiError, approveApplication, createStudent,
+  deleteStudent, fetchReceiptUrl, formatBirr, hasServerSession, listApplicantAccounts, listApplications,
+  listStudents, parseBirr, rejectApplication, reopenApplication,
+} from '../../data/admissionsApi';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { MobileTabBar, SidebarBackdrop, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import {
@@ -127,6 +134,58 @@ const INITIAL_APPLICATIONS = [
   { id: 'APP-8802', name: 'Birtukan Mamo', phone: '+251 96 222 3344', email: 'birtukan@gmail.com', program: 'Makeup Artistry', duration: '6 Months', shift: 'Afternoon', status: 'Pending Approval', paymentReceipt: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80', date: '2026-08-03' },
   { id: 'APP-8803', name: 'Sileshi Bekele', phone: '+251 97 333 4455', email: 'sileshi@gmail.com', program: 'Barbering & Grooming', duration: '3 Months', shift: 'Weekend', status: 'Approved', paymentReceipt: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80', date: '2026-08-01' }
 ];
+
+type AdminStudent = typeof INITIAL_STUDENTS[number];
+/** An application as the Admissions page shows it. `fromServer` ones are saved in the backend. */
+type AdminApplication = typeof INITIAL_APPLICATIONS[number] & {
+  paymentMethod?: string;
+  rejectionReason?: string;
+  hasReceipt?: boolean;
+  studentId?: string | null;
+  fromServer?: boolean;
+};
+
+const SHIFT_LABEL: Record<string, string> = { morning: 'Morning', afternoon: 'Afternoon', weekend: 'Weekend' };
+
+function toAdminApplication(a: ApiApplication): AdminApplication {
+  return {
+    id: a.id,
+    name: a.fullName,
+    phone: a.phone,
+    email: a.email ?? '',
+    program: a.program,
+    duration: a.duration,
+    shift: (a.preferredShift && SHIFT_LABEL[a.preferredShift]) || 'Any shift',
+    status: a.status === 'Approved' ? 'Approved & Registered' : a.status,
+    paymentReceipt: '', // private file, loaded when the panel opens
+    date: a.date,
+    paymentMethod: a.paymentMethod ?? undefined,
+    rejectionReason: a.rejectionReason ?? undefined,
+    hasReceipt: a.hasReceipt,
+    studentId: a.studentId,
+    fromServer: true,
+  };
+}
+
+function toAdminStudent(s: ApiStudent): AdminStudent {
+  return {
+    id: s.id,
+    name: s.name,
+    gender: s.gender ?? 'Female',
+    course: s.course,
+    duration: s.duration,
+    status: s.status,
+    phone: s.phone ?? '',
+    email: s.email ?? '',
+    attendance: s.attendance,
+    feeStatus: s.feeStatus,
+    balance: formatBirr(s.balance),
+    competency: s.competency ?? 'Not assessed',
+    regDate: s.regDate,
+  };
+}
+
+const SEEN_APPS_KEY = 'dare_seen_application_ids';
 
 const INITIAL_INSTRUCTORS = [
   { id: 'INS-101', name: 'Selamawit Abera', course: 'Hair Dressing & Styling', subjects: ['Hair Dressing'], phone: '+251 91 777 8899', experience: '8 Years', rating: 4.9, activeStudents: 120, status: 'Active' },
@@ -183,8 +242,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const isStudentOrApplicant = currentUser?.role === 'Student' || currentUser?.role === 'Applicant';
 
   // Datasets State
-  const [students, setStudents] = useState(INITIAL_STUDENTS);
-  const [applications, setApplications] = useState(INITIAL_APPLICATIONS);
+  // Signed in with a real (server) admin account: applications and students come from the
+  // backend, so ones submitted from any phone or computer show up here. Without a server
+  // session (offline demo sign-in) the built-in sample data is shown instead.
+  const [liveMode] = useState(() => isAdmin && hasServerSession());
+  const [students, setStudents] = useState<AdminStudent[]>(() => (liveMode ? [] : INITIAL_STUDENTS));
+  const [applications, setApplications] = useState<AdminApplication[]>(() => (liveMode ? [] : INITIAL_APPLICATIONS));
+  const [applicantAccounts, setApplicantAccounts] = useState<ApplicantAccount[]>([]);
+  const [sync, setSync] = useState<{ state: 'idle' | 'loading' | 'error'; message?: string }>({ state: liveMode ? 'loading' : 'idle' });
+  const [admissionsNotice, setAdmissionsNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const flashAdmissions = (tone: 'ok' | 'error', text: string) => {
+    setAdmissionsNotice({ tone, text });
+    window.setTimeout(() => setAdmissionsNotice(n => (n?.text === text ? null : n)), 6000);
+  };
   // Live programs (managed on the Programs page); used for counts and registration fees.
   const programs = usePublicPrograms();
   const [instructors, setInstructors] = useState(INITIAL_INSTRUCTORS);
@@ -192,46 +262,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [faqs, setFaqs] = useState(INITIAL_FAQS);
   const [logs] = useState(INITIAL_LOGS);
 
-  // Load applications from localStorage on mount AND when tab becomes active
-  React.useEffect(() => {
-    const loadApplications = () => {
-      try {
-        const savedApps = localStorage.getItem('dare_applications');
-        console.log('📋 Loading applications from localStorage:', savedApps);
-        if (savedApps) {
-          const apps = JSON.parse(savedApps);
-          console.log('📋 Parsed applications:', apps);
-          if (Array.isArray(apps) && apps.length > 0) {
-            // Merge with initial applications (avoid duplicates by ID)
-            setApplications(prev => {
-              const existingIds = new Set(prev.map(a => a.id));
-              const newApps = apps.filter((app: any) => !existingIds.has(app.id));
-              console.log('📋 New applications to add:', newApps);
-              const merged = [...prev, ...newApps];
-              console.log('📋 Total applications after merge:', merged.length);
-              return merged;
-            });
-          }
-        } else {
-          console.log('📋 No saved applications found in localStorage');
-        }
-      } catch (error) {
-        console.error('❌ Failed to load applications from localStorage:', error);
+  /** Loads applications, students and new accounts from the server. */
+  const loadFromServer = useCallback(async () => {
+    setSync(prev => ({ state: prev.state === 'idle' ? 'idle' : 'loading' }));
+    try {
+      const [apps, studs, accounts] = await Promise.all([listApplications(), listStudents(), listApplicantAccounts()]);
+      setApplications(apps.map(toAdminApplication));
+      setStudents(studs.map(toAdminStudent));
+      setApplicantAccounts(accounts);
+      setSync({ state: 'idle' });
+
+      // Notify about applications this browser has not seen yet (not on the very first visit).
+      let seen: string[] | null = null;
+      try { seen = JSON.parse(localStorage.getItem(SEEN_APPS_KEY) || 'null'); } catch { /* ignore */ }
+      if (seen) {
+        apps.filter(a => a.status === 'Pending Approval' && !seen!.includes(a.id)).forEach(a => pushNotification({
+          title: 'New Student Application',
+          message: `${a.fullName} applied for ${a.program} (${a.duration}). Review the receipt in Admissions.`,
+          type: 'application',
+          priority: 'high',
+          tab: 'admissions',
+        }));
       }
-    };
-
-    // Load on mount
-    loadApplications();
-
-    // Also load when window regains focus (user comes back from landing page)
-    const handleFocus = () => {
-      console.log('👀 Window focused - checking for new applications');
-      loadApplications();
-    };
-    window.addEventListener('focus', handleFocus);
-
-    return () => window.removeEventListener('focus', handleFocus);
+      try { localStorage.setItem(SEEN_APPS_KEY, JSON.stringify(apps.map(a => a.id))); } catch { /* ignore */ }
+    } catch (e) {
+      setSync({ state: 'error', message: e instanceof Error ? e.message : 'Could not load data from the server.' });
+    }
   }, []);
+
+  React.useEffect(() => {
+    if (!liveMode) return;
+    void loadFromServer();
+    // Pick up new applications when the admin comes back to this tab, and every minute.
+    const onFocus = () => { void loadFromServer(); };
+    window.addEventListener('focus', onFocus);
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void loadFromServer(); }, 60_000);
+    return () => { window.removeEventListener('focus', onFocus); window.clearInterval(timer); };
+  }, [liveMode, loadFromServer]);
 
   // Modal / Action states
   // Application whose receipt is open in the right-side panel.
@@ -246,6 +313,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Applications whose payment receipt the admin has opened. Approve/Reject unlock only after that,
   // so nobody is admitted (or turned away) without checking the payment.
   const [viewedReceipts, setViewedReceipts] = useState<Set<string>>(() => new Set());
+  // Receipts of server applications are private files, fetched with the admin token.
+  const [receiptFiles, setReceiptFiles] = useState<Record<string, { url?: string; isPdf?: boolean; error?: string }>>({});
+  React.useEffect(() => {
+    const app = receiptAppId ? applications.find(a => a.id === receiptAppId) : null;
+    if (!app?.fromServer || receiptFiles[app.id]) return;
+    if (!app.hasReceipt) { setReceiptFiles(prev => ({ ...prev, [app.id]: { error: 'No receipt was uploaded with this application.' } })); return; }
+    setReceiptFiles(prev => ({ ...prev, [app.id]: {} }));
+    fetchReceiptUrl(app.id)
+      .then(file => setReceiptFiles(prev => ({ ...prev, [app.id]: file })))
+      .catch(e => setReceiptFiles(prev => ({ ...prev, [app.id]: { error: e instanceof Error ? e.message : 'Could not load the receipt.' } })));
+  }, [receiptAppId, applications, receiptFiles]);
+
   const openReceipt = (app: { id: string; paymentReceipt: string }) => {
     setReceiptAppId(app.id);
     setViewedReceipts(prev => (prev.has(app.id) ? prev : new Set(prev).add(app.id)));
@@ -486,6 +565,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }]);
   };
 
+  /** Shown on Admissions and Students: offline demo data, loading, or a server error. */
+  const SyncBanner = () => {
+    if (!liveMode) {
+      return (
+        <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-warning">
+          <AlertIcon className="w-4 h-4 shrink-0 mt-px" />
+          <span>You're viewing sample data (offline demo sign-in). Sign out and sign in with your admin account to see real applications and students.</span>
+        </div>
+      );
+    }
+    if (sync.state === 'error') {
+      return (
+        <div className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-danger">
+          <AlertIcon className="w-4 h-4 shrink-0 mt-px" />
+          <span className="flex-1">{sync.message}</span>
+          <button onClick={() => void loadFromServer()} className="font-bold underline shrink-0">Try again</button>
+        </div>
+      );
+    }
+    return null;
+  };
+
   // Search Filtered Lists
   const filteredStudents = students.filter(s => {
     const matchSearch = s.name.toLowerCase().includes(searchTerm.toLowerCase()) || s.id.toLowerCase().includes(searchTerm.toLowerCase());
@@ -499,40 +600,47 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setApproveApplicationId(id);
   };
 
-  const confirmApproveApplication = () => {
-    if (approveApplicationId) {
-      setApplications(prev => prev.map(a => a.id === approveApplicationId ? { ...a, status: 'Approved & Registered' } : a));
-      const app = applications.find(a => a.id === approveApplicationId);
-      if (app) {
-        const newRegId = `REG-2026-0${students.length + 1}`;
-        setStudents(prev => [
-          ...prev,
-          {
-            id: newRegId,
-            name: app.name,
-            gender: 'Female',
-            course: app.program,
-            duration: app.duration,
-            status: 'Active',
-            phone: app.phone,
-            email: app.email,
-            attendance: 100,
-            feeStatus: 'Pending',
-            balance: '2,500 ETB',
-            competency: 'Competent',
-            regDate: new Date().toISOString().slice(0, 10)
-          }
-        ]);
-        // Log registration fee as confirmed income in Finance
-        const matchedProgram = programs.find(p => p.name === app.program) as Partial<ManagedProgram> | undefined;
-        const feeAmount = matchedProgram?.fee ?? 0;
-        logRegistrationFeeAsIncome(
-          app.name, newRegId, app.program, feeAmount,
-          currentUser?.fullName || 'Admin',
-        );
+  const [reviewBusy, setReviewBusy] = useState(false);
+
+  const logFeeForApproval = (name: string, studentId: string, programName: string) => {
+    const matchedProgram = programs.find(p => p.name === programName) as Partial<ManagedProgram> | undefined;
+    logRegistrationFeeAsIncome(name, studentId, programName, matchedProgram?.fee ?? 0, currentUser?.fullName || 'Admin');
+  };
+
+  const confirmApproveApplication = async () => {
+    if (!approveApplicationId) return;
+    const app = applications.find(a => a.id === approveApplicationId);
+    if (!app) { setApproveApplicationId(null); return; }
+
+    if (app.fromServer) {
+      setReviewBusy(true);
+      try {
+        const { application, student } = await approveApplication(app.id);
+        setApplications(prev => prev.map(a => (a.id === app.id ? toAdminApplication(application) : a)));
+        const mapped = toAdminStudent(student);
+        setStudents(prev => (prev.some(st => st.id === mapped.id) ? prev.map(st => (st.id === mapped.id ? mapped : st)) : [...prev, mapped]));
+        if (!app.studentId) logFeeForApproval(app.name, student.id, app.program);
+        flashAdmissions('ok', `${app.name} is now registered as student ${student.id}. They appear in Students.`);
+        void loadFromServer();
+      } catch (e) {
+        flashAdmissions('error', e instanceof AdmissionsApiError ? e.message : 'Could not approve the application.');
+      } finally {
+        setReviewBusy(false);
+        setApproveApplicationId(null);
       }
-      setApproveApplicationId(null);
+      return;
     }
+
+    // Offline demo data
+    setApplications(prev => prev.map(a => a.id === app.id ? { ...a, status: 'Approved & Registered' } : a));
+    const newRegId = `REG-2026-0${students.length + 1}`;
+    setStudents(prev => [...prev, {
+      id: newRegId, name: app.name, gender: 'Female', course: app.program, duration: app.duration,
+      status: 'Active', phone: app.phone, email: app.email, attendance: 100, feeStatus: 'Pending',
+      balance: '2,500 ETB', competency: 'Competent', regDate: new Date().toISOString().slice(0, 10),
+    }]);
+    logFeeForApproval(app.name, newRegId, app.program);
+    setApproveApplicationId(null);
   };
 
   const handleRejectApplication = (id: string) => {
@@ -541,52 +649,77 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setRejectionReason('');
   };
 
-  const confirmRejectApplication = () => {
-    if (rejectApplicationId) {
-      setApplications(prev => prev.map(a => 
-        a.id === rejectApplicationId ? { ...a, status: 'Rejected', rejectionReason: rejectionReason || 'No reason provided' } : a
-      ));
-      setRejectApplicationId(null);
-      setRejectionReason('');
+  const confirmRejectApplication = async () => {
+    if (!rejectApplicationId) return;
+    const app = applications.find(a => a.id === rejectApplicationId);
+    const reason = rejectionReason.trim() || 'No reason provided';
+    if (app?.fromServer) {
+      setReviewBusy(true);
+      try {
+        const updated = await rejectApplication(app.id, reason);
+        setApplications(prev => prev.map(a => (a.id === app.id ? toAdminApplication(updated) : a)));
+        flashAdmissions('ok', `${app.name}'s application was rejected.`);
+      } catch (e) {
+        flashAdmissions('error', e instanceof AdmissionsApiError ? e.message : 'Could not reject the application.');
+      } finally {
+        setReviewBusy(false);
+      }
+    } else {
+      setApplications(prev => prev.map(a => a.id === rejectApplicationId ? { ...a, status: 'Rejected', rejectionReason: reason } : a));
     }
+    setRejectApplicationId(null);
+    setRejectionReason('');
   };
 
-  const handleRecoverApplication = (id: string) => {
-    setApplications(prev => prev.map(a => 
-      a.id === id ? { ...a, status: 'Pending Approval', rejectionReason: '' } : a
-    ));
+  /** Rejected or approved → back to pending. An approved applicant keeps their student record. */
+  const reopen = async (id: string) => {
+    const app = applications.find(a => a.id === id);
+    if (app?.fromServer) {
+      try {
+        const updated = await reopenApplication(id);
+        setApplications(prev => prev.map(a => (a.id === id ? toAdminApplication(updated) : a)));
+        flashAdmissions('ok', `${app.name}'s application is pending again.`);
+      } catch (e) {
+        flashAdmissions('error', e instanceof AdmissionsApiError ? e.message : 'Could not update the application.');
+      }
+      return;
+    }
+    setApplications(prev => prev.map(a => (a.id === id ? { ...a, status: 'Pending Approval', rejectionReason: '' } : a)));
   };
+  const handleRecoverApplication = (id: string) => { void reopen(id); };
+  const handleRevertApprovedApplication = (id: string) => { void reopen(id); };
 
-  const handleRevertApprovedApplication = (id: string) => {
-    setApplications(prev => prev.map(a => 
-      a.id === id ? { ...a, status: 'Pending Approval' } : a
-    ));
-    // Note: This does NOT remove the student from students array or income entry
-    // In production, you'd need more complex cleanup logic
-  };
-
-  const handleAddStudentSubmit = (e: React.FormEvent) => {
+  const [addStudentError, setAddStudentError] = useState('');
+  const handleAddStudentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStudent.name || !newStudent.phone) return;
-    const newId = `REG-2026-0${students.length + 1}`;
-    setStudents(prev => [
-      ...prev,
-      {
-        id: newId,
-        name: newStudent.name,
-        gender: newStudent.gender as 'Male' | 'Female',
-        course: newStudent.course,
-        duration: newStudent.duration,
-        status: 'Active',
-        phone: newStudent.phone,
-        email: newStudent.email || `${newStudent.name.toLowerCase().replace(/\s+/g, '')}@gmail.com`,
-        attendance: 100,
-        feeStatus: 'Pending',
-        balance: newStudent.balance,
-        competency: 'Competent',
-        regDate: new Date().toISOString().slice(0, 10)
+    setAddStudentError('');
+    if (liveMode) {
+      try {
+        const created = await createStudent({
+          name: newStudent.name.trim(),
+          gender: newStudent.gender,
+          course: newStudent.course,
+          duration: newStudent.duration,
+          phone: newStudent.phone.trim(),
+          email: newStudent.email.trim() || undefined,
+          balance: parseBirr(newStudent.balance),
+        });
+        setStudents(prev => [...prev, toAdminStudent(created)]);
+      } catch (err) {
+        setAddStudentError(err instanceof AdmissionsApiError ? err.message : 'Could not add the student.');
+        return;
       }
-    ]);
+    } else {
+      const newId = `REG-2026-0${students.length + 1}`;
+      setStudents(prev => [...prev, {
+        id: newId, name: newStudent.name, gender: newStudent.gender as 'Male' | 'Female', course: newStudent.course,
+        duration: newStudent.duration, status: 'Active', phone: newStudent.phone,
+        email: newStudent.email || `${newStudent.name.toLowerCase().replace(/\s+/g, '')}@gmail.com`,
+        attendance: 100, feeStatus: 'Pending', balance: newStudent.balance, competency: 'Competent',
+        regDate: new Date().toISOString().slice(0, 10),
+      }]);
+    }
     setAddStudentModalOpen(false);
     setNewStudent({ name: '', gender: 'Female', course: 'Hair Dressing & Styling', duration: '3 Months', phone: '', email: '', balance: '2,500 ETB' });
   };
@@ -611,6 +744,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     if (type === 'student') {
       const s = students.find(st => st.id === id);
+      if (s && liveMode) {
+        deleteStudent(id).catch(e => flashAdmissions('error', e instanceof Error ? e.message : 'Could not delete the student on the server.'));
+      }
       if (s) {
         setTrashedItems(prev => [{
           id: `trash-${Date.now()}`,
@@ -1402,13 +1538,53 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* TAB 2: STUDENTS */}
           {activeTab === 'students' && (
             <div className="space-y-6">
+              <SyncBanner />
+              {/* New registrations become students only after approval: point the admin there. */}
+              {(() => {
+                const waiting = applications.filter(a => a.status === 'Pending Approval');
+                if (waiting.length === 0) return null;
+                return (
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl border border-gold/40 bg-gold/10">
+                    <div className="w-10 h-10 rounded-xl bg-gold/20 text-gold-ink flex items-center justify-center shrink-0">
+                      <UserPlusIcon className="w-5 h-5" />
+                    </div>
+                    <div className="flex-1 min-w-0 text-xs">
+                      <p className="font-bold text-[var(--text-primary)]">
+                        {waiting.length} new registration{waiting.length === 1 ? '' : 's'} waiting for approval
+                      </p>
+                      <p className="text-[var(--text-secondary)] mt-0.5 truncate">
+                        {waiting.slice(0, 3).map(a => a.name).join(', ')}{waiting.length > 3 ? ` and ${waiting.length - 3} more` : ''}.
+                        {' '}They appear in this list once you check the receipt and approve them.
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setActiveTab('admissions')}
+                      className="px-4 py-2.5 rounded-xl bg-gold text-black text-xs font-bold hover:brightness-110 transition-all whitespace-nowrap"
+                    >
+                      Review in Admissions
+                    </button>
+                  </div>
+                );
+              })()}
+              {liveMode && sync.state === 'loading' && students.length === 0 && (
+                <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]"><LoaderIcon className="w-4 h-4 animate-spin" /> Loading students…</div>
+              )}
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Student Management Directory</h2>
                   <p className="text-xs text-[var(--text-secondary)]">View, register, edit, or check official academic status for enrolled students.</p>
                 </div>
 
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <SavePdfButton
+                    build={() => ({
+                      filename: 'Students_Registry',
+                      title: 'Student Registry',
+                      subtitle: 'Enrolled students, programs and attendance',
+                      headers: ['Student ID', 'Full Name', 'Gender', 'Program', 'Duration', 'Phone', 'Attendance', 'Fee Status', 'Status'],
+                      rows: filteredStudents.map(s => [s.id, s.name, s.gender, s.course, s.duration, s.phone, `${s.attendance}%`, s.feeStatus, s.status]),
+                    })}
+                  />
                   <button
                     onClick={() => exportToCSV('Students_Registry', ['ID', 'Name', 'Gender', 'Course', 'Status', 'Phone', 'Attendance'], filteredStudents.map(s => [s.id, s.name, s.gender, s.course, s.status, s.phone, `${s.attendance}%`]))}
                     className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[var(--text-primary)] font-bold text-xs flex items-center space-x-1.5"
@@ -1508,30 +1684,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                 <LayoutToggle value={admissionsLayout} onChange={setAdmissionsLayout} />
+                <SavePdfButton
+                  compact
+                  build={() => ({
+                    filename: 'Admissions_Applications',
+                    title: 'Online Applications',
+                    subtitle: 'Enrollment applications and payment verification',
+                    headers: ['Application', 'Applicant', 'Phone', 'Email', 'Program', 'Duration', 'Paid via', 'Applied', 'Status', 'Student ID'],
+                    rows: applications.map(a => [a.id, a.name, a.phone, a.email, a.program, a.duration, a.paymentMethod, a.date, a.status, a.studentId]),
+                  })}
+                />
                 <button
-                  onClick={() => {
-                    try {
-                      const savedApps = localStorage.getItem('dare_applications');
-                      if (savedApps) {
-                        const apps = JSON.parse(savedApps);
-                        setApplications(prev => {
-                          const existingIds = new Set(prev.map(a => a.id));
-                          const newApps = apps.filter((app: any) => !existingIds.has(app.id));
-                          return [...prev, ...newApps];
-                        });
-                        alert(`Refreshed! Found ${apps.length} total applications in storage.`);
-                      }
-                    } catch (error) {
-                      console.error('Refresh failed:', error);
-                    }
-                  }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gold text-black text-xs font-bold hover:brightness-110 transition-all"
+                  onClick={() => { if (liveMode) void loadFromServer(); }}
+                  disabled={!liveMode || sync.state === 'loading'}
+                  title={liveMode ? 'Load the latest applications' : 'Sign in with your admin account to load real applications'}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gold text-black text-xs font-bold hover:brightness-110 transition-all disabled:opacity-50"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
+                  <RefreshCw className={`w-3.5 h-3.5 ${sync.state === 'loading' ? 'animate-spin' : ''}`} />
                   <span className="hidden sm:inline">Refresh Applications</span>
                 </button>
                 </div>
               </div>
+
+              <SyncBanner />
+              {admissionsNotice && (
+                <div role="status" className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border ${
+                  admissionsNotice.tone === 'ok' ? 'bg-emerald-500/10 border-emerald-500/30 text-success' : 'bg-red-500/10 border-red-500/30 text-danger'
+                }`}>
+                  {admissionsNotice.tone === 'ok' ? <CheckCircle className="w-4 h-4 shrink-0" /> : <AlertIcon className="w-4 h-4 shrink-0" />}
+                  {admissionsNotice.text}
+                </div>
+              )}
+              {liveMode && sync.state !== 'error' && applications.length === 0 && (
+                <div className="p-8 rounded-3xl border border-dashed border-[var(--border-default)] text-center text-xs text-[var(--text-muted)]">
+                  {sync.state === 'loading' ? 'Loading applications…' : 'No applications yet. New ones from the Enrollment Application appear here.'}
+                </div>
+              )}
 
               {admissionsLayout === 'table' && (
                 <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
@@ -1780,6 +1968,69 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 ))}
               </div>
               )}
+
+              {/* People who made an account on the Create Account page but are not students yet */}
+              {liveMode && applicantAccounts.length > 0 && (
+                <section className="space-y-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
+                      <UserPlusIcon className="w-4 h-4 text-gold-ink" /> New Accounts
+                      <span className="px-2 py-0.5 rounded-full bg-gold/15 text-gold-ink text-[10px] font-mono">{applicantAccounts.length}</span>
+                    </h3>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      People who created an account but are not students yet. They become students when you approve their application.
+                    </p>
+                  </div>
+                  <SavePdfButton
+                    build={() => ({
+                      filename: 'New_Accounts',
+                      title: 'New Accounts',
+                      subtitle: 'People who created an account but are not students yet',
+                      headers: ['Name', 'Phone', 'Email', 'Joined', 'Application', 'Application Status'],
+                      rows: applicantAccounts.map(a => [a.fullName, a.phone, a.email, a.joinedDate, a.applicationId, a.applicationStatus ?? 'Not applied yet']),
+                    })}
+                  />
+                  </div>
+                  <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+                    <table className="fits-mobile w-full text-left text-xs">
+                      <thead>
+                        <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
+                          <th className="p-3.5">Name</th>
+                          <th className="p-3.5">Phone</th>
+                          <th className="p-3.5 hidden md:table-cell">Email</th>
+                          <th className="p-3.5 hidden md:table-cell">Joined</th>
+                          <th className="p-3.5">Application</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--border-subtle)]">
+                        {applicantAccounts.map(acc => (
+                          <tr key={acc.id}>
+                            <td className="p-3.5 font-semibold text-[var(--text-primary)]">{acc.fullName}</td>
+                            <td className="p-3.5 font-mono text-[var(--text-secondary)] whitespace-nowrap">
+                              {acc.phone ? <a href={`tel:${acc.phone.replace(/\s+/g, '')}`} className="hover:text-gold-ink">{acc.phone}</a> : '—'}
+                            </td>
+                            <td className="p-3.5 text-[var(--text-secondary)] hidden md:table-cell">{acc.email || '—'}</td>
+                            <td className="p-3.5 font-mono text-[var(--text-muted)] hidden md:table-cell whitespace-nowrap">{acc.joinedDate ?? '—'}</td>
+                            <td className="p-3.5">
+                              {acc.applicationId ? (
+                                <button
+                                  onClick={() => { const a = applications.find(x => x.id === acc.applicationId); if (a) openReceipt(a); }}
+                                  className="font-mono font-bold text-gold-ink hover:underline whitespace-nowrap"
+                                >
+                                  {acc.applicationId} · {acc.applicationStatus === 'Approved' ? 'Approved' : acc.applicationStatus}
+                                </button>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-hover text-[var(--text-muted)] whitespace-nowrap">Not applied yet</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
             </div>
           )}
 
@@ -1799,6 +2050,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <LayoutToggle value={instructorsLayout} onChange={setInstructorsLayout} />
+                  <SavePdfButton
+                    compact
+                    build={() => ({
+                      filename: 'Instructor_Roster',
+                      title: 'Instructor Faculty Roster',
+                      subtitle: 'Assigned beauty professionals and master trainers',
+                      headers: ['ID', 'Instructor', 'Teaches', 'Experience', 'Students', 'Rating', 'Phone', 'Status'],
+                      rows: instructors.map(i => [i.id, i.name, (i.subjects?.length ? i.subjects.join(', ') : i.course), i.experience, i.activeStudents, i.rating, i.phone, i.status]),
+                    })}
+                  />
                   <button
                     onClick={() => setAddInstructorModalOpen(true)}
                     className="px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs flex items-center space-x-1.5 hover:bg-gold-light transition-all shadow"
@@ -2044,7 +2305,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 ))}
               </div>
 
+              <div className="flex items-center gap-2">
+              <SavePdfButton
+                compact
+                build={() => certView === 'certificates' ? {
+                  filename: 'Certificates_Register',
+                  title: 'Certificates Register',
+                  subtitle: 'Accredited certificates issued for completed programs',
+                  headers: ['Certificate No.', 'Student', 'Program', 'Issued', 'Grade', 'Status'],
+                  rows: certificates.map(c => [c.certNo, c.studentName, c.program, c.issueDate, c.grade, c.status]),
+                } : {
+                  filename: 'Transcripts_List',
+                  title: 'Student Transcripts',
+                  subtitle: 'Attendance and competency for every student',
+                  headers: ['Student ID', 'Full Name', 'Program', 'Duration', 'Attendance', 'Competency'],
+                  rows: students.map(s => [s.id, s.name, s.course, s.duration, `${s.attendance}%`, s.competency]),
+                }}
+              />
               <LayoutToggle value={certLayout} onChange={setCertLayout} />
+              </div>
               </div>
 
               {certView === 'transcripts' && certLayout === 'table' && (
@@ -2228,9 +2507,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* TAB 9: FEES */}
           {activeTab === 'fees' && (
             <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Tuition & Financial Receipts Log</h2>
                 <p className="text-xs text-[var(--text-secondary)]">Track paid installments, outstanding balances, and financial summaries.</p>
+              </div>
+              <SavePdfButton
+                build={() => ({
+                  filename: 'Tuition_Balances',
+                  title: 'Tuition & Outstanding Balances',
+                  subtitle: 'Fee status for every student',
+                  headers: ['Student ID', 'Student', 'Program', 'Phone', 'Outstanding Balance', 'Fee Status'],
+                  rows: students.map(s => [s.id, s.name, s.course, s.phone, s.balance, s.feeStatus]),
+                })}
+              />
               </div>
 
               <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] p-6 overflow-x-auto">
@@ -2532,7 +2822,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             if (item.type === 'instructor') {
                               setInstructors(prev => [...prev, item.payload as typeof INITIAL_INSTRUCTORS[0]]);
                             } else {
-                              setStudents(prev => [...prev, item.payload as typeof INITIAL_STUDENTS[0]]);
+                              const st = item.payload as AdminStudent;
+                              if (liveMode) {
+                                createStudent({
+                                  name: st.name, gender: st.gender, course: st.course, duration: st.duration,
+                                  phone: st.phone || undefined, email: st.email || undefined, balance: parseBirr(st.balance),
+                                  status: st.status, feeStatus: st.feeStatus, attendance: st.attendance,
+                                }).then(created => setStudents(prev => [...prev, toAdminStudent(created)]))
+                                  .catch(() => setStudents(prev => [...prev, st]));
+                              } else {
+                                setStudents(prev => [...prev, st]);
+                              }
                             }
                             setTrashedItems(prev => prev.filter(t => t.id !== item.id));
                           }}
@@ -2936,7 +3236,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="min-w-0">
                     <span className="font-mono text-[10px] text-gold-ink font-bold">{app.id}</span>
                     <h3 className="text-lg font-bold font-serif text-[var(--text-primary)] truncate">{app.name}</h3>
-                    <p className="text-xs text-[var(--text-secondary)]">Payment receipt (Telebirr / bank)</p>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      Payment receipt{app.paymentMethod ? ` · ${app.paymentMethod}` : ' (Telebirr / bank)'}
+                    </p>
                   </div>
                   <button onClick={close} aria-label="Close" className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all">
                     <X className="w-5 h-5" />
@@ -2944,18 +3246,45 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-5 space-y-5">
-                  <a
-                    href={app.paymentReceipt}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Open full size in a new tab"
-                    className="group block relative rounded-2xl overflow-hidden border border-[var(--border-default)] bg-inset"
-                  >
-                    <img src={app.paymentReceipt} alt={`Payment receipt from ${app.name}`} className="w-full max-h-[55vh] object-contain" />
-                    <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-semibold inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <ExternalLink className="w-3 h-3" /> Full size
-                    </span>
-                  </a>
+                  {(() => {
+                    const file = app.fromServer ? receiptFiles[app.id] : { url: app.paymentReceipt };
+                    if (!file || (!file.url && !file.error)) {
+                      return (
+                        <div className="h-48 rounded-2xl bg-inset flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+                          <LoaderIcon className="w-4 h-4 animate-spin" /> Loading receipt…
+                        </div>
+                      );
+                    }
+                    if (file.error || !file.url) {
+                      return (
+                        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-warning flex items-start gap-2">
+                          <AlertIcon className="w-4 h-4 shrink-0 mt-px" />{file.error || 'No receipt.'}
+                        </div>
+                      );
+                    }
+                    if (file.isPdf) {
+                      return (
+                        <a href={file.url} target="_blank" rel="noopener noreferrer"
+                          className="flex items-center justify-center gap-2 h-32 rounded-2xl bg-inset border border-[var(--border-default)] text-sm font-semibold text-gold-ink hover:border-gold/50">
+                          <FileText className="w-5 h-5" /> Open the PDF receipt <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      );
+                    }
+                    return (
+                      <a
+                        href={file.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Open full size in a new tab"
+                        className="group block relative rounded-2xl overflow-hidden border border-[var(--border-default)] bg-inset"
+                      >
+                        <img src={file.url} alt={`Payment receipt from ${app.name}`} className="w-full max-h-[55vh] object-contain" />
+                        <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-semibold inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <ExternalLink className="w-3 h-3" /> Full size
+                        </span>
+                      </a>
+                    );
+                  })()}
 
                   <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
                     {[
@@ -2963,6 +3292,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       ['Program', app.program],
                       ['Shift', `${app.shift} · ${app.duration}`],
                       ['Applied', app.date],
+                      ['Paid via', app.paymentMethod ?? '—'],
+                      ...(app.studentId ? [['Student ID', app.studentId]] : []),
                       ['Phone', app.phone],
                       ['Email', app.email],
                     ].map(([k, v]) => (
@@ -3017,7 +3348,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleAddStudentSubmit} className="space-y-3 text-xs">
+            <form onSubmit={e => void handleAddStudentSubmit(e)} className="space-y-3 text-xs">
+              {addStudentError && (
+                <div role="alert" className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-danger">
+                  <AlertIcon className="w-4 h-4 shrink-0 mt-px" />{addStudentError}
+                </div>
+              )}
               <div>
                 <label className="block text-[var(--text-secondary)] font-bold mb-1">Full Name</label>
                 <input
@@ -3197,10 +3533,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* Actions */}
               <div className="flex gap-3">
                 <button
-                  onClick={confirmApproveApplication}
-                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all shadow flex items-center justify-center gap-1.5"
+                  onClick={() => void confirmApproveApplication()}
+                  disabled={reviewBusy}
+                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all shadow flex items-center justify-center gap-1.5 disabled:opacity-60"
                 >
-                  <CheckCircle className="w-4 h-4" />
+                  {reviewBusy ? <LoaderIcon className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                   Confirm Approval
                 </button>
                 <button
@@ -3267,7 +3604,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* Actions */}
               <div className="flex gap-3">
                 <button
-                  onClick={confirmRejectApplication}
+                  onClick={() => void confirmRejectApplication()}
+                  disabled={reviewBusy}
                   className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition-all shadow flex items-center justify-center gap-1.5"
                 >
                   <XCircle className="w-4 h-4" />

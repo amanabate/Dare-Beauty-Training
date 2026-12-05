@@ -425,9 +425,10 @@ html[data-theme="dark"] .home-page main section[class*="dark:bg-section"] {
 }
 
 /* Phones & tablets: tables with 5+ columns inside a horizontal scroller keep a readable
-   width and scroll sideways instead of squeezing every cell. */
+   width and scroll sideways instead of squeezing every cell. Tables that already hide their
+   extra columns on small screens opt out with `fits-mobile`. */
 @media (max-width: 1023px) {
-  .overflow-x-auto > table:has(thead th:nth-child(5)) {
+  .overflow-x-auto > table:has(thead th:nth-child(5)):not(.fits-mobile) {
     min-width: 40rem;
   }
   .overflow-x-auto > table thead th {
@@ -497,7 +498,15 @@ html[data-theme="light"] .home-page #home {
   }
 }
 
-/* The chat button would sit over the enrollment form's buttons, so hide it while the form is open. */
-body:has(.app-modal) .chat-fab {
+/* The chat button would sit over the buttons of the enrollment form and of the right-side
+   detail panels, so hide it while one of them is open. */
+body:has(.app-modal) .chat-fab,
+body:has(aside[role="dialog"]) .chat-fab,
+body:has([role="alertdialog"]) .chat-fab {
+  display: none;
+}
+
+/* The mobile bottom tab bar would cover a side panel's footer buttons. */
+body:has(aside[role="dialog"]) .mobile-tabbar {
   display: none;
 }

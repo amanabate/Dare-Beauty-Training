@@ -4,6 +4,7 @@ import { X, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
 import { instituteInfo } from '../../data/instituteData';
 import { Language } from '../../types';
 import { pushNotification } from '../../data/notificationsStore';
+import { sanitizePhoneInput, PHONE_ERROR, PHONE_PLACEHOLDER, PHONE_MAX_LENGTH } from '../../utils/phone';
 
 const TikTokIcon: React.FC<{ className?: string }> = ({ className = "w-5 h-5" }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24">
@@ -161,8 +162,11 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                     type="tel"
                     required
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    placeholder="0911234567"
+                    onChange={(e) => { setFormData({ ...formData, phone: sanitizePhoneInput(e.target.value) }); e.target.setCustomValidity(''); }}
+                    onInvalid={(e) => e.currentTarget.setCustomValidity(PHONE_ERROR)}
+                    pattern="\s*(\+251|0)\s*[79](\s*\d){8}\s*"
+                    maxLength={PHONE_MAX_LENGTH}
+                    placeholder={PHONE_PLACEHOLDER}
                     className="w-full px-4 py-2.5 bg-[var(--bg-glass)] border border-[var(--border-default)] text-xs font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] rounded-xl focus:border-gold/50 focus:outline-none"
                   />
                 </div>

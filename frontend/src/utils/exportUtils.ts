@@ -283,3 +283,117 @@ export function generatePDFReport(title: string, subtitle: string, headers: stri
   printWindow.document.write(html);
   printWindow.document.close();
 }
+
+// ── Save as PDF (direct download, no pop-up) ────────────────────────────────────
+
+export interface PdfExportOptions {
+  /** File name without extension; the date is added. */
+  filename: string;
+  title: string;
+  subtitle?: string;
+  headers: string[];
+  rows: (string | number | null | undefined)[][];
+  /** Defaults to landscape when there are more than 5 columns. */
+  orientation?: 'portrait' | 'landscape';
+}
+
+let logoCache: Promise<string | null> | null = null;
+function loadLogo(): Promise<string | null> {
+  logoCache ??= fetch('/images/dareLogo.jpeg')
+    .then(r => (r.ok ? r.blob() : null))
+    .then(blob => blob && new Promise<string | null>(resolve => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    }))
+    .catch(() => null);
+  return logoCache;
+}
+
+/**
+ * Builds a branded PDF of a table, then downloads it or opens the print dialog.
+ * Print loads the PDF into a hidden frame; if the browser can't print from there
+ * it opens the PDF in a new tab instead, where the browser's own Print button works.
+ */
+export async function exportToPDF(opts: PdfExportOptions, mode: 'download' | 'print' = 'download'): Promise<void> {
+  const [{ jsPDF }, { autoTable }, logo] = await Promise.all([import('jspdf'), import('jspdf-autotable'), loadLogo()]);
+  const orientation = opts.orientation ?? (opts.headers.length > 5 ? 'landscape' : 'portrait');
+  const doc = new jsPDF({ orientation, unit: 'pt', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 36;
+  const gold: [number, number, number] = [233, 195, 73];
+  const ink: [number, number, number] = [17, 17, 17];
+  const muted: [number, number, number] = [110, 110, 110];
+  const generated = new Date().toLocaleString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  // Header
+  let x = margin;
+  if (logo) {
+    try { doc.addImage(logo, 'JPEG', margin, margin - 6, 34, 34); x = margin + 44; } catch { /* draw without the logo */ }
+  }
+  doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...ink).text('DARE BEAUTY INSTITUTE', x, margin + 8);
+  doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(...muted).text('Hair Dressing & Beauty Training • Addis Ababa, Ethiopia', x, margin + 22);
+  doc.setFontSize(8).text(`Generated ${generated}`, pageW - margin, margin + 8, { align: 'right' });
+  doc.setDrawColor(...gold).setLineWidth(1.5).line(margin, margin + 36, pageW - margin, margin + 36);
+
+  let y = margin + 62;
+  doc.setFont('helvetica', 'bold').setFontSize(16).setTextColor(...ink).text(opts.title, margin, y);
+  if (opts.subtitle) {
+    y += 16;
+    doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...muted).text(opts.subtitle, margin, y);
+  }
+
+  y += 20;
+
+  const clean = (v: unknown) => (v === null || v === undefined || v === '' ? '—' : String(v).replace(/[^\x20-\x7E -ɏ–—•]/g, '').trim() || '—');
+  autoTable(doc, {
+    startY: y,
+    margin: { left: margin, right: margin, bottom: 40 },
+    head: [opts.headers],
+    body: opts.rows.length ? opts.rows.map(r => r.map(clean)) : [[{ content: 'No records', colSpan: opts.headers.length, styles: { halign: 'center', textColor: muted } }]],
+    theme: 'grid',
+    styles: { font: 'helvetica', fontSize: 8.5, cellPadding: 5, textColor: ink, lineColor: [225, 225, 225], lineWidth: 0.5, overflow: 'linebreak' },
+    headStyles: { fillColor: ink, textColor: gold, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [250, 248, 242] },
+    didDrawPage: () => {
+      doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...muted);
+      doc.text(`${opts.title} • Dare Beauty Institute`, margin, pageH - 20);
+      doc.text(`Page ${doc.getNumberOfPages()}`, pageW - margin, pageH - 20, { align: 'right' });
+    },
+  });
+
+  const fileName = `${opts.filename}_${new Date().toISOString().slice(0, 10)}.pdf`;
+  if (mode === 'download') {
+    doc.save(fileName);
+    return;
+  }
+
+  doc.setProperties({ title: opts.title });
+  const url = URL.createObjectURL(doc.output('blob'));
+  await new Promise<void>(resolve => {
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    const cleanup = () => setTimeout(() => { frame.remove(); URL.revokeObjectURL(url); }, 60_000);
+    const fallback = () => {
+      const tab = window.open(url, '_blank');
+      if (!tab) doc.save(fileName); // pop-ups blocked: give them the file to print
+    };
+    frame.onload = () => {
+      setTimeout(() => {
+        try {
+          frame.contentWindow?.focus();
+          frame.contentWindow?.print();
+        } catch {
+          fallback();
+        }
+        cleanup();
+        resolve();
+      }, 300);
+    };
+    frame.src = url;
+    document.body.appendChild(frame);
+  });
+}
