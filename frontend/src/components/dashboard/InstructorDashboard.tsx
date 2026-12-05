@@ -44,6 +44,7 @@ import {
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { exportToCSV } from '../../utils/exportUtils';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
+import { StatCard } from './StatCard';
 import { AttendanceSuccessModal } from '../modals/AttendanceSuccessModal';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
@@ -676,7 +677,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
         </aside>
 
         {/* Right Main Content Panel */}
-        <main className="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
+        <main className="flex-1 min-w-0 bg-[var(--bg-sidebar)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
@@ -706,29 +707,10 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
               {/* Quick Metrics */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Assigned Students</span>
-                  <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">{INSTRUCTOR_DATA.totalStudents}</div>
-                  <span className="text-[10px] text-success font-bold">Across 2 Tracks</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Today's Classes</span>
-                  <div className="text-2xl font-mono font-bold text-gold-ink mt-1">{TODAY_CLASSES.length} Sessions</div>
-                  <span className="text-[10px] text-[var(--text-secondary)]">1 Completed • 2 Pending</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Pending Attendance</span>
-                  <div className="text-2xl font-mono font-bold text-warning mt-1">{INSTRUCTOR_DATA.pendingAttendance} Session</div>
-                  <span className="text-[10px] text-warning font-bold">Needs Submission</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Pending Grade Reviews</span>
-                  <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">{INSTRUCTOR_DATA.pendingGrades} Submissions</div>
-                  <span className="text-[10px] text-[var(--text-secondary)]">Practical Evaluations</span>
-                </div>
+                <StatCard label="Students" value={INSTRUCTOR_DATA.totalStudents} icon={<Users />} tone="gold" hint="Across 2 tracks" hintTone="neutral" />
+                <StatCard label="Classes Today" value={TODAY_CLASSES.length} icon={<Calendar />} tone="info" hint="1 completed · 2 pending" hintTone="neutral" />
+                <StatCard label="Attendance Due" value={INSTRUCTOR_DATA.pendingAttendance} icon={<CalendarCheck />} tone="warning" hint="Needs submission" />
+                <StatCard label="Grades to Review" value={INSTRUCTOR_DATA.pendingGrades} icon={<Award />} tone="neutral" hint="Practical evaluations" />
               </div>
 
               {/* Today's Schedule List */}

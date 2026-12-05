@@ -10,7 +10,6 @@ import {
   CalendarCheck,
   Award,
   CreditCard,
-  BarChart3,
   Globe,
   UserCog,
   Settings,
@@ -54,7 +53,7 @@ import {
   DollarSign
 } from 'lucide-react';
 import { Language, ThemeMode, UserAccount } from '../../types';
-import { exportToCSV, generatePDFReport } from '../../utils/exportUtils';
+import { exportToCSV } from '../../utils/exportUtils';
 import {
   FinanceDashboard,
   InstructorPaymentArrangement,
@@ -68,10 +67,10 @@ import {
   monthLabel,
 } from './FinanceDashboard';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
+import { StatCard } from './StatCard';
 import { NotificationCenter } from './NotificationCenter';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
-import { AnalyticsSection } from '../landing/AnalyticsSection';
 import {
   AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -100,7 +99,6 @@ type AdminTab =
   | 'grades'
   | 'certificates'
   | 'fees'
-  | 'analytics'
   | 'settings'
   | 'notifications'
   | 'finance'
@@ -241,6 +239,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [addInstructorModalOpen, setAddInstructorModalOpen] = useState(false);
   const [selectedTranscriptStudent, setSelectedTranscriptStudent] = useState<typeof INITIAL_STUDENTS[0] | null>(null);
   const [selectedCertPrint, setSelectedCertPrint] = useState<typeof INITIAL_CERTIFICATES[0] | null>(null);
+  // Certificates page has its own top tabs: issued certificates and student transcripts.
+  const [certView, setCertView] = useState<'certificates' | 'transcripts'>('certificates');
 
   // ── Trash bin ────────────────────────────────────────────────────────────
   type TrashItem = {
@@ -1063,18 +1063,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('analytics')}
-              className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
-                activeTab === 'analytics'
-                  ? 'bg-gold text-black shadow-md font-bold'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
-              }`}
-            >
-              <Activity className="w-4 h-4" />
-              <span>Analytics</span>
-            </button>
-
-            <button
               onClick={() => setActiveTab('notifications')}
               className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'notifications'
@@ -1146,7 +1134,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </aside>
 
         {/* Workspace Panel */}
-        <main className="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
+        <main className="flex-1 min-w-0 bg-[var(--bg-sidebar)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
           {/* GUARD 1: Unauthenticated or Non-Staff Role Guard */}
           {(isUnauthenticated || isStudentOrApplicant) ? (
             <div className="max-w-2xl mx-auto py-16 px-6">
@@ -1247,13 +1235,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <Award className="w-4 h-4 text-gold-ink" />
                       <span>Certificates View</span>
                     </button>
-                    <button
-                      onClick={() => setActiveTab('analytics')}
-                      className="p-2.5 rounded-xl bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
-                    >
-                      <BarChart3 className="w-4 h-4 text-gold-ink" />
-                      <span>Cohort Analytics</span>
-                    </button>
                   </div>
                 </div>
 
@@ -1333,43 +1314,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Quick Metrics Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 hover:-translate-y-0.5 transition-all duration-300">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Total Students</span>
-                  <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">1,455</div>
-                  <span className="text-[10px] text-success font-bold">+18.4% this term</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 hover:-translate-y-0.5 transition-all duration-300">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Active Programs</span>
-                  <div className="text-2xl font-mono font-bold text-gold-ink mt-1">5 Tracks</div>
-                  <span className="text-[10px] text-[var(--text-secondary)]">3 & 6 Months Duration</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 hover:-translate-y-0.5 transition-all duration-300">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Instructors</span>
-                  <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">14 Staff</div>
-                  <span className="text-[10px] text-success font-bold">100% Certified</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 hover:-translate-y-0.5 transition-all duration-300">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Pending Admissions</span>
-                  <div className="text-2xl font-mono font-bold text-warning mt-1">
-                    {applications.filter(a => a.status === 'Pending Approval').length}
-                  </div>
-                  <span className="text-[10px] text-warning font-bold">Needs Review</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 hover:-translate-y-0.5 transition-all duration-300">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Certificates Issued</span>
-                  <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">480+</div>
-                  <span className="text-[10px] text-[var(--text-secondary)]">Official Certificates</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 hover:-translate-y-0.5 transition-all duration-300">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Monthly Revenue</span>
-                  <div className="text-2xl font-mono font-bold text-success mt-1">420K ETB</div>
-                  <span className="text-[10px] text-success font-bold">+12% vs July</span>
-                </div>
+                <StatCard label="Students" value="1,455" icon={<Users />} tone="gold" hint="+18.4% this term" hintTone="success" />
+                <StatCard label="Programs" value="5" unit="tracks" icon={<BookOpen />} tone="info" hint="3 and 6 month courses" hintTone="neutral" />
+                <StatCard label="Instructors" value="14" icon={<UserCog />} tone="neutral" hint="100% certified" hintTone="success" />
+                <StatCard
+                  label="Admissions"
+                  value={applications.filter(a => a.status === 'Pending Approval').length}
+                  icon={<UserCheck />}
+                  tone="warning"
+                  hint="Awaiting review"
+                />
+                <StatCard label="Certificates" value="480+" icon={<Award />} tone="gold" hint="Issued to date" hintTone="neutral" />
+                <StatCard label="Revenue" value="420K" unit="ETB" icon={<DollarSign />} tone="success" hint="+12% vs July" />
               </div>
 
               {/* Recent Activity Logs Preview */}
@@ -1690,21 +1646,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Stats bar */}
-              <div className="grid grid-cols-3 gap-4">
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] text-center">
-                  <div className="text-2xl font-bold text-gold-ink font-mono">{instructors.length}</div>
-                  <div className="text-[10px] text-[var(--text-secondary)] uppercase font-mono mt-0.5">Total Instructors</div>
-                </div>
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] text-center">
-                  <div className="text-2xl font-bold text-success font-mono">{instructors.filter(i => i.status === 'Active').length}</div>
-                  <div className="text-[10px] text-[var(--text-secondary)] uppercase font-mono mt-0.5">Active</div>
-                </div>
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] text-center">
-                  <div className="text-2xl font-bold text-[var(--text-primary)] font-mono">
-                    {instructors.reduce((s, i) => s + i.activeStudents, 0)}
-                  </div>
-                  <div className="text-[10px] text-[var(--text-secondary)] uppercase font-mono mt-0.5">Total Students Taught</div>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <StatCard label="Instructors" value={instructors.length} icon={<Users />} tone="gold" hint="On the roster" hintTone="neutral" />
+                <StatCard label="Active" value={instructors.filter(i => i.status === 'Active').length} icon={<UserCheck />} tone="success" hint="Teaching this term" hintTone="neutral" />
+                <StatCard label="Students Taught" value={instructors.reduce((s, i) => s + i.activeStudents, 0)} icon={<BookOpen />} tone="info" hint="Across all instructors" hintTone="neutral" />
               </div>
 
               {/* Instructor cards */}
@@ -1858,11 +1803,78 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Official Certificate Generator & Verification</h2>
-                  <p className="text-xs text-[var(--text-secondary)]">Issue accredited certificates for completed training programs.</p>
+                  <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">
+                    {certView === 'certificates' ? 'Certificates' : 'Transcripts'}
+                  </h2>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    {certView === 'certificates'
+                      ? 'Issue and print accredited certificates for completed programs.'
+                      : 'View and print each student\'s academic transcript and practical assessment report.'}
+                  </p>
                 </div>
               </div>
 
+              {/* Top tabs: Certificates | Transcripts */}
+              <div role="tablist" aria-label="Certificates and transcripts" className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] w-fit">
+                {([
+                  { id: 'certificates', label: 'Certificates', icon: <Award className="w-3.5 h-3.5" />, count: certificates.length },
+                  { id: 'transcripts', label: 'Transcripts', icon: <FileText className="w-3.5 h-3.5" />, count: students.length },
+                ] as const).map(t => (
+                  <button
+                    key={t.id}
+                    role="tab"
+                    aria-selected={certView === t.id}
+                    onClick={() => setCertView(t.id)}
+                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                      certView === t.id
+                        ? 'bg-gold text-black shadow-md'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
+                    }`}
+                  >
+                    {t.icon}
+                    {t.label}
+                    <span className={`ml-0.5 px-1.5 py-0.5 rounded-full font-mono text-[10px] ${certView === t.id ? 'bg-black/15' : 'bg-hover'}`}>
+                      {t.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {certView === 'transcripts' && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {students.map(s => (
+                    <div key={s.id} className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 transition-all duration-300 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[10px] text-gold-ink font-bold">{s.id}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-gold/15 text-gold-ink text-[10px] font-bold">{s.competency}</span>
+                      </div>
+
+                      <div>
+                        <h3 className="text-base font-bold text-[var(--text-primary)]">{s.name}</h3>
+                        <p className="text-xs text-[var(--text-secondary)]">{s.course}</p>
+                      </div>
+
+                      <div className="p-2.5 rounded-xl bg-inset text-[11px] font-mono text-[var(--text-secondary)]">
+                        <div>Duration: {s.duration}</div>
+                        <div>
+                          Attendance:{' '}
+                          <span className={s.attendance >= 75 ? 'text-success font-bold' : 'text-danger font-bold'}>{s.attendance}%</span>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => openTranscript(s)}
+                        className="w-full py-2 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light flex items-center justify-center gap-1.5"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        View & Print Transcript
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {certView === 'certificates' && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {certificates.map(c => (
                   <div key={c.certNo} className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-gold/40 space-y-3">
@@ -1890,6 +1902,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 ))}
               </div>
+              )}
             </div>
           )}
 
@@ -1954,60 +1967,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             />
           )}
 
-          {/* ANALYTICS TAB */}
-          {activeTab === 'analytics' && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between px-1 pb-2">
-                <div>
-                  <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Institute Analytics & Data Insights</h2>
-                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">Real-time enrollment, attendance trends, and course popularity metrics.</p>
-                </div>
-              </div>
-              {/* Reuse the full AnalyticsSection component — it handles its own charts and state */}
-              <div className="-mx-3 sm:-mx-6">
-                <AnalyticsSection currentLang={currentLang} />
-              </div>
-
-              {/* ── Export Tools ── */}
-              <div className="pt-4 border-t border-[var(--border-default)]">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-sm font-bold font-serif text-[var(--text-primary)]">Export & PDF Reports</span>
-                  <span className="px-2 py-0.5 rounded-full bg-gold/15 text-gold-ink text-[10px] font-mono font-bold border border-gold/30">Data Tools</span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-5 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-3">
-                    <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                      <FileSpreadsheet className="w-4 h-4 text-success" />
-                      <span>CSV Data Exporter</span>
-                    </h3>
-                    <p className="text-xs text-[var(--text-secondary)]">Export active student lists with UTF-8 BOM encoding for Excel.</p>
-                    <button
-                      onClick={() => exportToCSV('Dare_Institute_Full_Registry', ['Student ID', 'Name', 'Course', 'Status', 'Attendance', 'Balance'], students.map(s => [s.id, s.name, s.course, s.status, `${s.attendance}%`, s.balance]))}
-                      className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 transition-all"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      Download Full Student CSV
-                    </button>
-                  </div>
-                  <div className="p-5 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-3">
-                    <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                      <Printer className="w-4 h-4 text-gold-ink" />
-                      <span>PDF Statement Generator</span>
-                    </h3>
-                    <p className="text-xs text-[var(--text-secondary)]">Generate formatted official printable PDF administrative report.</p>
-                    <button
-                      onClick={() => generatePDFReport('Dare Institute Executive Summary', 'Official Student & Academic Standing Log', ['Student ID', 'Name', 'Course', 'Status', 'Attendance'], students.map(s => [s.id, s.name, s.course, s.status, `${s.attendance}%`]))}
-                      className="px-4 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light flex items-center gap-2 transition-all"
-                    >
-                      <FileText className="w-3.5 h-3.5" />
-                      Generate PDF Report
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* TAB: NOTIFICATIONS */}
           {activeTab === 'notifications' && (
             <div className="space-y-5">
@@ -2045,23 +2004,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Quick Stats */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-1">
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">Total Notifications</div>
-                  <div className="text-2xl font-mono font-bold text-[var(--text-primary)]">-</div>
-                </div>
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-emerald-500/30 space-y-1">
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">Unread</div>
-                  <div className="text-2xl font-mono font-bold text-success">-</div>
-                </div>
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-amber-500/30 space-y-1">
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">Applications</div>
-                  <div className="text-2xl font-mono font-bold text-warning">-</div>
-                </div>
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-blue-500/30 space-y-1">
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">System</div>
-                  <div className="text-2xl font-mono font-bold text-info">-</div>
-                </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <StatCard label="Total" value="-" icon={<Bell />} tone="neutral" />
+                <StatCard label="Unread" value="-" icon={<Mail />} tone="success" />
+                <StatCard label="Applications" value="-" icon={<FileText />} tone="warning" />
+                <StatCard label="System" value="-" icon={<Settings />} tone="info" />
               </div>
 
               {/* Placeholder Content */}

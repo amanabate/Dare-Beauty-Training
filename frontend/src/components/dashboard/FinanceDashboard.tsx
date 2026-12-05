@@ -5,6 +5,7 @@ import {
   CreditCard, Users, BookOpen, FileText, Upload,
   ArrowUpRight, ArrowDownRight, Eye, CheckCircle, XCircle,
 } from 'lucide-react';
+import { StatCard, type StatTone } from './StatCard';
 import { exportToCSV, generatePDFReport } from '../../utils/exportUtils';
 import { Language } from '../../types';
 
@@ -161,6 +162,11 @@ export function monthLabel(dateStr: string): string {
 
 function fmt(n: number): string {
   return n.toLocaleString('en-US') + ' ETB';
+}
+
+/** Amount without the currency, for stat cards that show "ETB" as a unit. */
+function amt(n: number): string {
+  return n.toLocaleString('en-US');
 }
 
 function badge(status: string): string {
@@ -580,15 +586,12 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
             </h3>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {[
-                { label: 'Income This Month',          v: fmt(totals.incomeThisMonth),        c: 'text-success', b: 'border-emerald-500/30' },
-                { label: 'Income This Year',            v: fmt(totals.incomeThisYear),          c: 'text-success', b: 'border-emerald-500/20' },
-                { label: 'Student Payments This Month', v: fmt(totals.studentIncomeThisMonth), c: 'text-info',    b: 'border-blue-500/30' },
-                { label: 'Registration Fees This Month',v: fmt(totals.regFeeThisMonth),        c: 'text-gold-ink',   b: 'border-gold/30' },
+                { label: 'This Month',        v: totals.incomeThisMonth,        tone: 'success', icon: <TrendingUp />, hint: 'All confirmed income' },
+                { label: 'This Year',         v: totals.incomeThisYear,         tone: 'success', icon: <ArrowUpRight />, hint: 'Year to date' },
+                { label: 'Student Fees',      v: totals.studentIncomeThisMonth, tone: 'info',    icon: <BookOpen />, hint: 'This month' },
+                { label: 'Registration',      v: totals.regFeeThisMonth,        tone: 'gold',    icon: <FileText />, hint: 'This month' },
               ].map(c => (
-                <div key={c.label} className={`p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border ${c.b} space-y-1`}>
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{c.label}</div>
-                  <div className={`text-lg font-mono font-bold ${c.c}`}>{c.v}</div>
-                </div>
+                <StatCard key={c.label} label={c.label} value={amt(c.v)} unit="ETB" icon={c.icon} tone={c.tone as StatTone} hint={c.hint} hintTone="neutral" />
               ))}
             </div>
           </section>
@@ -600,14 +603,11 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
             </h3>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
               {[
-                { label: 'Instructor Payments This Month', v: fmt(totals.instrPayThisMonth),    c: 'text-warning', b: 'border-amber-500/30' },
-                { label: 'Other Expenses This Month',      v: fmt(totals.otherExpThisMonth),    c: 'text-danger',   b: 'border-red-500/30' },
-                { label: 'Total Outgoing This Month',      v: fmt(totals.totalExpThisMonth),    c: 'text-danger',   b: 'border-red-500/20' },
+                { label: 'Payroll',        v: totals.instrPayThisMonth, tone: 'warning', icon: <Users /> },
+                { label: 'Other Expenses', v: totals.otherExpThisMonth, tone: 'danger',  icon: <TrendingDown /> },
+                { label: 'Total Outgoing', v: totals.totalExpThisMonth, tone: 'danger',  icon: <ArrowDownRight /> },
               ].map(c => (
-                <div key={c.label} className={`p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border ${c.b} space-y-1`}>
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{c.label}</div>
-                  <div className={`text-lg font-mono font-bold ${c.c}`}>{c.v}</div>
-                </div>
+                <StatCard key={c.label} label={c.label} value={amt(c.v)} unit="ETB" icon={c.icon} tone={c.tone as StatTone} hint="This month" hintTone="neutral" />
               ))}
             </div>
           </section>
@@ -619,14 +619,21 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
-                { label: 'Total Confirmed Income',   v: fmt(totals.totalIncome),   c: 'text-success', b: 'border-emerald-500/30' },
-                { label: 'Total Confirmed Outgoing', v: fmt(totals.totalExpenses), c: 'text-danger',     b: 'border-red-500/30' },
-                { label: 'Net / Remaining Finance',  v: fmt(totals.netBalance),    c: totals.netBalance >= 0 ? 'text-success' : 'text-danger', b: totals.netBalance >= 0 ? 'border-emerald-500/30' : 'border-red-500/30' },
+                { label: 'Total Income',   v: totals.totalIncome,   tone: 'success', icon: <ArrowUpRight />,   net: false },
+                { label: 'Total Outgoing', v: totals.totalExpenses, tone: 'danger',  icon: <ArrowDownRight />, net: false },
+                { label: 'Net Balance',    v: totals.netBalance,    tone: totals.netBalance >= 0 ? 'success' : 'danger', icon: <DollarSign />, net: true },
               ].map(c => (
-                <div key={c.label} className={`p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border ${c.b} space-y-1`}>
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{c.label}</div>
-                  <div className={`text-xl font-mono font-bold ${c.c}`}>{c.v}</div>
-                </div>
+                <StatCard
+                  key={c.label}
+                  label={c.label}
+                  value={amt(c.v)}
+                  unit="ETB"
+                  icon={c.icon}
+                  tone={c.tone as StatTone}
+                  valueTone={c.net ? (c.tone as StatTone) : undefined}
+                  hint={c.net ? (c.v >= 0 ? 'In surplus' : 'In deficit') : 'Confirmed, all time'}
+                  hintTone={c.net ? undefined : 'neutral'}
+                />
               ))}
             </div>
             <p className="text-[10px] text-[var(--text-muted)] mt-2 font-mono">
@@ -637,19 +644,16 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
           {/* Outstanding counters */}
           <section>
             <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)] mb-3">Outstanding / Pending</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               {[
-                { label: 'Awaiting Verification', v: totals.pendingStudentCount,  c: 'text-info' },
-                { label: 'Overdue Students',       v: totals.overdueStudentCount,  c: 'text-danger' },
-                { label: 'Rejected Submissions',   v: totals.rejectedStudentCount, c: 'text-danger' },
-                { label: 'Pending Instr. Pmts',    v: totals.pendingInstrCount,    c: 'text-warning' },
-                { label: 'Due Today (Instr.)',      v: totals.dueTodayInstrCount,  c: 'text-warning' },
-                { label: 'Overdue Instructors',    v: totals.overdueInstrCount,    c: 'text-danger' },
+                { label: 'To Verify',        v: totals.pendingStudentCount,  tone: 'info',    icon: <Clock /> },
+                { label: 'Overdue Fees',     v: totals.overdueStudentCount,  tone: 'danger',  icon: <AlertTriangle /> },
+                { label: 'Rejected',         v: totals.rejectedStudentCount, tone: 'danger',  icon: <XCircle /> },
+                { label: 'Payroll Pending',  v: totals.pendingInstrCount,    tone: 'warning', icon: <Clock /> },
+                { label: 'Payroll Due',      v: totals.dueTodayInstrCount,   tone: 'warning', icon: <AlertCircle /> },
+                { label: 'Payroll Overdue',  v: totals.overdueInstrCount,    tone: 'danger',  icon: <AlertTriangle /> },
               ].map(c => (
-                <div key={c.label} className="p-3 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-0.5">
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{c.label}</div>
-                  <div className={`text-2xl font-mono font-bold ${c.c}`}>{c.v}</div>
-                </div>
+                <StatCard key={c.label} size="sm" label={c.label} value={c.v} icon={c.icon} tone={c.v > 0 ? (c.tone as StatTone) : 'neutral'} />
               ))}
             </div>
           </section>
@@ -1155,21 +1159,18 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
             {/* Yearly summary cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                {label:'Total Income',                 v:fmt(yIncome),         c:'text-success', b:'border-emerald-500/30'},
-                {label:'Student Monthly Payments',      v:fmt(yStudentPay),     c:'text-info',    b:'border-blue-500/30'},
-                {label:'Registration Fees',             v:fmt(yRegFee),         c:'text-gold-ink',   b:'border-gold/30'},
-                {label:'Other Income',                  v:fmt(yOtherInc),       c:'text-success', b:'border-emerald-500/20'},
-                {label:'Total Instructor Payments',     v:fmt(yInstrPay),       c:'text-warning',   b:'border-amber-500/30'},
-                {label:'Other Expenses',                v:fmt(yOtherExp),       c:'text-danger',     b:'border-red-500/30'},
-                {label:'Total Outgoing',                v:fmt(yPayout),         c:'text-danger',     b:'border-red-500/20'},
-                {label:'Net / Remaining Income',        v:fmt(yNet),            c:yNet>=0?'text-success':'text-danger', b:yNet>=0?'border-emerald-500/30':'border-red-500/30'},
-                {label:'Outstanding Student Pmts',      v:fmt(outstandingStudent), c:'text-warning', b:'border-amber-500/30'},
-                {label:'Outstanding Instructor Pmts',   v:fmt(outstandingInstr),   c:'text-danger',   b:'border-red-500/30'},
+                {label:'Total Income',      v:yIncome,            tone:'success', icon:<ArrowUpRight />,   net:false},
+                {label:'Student Fees',      v:yStudentPay,        tone:'info',    icon:<BookOpen />,       net:false},
+                {label:'Registration',      v:yRegFee,            tone:'gold',    icon:<FileText />,       net:false},
+                {label:'Other Income',      v:yOtherInc,          tone:'success', icon:<TrendingUp />,     net:false},
+                {label:'Payroll',           v:yInstrPay,          tone:'warning', icon:<Users />,          net:false},
+                {label:'Other Expenses',    v:yOtherExp,          tone:'danger',  icon:<TrendingDown />,   net:false},
+                {label:'Total Outgoing',    v:yPayout,            tone:'danger',  icon:<ArrowDownRight />, net:false},
+                {label:'Net Balance',       v:yNet,               tone:yNet>=0?'success':'danger', icon:<DollarSign />, net:true},
+                {label:'Fees Outstanding',  v:outstandingStudent, tone:'warning', icon:<Clock />,          net:false},
+                {label:'Payroll Outstanding', v:outstandingInstr, tone:'danger',  icon:<AlertTriangle />,  net:false},
               ].map(c=>(
-                <div key={c.label} className={`p-3 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border ${c.b} space-y-1`}>
-                  <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{c.label}</div>
-                  <div className={`text-base font-mono font-bold ${c.c}`}>{c.v}</div>
-                </div>
+                <StatCard key={c.label} size="sm" label={c.label} value={amt(c.v)} unit="ETB" icon={c.icon} tone={c.tone as StatTone} valueTone={c.net ? (c.tone as StatTone) : undefined} />
               ))}
             </div>
 

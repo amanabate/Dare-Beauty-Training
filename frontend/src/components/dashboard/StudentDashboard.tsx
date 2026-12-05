@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
+import { StatCard } from './StatCard';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import { INITIAL_ASSESSMENTS, PracticalAssessment, scoreToCompetency, avgScore } from './InstructorDashboard';
@@ -458,7 +459,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         </aside>
 
         {/* Right Main Content Pane */}
-        <main className="flex-1 min-w-0 bg-[var(--bg-card)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
+        <main className="flex-1 min-w-0 bg-[var(--bg-sidebar)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6">
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
@@ -506,31 +507,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
               {/* Core Metric Badges */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Overall Attendance</span>
-                  <div className="text-2xl font-mono font-bold text-success mt-1">{STUDENT_DATA.overallAttendance}%</div>
-                  <span className="text-[10px] text-success font-bold">✔ Excellent Attendance</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Competency Badge</span>
-                  <div className="text-lg font-bold text-gold-ink mt-1 flex items-center space-x-1">
-                    <span>🥇 Highly Competent</span>
-                  </div>
-                  <span className="text-[10px] text-[var(--text-secondary)]">Average Grade: 96%</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Tuition Fee Status</span>
-                  <div className="text-xl font-mono font-bold text-success mt-1">FULLY PAID</div>
-                  <span className="text-[10px] text-[var(--text-secondary)]">12,000 ETB Settled</span>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
-                  <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Lead Instructor</span>
-                  <div className="text-sm font-bold text-[var(--text-primary)] mt-1 truncate">{STUDENT_DATA.instructor}</div>
-                  <span className="text-[10px] text-gold-ink">{STUDENT_DATA.instructorPhone}</span>
-                </div>
+                <StatCard label="Attendance" value={`${STUDENT_DATA.overallAttendance}%`} icon={<CalendarCheck />} tone="success" hint="Excellent record" />
+                <StatCard label="Average Grade" value="96%" icon={<Award />} tone="gold" hint="Highly competent" />
+                <StatCard label="Fees" value="Paid" textValue icon={<CreditCard />} tone="success" hint="12,000 ETB settled" hintTone="neutral" />
+                <StatCard label="Instructor" value={STUDENT_DATA.instructor} textValue icon={<User />} tone="info" hint={STUDENT_DATA.instructorPhone} hintTone="gold" />
               </div>
 
               {/* Weekly Schedule */}
