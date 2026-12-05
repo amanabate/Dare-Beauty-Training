@@ -11,9 +11,9 @@ interface CTAProps {
 
 export const CTA: React.FC<CTAProps> = ({ currentLang, onOpenApply, onOpenContact }) => {
   return (
-    <section className="py-24 bg-[#111111] dark:bg-[#0B0B0B] text-white relative overflow-hidden border-t border-[#D4AF37]/40 transition-colors duration-300">
+    <section className="py-24 bg-[#111111] surface-dark dark:bg-[#0B0B0B] text-white relative overflow-hidden border-t border-gold/40 transition-colors duration-300">
       {/* Background Accent Lines */}
-      <div className="absolute inset-0 bg-[radial-gradient(#D4AF37_1px,transparent_1px)] [background-size:32px_32px] opacity-10 pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(#E9C349_1px,transparent_1px)] [background-size:32px_32px] opacity-10 pointer-events-none" />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
         <motion.div
@@ -22,7 +22,7 @@ export const CTA: React.FC<CTAProps> = ({ currentLang, onOpenApply, onOpenContac
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <div className="inline-flex items-center space-x-2 px-4 py-1.5 bg-[#FFF8F0]/10 border border-[#D4AF37] text-[#D4AF37] text-xs font-semibold tracking-widest uppercase mb-6">
+          <div className="inline-flex items-center space-x-2 px-4 py-1.5 bg-[#FFF8F0]/10 border border-gold text-gold-ink text-xs font-semibold tracking-widest uppercase mb-6">
             <span>
               {currentLang === 'en' 
                 ? 'Your Beauty Career Begins Here' 
@@ -53,7 +53,7 @@ export const CTA: React.FC<CTAProps> = ({ currentLang, onOpenApply, onOpenContac
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
             <button
               onClick={onOpenApply}
-              className="w-full sm:w-auto px-9 py-4 bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest hover:bg-white transition-all shadow-xl flex items-center justify-center space-x-2 group"
+              className="w-full sm:w-auto px-9 py-4 bg-gold text-black text-xs font-bold uppercase tracking-widest hover:bg-white transition-all shadow-xl flex items-center justify-center space-x-2 group"
             >
               <span>{currentLang === 'en' ? 'Apply Now' : currentLang === 'am' ? 'አሁኑኑ ያመልክቱ' : 'Amma Galmaa\'aa'}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -61,9 +61,9 @@ export const CTA: React.FC<CTAProps> = ({ currentLang, onOpenApply, onOpenContac
 
             <button
               onClick={onOpenContact}
-              className="w-full sm:w-auto px-9 py-4 border border-[#D4AF37] text-white text-xs font-semibold uppercase tracking-widest hover:bg-[#FFF8F0]/10 transition-colors flex items-center justify-center space-x-2"
+              className="w-full sm:w-auto px-9 py-4 border border-gold text-white text-xs font-semibold uppercase tracking-widest hover:bg-[#FFF8F0]/10 transition-colors flex items-center justify-center space-x-2"
             >
-              <PhoneCall className="w-4 h-4 text-[#D4AF37]" />
+              <PhoneCall className="w-4 h-4 text-gold-ink" />
               <span>{currentLang === 'en' ? 'Contact Us' : currentLang === 'am' ? 'ደውለው ያናግሩን' : 'Nu Quunnamaa'}</span>
             </button>
           </div>

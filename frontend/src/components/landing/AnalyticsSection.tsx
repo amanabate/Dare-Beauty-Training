@@ -38,7 +38,7 @@ const ATTENDANCE_TREND_DATA = [
 
 const COURSE_POPULARITY_DATA = [
   { name: 'Hair Dressing', students: 510, percentage: 35, color: '#E9C349' },
-  { name: 'Barbering', students: 365, percentage: 25, color: '#D4AF37' },
+  { name: 'Barbering', students: 365, percentage: 25, color: '#E9C349' },
   { name: 'Makeup Artistry', students: 290, percentage: 20, color: '#F5D468' },
   { name: 'Beauty Therapy', students: 175, percentage: 12, color: '#A88B2A' },
   { name: 'Nail Technology', students: 115, percentage: 8, color: '#7A641A' }
@@ -74,13 +74,13 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
   return (
     <section className="py-24 bg-[var(--bg-base)] text-[var(--text-primary)] relative border-t border-[var(--border-subtle)] transition-colors duration-300 overflow-hidden">
       {/* Background Ambient Glow */}
-      <div className="absolute top-0 right-1/4 w-[600px] h-[400px] bg-[#E9C349]/5 blur-[140px] pointer-events-none rounded-full" />
-      <div className="absolute bottom-0 left-1/4 w-[500px] h-[350px] bg-[#D4AF37]/5 blur-[120px] pointer-events-none rounded-full" />
+      <div className="absolute top-0 right-1/4 w-[600px] h-[400px] bg-gold/5 blur-[140px] pointer-events-none rounded-full" />
+      <div className="absolute bottom-0 left-1/4 w-[500px] h-[350px] bg-gold/5 blur-[120px] pointer-events-none rounded-full" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#E9C349]/10 border border-[#E9C349]/30 text-[#D4AF37] text-xs font-mono font-bold uppercase tracking-widest mb-4">
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-gold/10 border border-gold/30 text-gold-ink text-xs font-mono font-bold uppercase tracking-widest mb-4">
             <Activity className="w-3.5 h-3.5" />
             <span>Harmonized Analytics Dashboard</span>
           </div>
@@ -99,17 +99,17 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4 }}
-            className="p-5 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] shadow-sm hover:border-[#E9C349]/50 transition-all group"
+            className="p-5 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] shadow-sm hover:border-gold/50 transition-all group"
           >
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)]">Total Active Enrolled</span>
-              <div className="p-2 rounded-xl bg-[#E9C349]/10 text-[#D4AF37] group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-xl bg-gold/10 text-gold-ink group-hover:scale-110 transition-transform">
                 <Users className="w-4 h-4" />
               </div>
             </div>
             <div className="flex items-baseline justify-between">
               <div className="text-2xl font-mono font-bold text-[var(--text-primary)]">1,455</div>
-              <span className="text-xs font-bold text-emerald-500 flex items-center">
+              <span className="text-xs font-bold text-success flex items-center">
                 <ArrowUpRight className="w-3.5 h-3.5" /> +18.4%
               </span>
             </div>
@@ -121,17 +121,17 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.1 }}
-            className="p-5 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] shadow-sm hover:border-[#E9C349]/50 transition-all group"
+            className="p-5 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] shadow-sm hover:border-gold/50 transition-all group"
           >
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)]">Avg Attendance Rate</span>
-              <div className="p-2 rounded-xl bg-[#E9C349]/10 text-[#D4AF37] group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-xl bg-gold/10 text-gold-ink group-hover:scale-110 transition-transform">
                 <CalendarCheck className="w-4 h-4" />
               </div>
             </div>
             <div className="flex items-baseline justify-between">
               <div className="text-2xl font-mono font-bold text-[var(--text-primary)]">93.8%</div>
-              <span className="text-xs font-bold text-emerald-500 flex items-center">
+              <span className="text-xs font-bold text-success flex items-center">
                 <ArrowUpRight className="w-3.5 h-3.5" /> +2.1%
               </span>
             </div>
@@ -143,17 +143,17 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.2 }}
-            className="p-5 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] shadow-sm hover:border-[#E9C349]/50 transition-all group"
+            className="p-5 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] shadow-sm hover:border-gold/50 transition-all group"
           >
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)]">Graduation Rate</span>
-              <div className="p-2 rounded-xl bg-[#E9C349]/10 text-[#D4AF37] group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-xl bg-gold/10 text-gold-ink group-hover:scale-110 transition-transform">
                 <Award className="w-4 h-4" />
               </div>
             </div>
             <div className="flex items-baseline justify-between">
               <div className="text-2xl font-mono font-bold text-[var(--text-primary)]">96.8%</div>
-              <span className="text-xs font-bold text-emerald-500 flex items-center">
+              <span className="text-xs font-bold text-success flex items-center">
                 <ArrowUpRight className="w-3.5 h-3.5" /> +1.2%
               </span>
             </div>
@@ -165,17 +165,17 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.3 }}
-            className="p-5 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] shadow-sm hover:border-[#E9C349]/50 transition-all group"
+            className="p-5 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] shadow-sm hover:border-gold/50 transition-all group"
           >
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)]">Top Program</span>
-              <div className="p-2 rounded-xl bg-[#E9C349]/10 text-[#D4AF37] group-hover:scale-110 transition-transform">
+              <div className="p-2 rounded-xl bg-gold/10 text-gold-ink group-hover:scale-110 transition-transform">
                 <TrendingUp className="w-4 h-4" />
               </div>
             </div>
             <div className="flex items-baseline justify-between">
               <div className="text-lg font-bold text-[var(--text-primary)] truncate">Hair Dressing</div>
-              <span className="text-xs font-mono font-bold text-[#D4AF37]">35% Share</span>
+              <span className="text-xs font-mono font-bold text-gold-ink">35% Share</span>
             </div>
             <p className="text-[11px] text-[var(--text-muted)] mt-1">510 enrolled candidates</p>
           </motion.div>
@@ -190,7 +190,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
                 onClick={() => setActiveTab('enrollment')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 shrink-0 ${
                   activeTab === 'enrollment'
-                    ? 'bg-[#E9C349] text-black shadow-md'
+                    ? 'bg-gold text-black shadow-md'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5'
                 }`}
               >
@@ -201,7 +201,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
                 onClick={() => setActiveTab('attendance')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 shrink-0 ${
                   activeTab === 'attendance'
-                    ? 'bg-[#E9C349] text-black shadow-md'
+                    ? 'bg-gold text-black shadow-md'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5'
                 }`}
               >
@@ -212,7 +212,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
                 onClick={() => setActiveTab('courses')}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 shrink-0 ${
                   activeTab === 'courses'
-                    ? 'bg-[#E9C349] text-black shadow-md'
+                    ? 'bg-gold text-black shadow-md'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5'
                 }`}
               >
@@ -231,7 +231,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
                     onClick={() => setTimeRange(range)}
                     className={`px-2.5 py-1 rounded-lg text-[10px] font-mono uppercase transition-all ${
                       timeRange === range
-                        ? 'bg-[#E9C349] text-black font-bold'
+                        ? 'bg-gold text-black font-bold'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
@@ -254,8 +254,8 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
                       <stop offset="95%" stopColor="#E9C349" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="colorHair" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#D4AF37" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#D4AF37" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#E9C349" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#E9C349" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(233,195,73,0.15)" vertical={false} />
@@ -264,7 +264,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
                   <Tooltip contentStyle={CUSTOM_TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
                   <Area type="monotone" dataKey="total" name="Total Student Intake" stroke="#E9C349" strokeWidth={3} fillOpacity={1} fill="url(#colorTotal)" />
-                  <Area type="monotone" dataKey="HairDressing" name="Hair Dressing" stroke="#D4AF37" strokeWidth={2} fillOpacity={1} fill="url(#colorHair)" />
+                  <Area type="monotone" dataKey="HairDressing" name="Hair Dressing" stroke="#E9C349" strokeWidth={2} fillOpacity={1} fill="url(#colorHair)" />
                   <Line type="monotone" dataKey="Barbering" name="Barbering" stroke="#F5D468" strokeWidth={2} dot={false} />
                   <Line type="monotone" dataKey="Makeup" name="Makeup Art" stroke="#A88B2A" strokeWidth={2} dot={false} />
                 </AreaChart>
@@ -319,7 +319,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
                         <span className="text-xs font-bold text-[var(--text-primary)]">{item.name}</span>
                       </div>
                       <div className="text-right">
-                        <span className="text-xs font-mono font-bold text-[#E9C349]">{item.students} students</span>
+                        <span className="text-xs font-mono font-bold text-gold-ink">{item.students} students</span>
                         <span className="text-[10px] text-[var(--text-muted)] ml-2">({item.percentage}%)</span>
                       </div>
                     </div>
@@ -334,7 +334,7 @@ export const AnalyticsSection: React.FC<AnalyticsSectionProps> = ({ currentLang 
             <span className="flex items-center space-x-2">
               <span>Data synchronized from Dare Institute Student Management System</span>
             </span>
-            <span className="font-mono text-[10px] uppercase text-[#D4AF37]">Updated 2026 Academic Term</span>
+            <span className="font-mono text-[10px] uppercase text-gold-ink">Updated 2026 Academic Term</span>
           </div>
         </div>
       </div>

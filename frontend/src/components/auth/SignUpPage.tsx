@@ -30,7 +30,7 @@ export function SignUpPage() {
     );
   };
 
-  const inputClass = 'w-full bg-[var(--bg-input)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-[#E9C349] rounded-xl py-3 text-sm text-[var(--text-primary)] outline-none transition-all placeholder-[var(--text-faint)]';
+  const inputClass = 'w-full bg-[var(--bg-input)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-gold rounded-xl py-3 text-sm text-[var(--text-primary)] outline-none transition-all placeholder-[var(--text-muted)]';
   const labelClass = 'block text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-1.5';
   const iconClass = 'w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]';
 
@@ -43,13 +43,13 @@ export function SignUpPage() {
         {/* Mobile blurred bg */}
         <div className="absolute inset-0 lg:hidden">
           <img src="/images/dare_about_training_1785909267732.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/80 surface-dark backdrop-blur-sm" />
         </div>
 
         {/* Back link — pinned top-left */}
         <Link
           to="/"
-          className="absolute top-8 left-8 z-20 flex items-center space-x-1.5 text-xs text-gray-500 hover:text-[#E9C349] transition-colors group"
+          className="absolute top-8 left-8 z-20 flex items-center space-x-1.5 text-xs text-gray-400 lg:text-[var(--text-muted)] hover:text-gold-ink transition-colors group"
         >
           <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
           <span>{t.backHome}</span>
@@ -64,9 +64,9 @@ export function SignUpPage() {
               <img
                 src="/images/dareLogo.jpeg"
                 alt="Dare Institute Logo"
-                className="w-9 h-9 rounded-full object-cover border border-[#D4AF37]/50 shadow-lg shrink-0"
+                className="w-9 h-9 rounded-full object-cover border border-gold/50 shadow-lg shrink-0"
               />
-              <span className="text-[10px] font-mono tracking-[0.2em] text-[#E9C349] uppercase font-bold">
+              <span className="text-[10px] font-mono tracking-[0.2em] text-gold-ink uppercase font-bold">
                 Dare Institute Portal
               </span>
             </div>
@@ -85,12 +85,12 @@ export function SignUpPage() {
 
             {/* Messages */}
             {error && (
-              <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center space-x-2">
+              <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-danger text-xs flex items-center space-x-2">
                 <span className="shrink-0 text-base leading-none">⚠</span><span>{error}</span>
               </div>
             )}
             {success && (
-              <div className="mb-4 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center space-x-2">
+              <div className="mb-4 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-success text-xs flex items-center space-x-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" /><span>{success}</span>
               </div>
             )}
@@ -159,7 +159,7 @@ export function SignUpPage() {
 
               {/* Submit */}
               <button type="submit" disabled={isLoading}
-                className="w-full py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#E9C349] hover:brightness-110 active:scale-[.99] text-black font-bold text-sm uppercase tracking-widest flex items-center justify-center space-x-2.5 disabled:opacity-50 transition-all shadow-xl shadow-[#D4AF37]/20 mt-1"
+                className="w-full py-4 rounded-xl bg-gradient-to-r from-gold to-gold hover:brightness-110 active:scale-[.99] text-black font-bold text-sm uppercase tracking-widest flex items-center justify-center space-x-2.5 disabled:opacity-50 transition-all shadow-xl shadow-gold/20 mt-1"
               >
                 <span>{isLoading ? 'Creating…' : t.signUpBtn}</span>
                 {!isLoading && <ArrowRight className="w-4 h-4" />}
@@ -168,7 +168,7 @@ export function SignUpPage() {
 
             <p className="mt-7 text-center text-sm text-[var(--text-muted)]">
               {t.haveAcct}{' '}
-              <Link to="/auth/signin" className="text-[#E9C349] font-semibold hover:brightness-110 hover:underline underline-offset-2 transition-all">
+              <Link to="/auth/signin" className="text-gold-ink font-semibold hover:brightness-110 hover:underline underline-offset-2 transition-all">
                 {t.goSignIn} →
               </Link>
             </p>
@@ -184,7 +184,7 @@ export function SignUpPage() {
 
         <div className="absolute inset-0 flex flex-col justify-between p-14 z-10">
           <div className="flex justify-end">
-            <span className="px-3.5 py-1.5 rounded-full bg-[#E9C349]/12 border border-[#E9C349]/25 text-[#E9C349] text-[11px] font-mono font-bold uppercase tracking-widest backdrop-blur-sm">
+            <span className="px-3.5 py-1.5 rounded-full bg-gold/12 border border-gold/25 text-gold-ink text-[11px] font-mono font-bold uppercase tracking-widest backdrop-blur-sm">
               {currentLang === 'en' ? 'Gov. Accredited'
                 : currentLang === 'am' ? 'መንግስት ተቀባይ'
                 : "Mootummaan Mirkanaa'e"}

@@ -12,15 +12,15 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [themeMode, setThemeModeState] = useState<ThemeMode>('dark');
-
-  // Hydrate from localStorage on first mount
-  useEffect(() => {
+  // Read the saved theme up front: hydrating it in an effect raced the save
+  // effect below, which wrote 'dark' back first and lost the choice on reload.
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
     try {
-      const saved = localStorage.getItem('hc-theme') as ThemeMode | null;
-      if (saved) setThemeModeState(saved);
+      const saved = localStorage.getItem('hc-theme');
+      if (saved === 'dark' || saved === 'light' || saved === 'navy' || saved === 'forest') return saved;
     } catch { /* ignore */ }
-  }, []);
+    return 'dark';
+  });
 
   // Apply theme to document whenever it changes
   useEffect(() => {

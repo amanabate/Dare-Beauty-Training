@@ -22,6 +22,13 @@ export default defineConfig({
       // A new version waits until the user agrees to refresh (src/components/pwa/PwaUpdatePrompt.tsx).
       registerType: 'prompt',
       injectRegister: false,
+      // Serve the manifest and a service worker on `npm run dev` too. Without them Chrome reports
+      // "no manifest" and never offers to install, so the Install App button can only show steps.
+      devOptions: {
+        enabled: true,
+        type: 'module',
+        navigateFallbackAllowlist: [/^\/$/],
+      },
       includeAssets: ['images/dareLogo.jpeg', 'icons/apple-touch-icon.png'],
       manifest: {
         name: "Dare Women's & Men's Beauty Training Institute",
@@ -94,6 +101,9 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  server: { port: 3000, proxy: apiProxy },
-  preview: { port: 3000, proxy: apiProxy },
+  // Port 3100, not 3000: other local projects (e.g. WKU Fresh Exam Hub) use 3000, and a browser keeps
+  // one service worker / installed app per address, so two PWAs on one port take over each other.
+  // strictPort: fail loudly instead of drifting onto another app's port.
+  server: { port: 3100, strictPort: true, proxy: apiProxy },
+  preview: { port: 3100, strictPort: true, proxy: apiProxy },
 });

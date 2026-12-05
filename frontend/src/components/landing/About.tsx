@@ -12,7 +12,7 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
   const [storyModalOpen, setStoryModalOpen] = useState(false);
 
   return (
-    <section id="about" className="py-24 bg-[#FDF8F8] dark:bg-[#0B0B0B] relative transition-colors duration-300">
+    <section id="about" className="py-24 bg-section relative transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
@@ -24,11 +24,11 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
             transition={{ duration: 0.7 }}
             className="lg:col-span-6 space-y-6"
           >
-            <div className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-[#A08000] dark:text-[#D4AF37]">
+            <div className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-gold-ink ">
               <span>{currentLang === 'en' ? 'About Dare Institute' : currentLang === 'am' ? 'ስለ ደሬ የውበት ኢንስቲትዩት' : 'Sinaa Dhaabbata Dare'}</span>
             </div>
 
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#111111] dark:text-[#FFFFFF] leading-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-ink leading-tight">
               {currentLang === 'en' ? (
                 <>Cultivating Excellence <br />in Beauty Education</>
               ) : currentLang === 'am' ? (
@@ -38,7 +38,7 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
               )}
             </h2>
 
-            <div className="space-y-4 text-[#444748] dark:text-[#CCCCCC] text-base leading-relaxed font-normal">
+            <div className="space-y-4 text-body text-base leading-relaxed font-normal">
               <p>
                 {currentLang === 'en' 
                   ? "At Dare Institute, we merge professional rigor with high-fashion elegance. Our curriculum is designed for those who view career transformation as an art form. We provide an elite environment where discipline meets creativity."
@@ -56,15 +56,15 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
             </div>
 
             {/* Core Values / Mission & Vision Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#E5E2E1] dark:border-[#262626]">
-              <div className="p-4 bg-[#FFF8F0] dark:bg-[#171717] border-l-2 border-[#D4AF37]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-line ">
+              <div className="p-4 bg-tile border-l-2 border-gold">
                 <div className="flex items-center space-x-2 mb-1">
-                  <Target className="w-4 h-4 text-[#D4AF37]" />
-                  <h3 className="font-serif font-bold text-sm text-[#111111] dark:text-[#FFFFFF]">
+                  <Target className="w-4 h-4 text-gold-ink" />
+                  <h3 className="font-serif font-bold text-sm text-ink ">
                     {currentLang === 'en' ? 'Our Mission' : currentLang === 'am' ? 'ተልዕኳችን' : 'Ergama Keenya'}
                   </h3>
                 </div>
-                <p className="text-xs text-[#444748] dark:text-[#CCCCCC]">
+                <p className="text-xs text-body ">
                   {currentLang === 'en'
                     ? 'Empowering women and men with high-value vocational beauty skills for career independence.'
                     : currentLang === 'am'
@@ -73,14 +73,14 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
                 </p>
               </div>
 
-              <div className="p-4 bg-[#FFF8F0] dark:bg-[#171717] border-l-2 border-[#D4AF37]">
+              <div className="p-4 bg-tile border-l-2 border-gold">
                 <div className="flex items-center space-x-2 mb-1">
-                  <Eye className="w-4 h-4 text-[#D4AF37]" />
-                  <h3 className="font-serif font-bold text-sm text-[#111111] dark:text-[#FFFFFF]">
+                  <Eye className="w-4 h-4 text-gold-ink" />
+                  <h3 className="font-serif font-bold text-sm text-ink ">
                     {currentLang === 'en' ? 'Our Vision' : currentLang === 'am' ? 'ራዕያችን' : 'Mul\'ata Keenya'}
                   </h3>
                 </div>
-                <p className="text-xs text-[#444748] dark:text-[#CCCCCC]">
+                <p className="text-xs text-body ">
                   {currentLang === 'en'
                     ? 'To be East Africa’s premier vocational beauty academy producing world-class stylists and salon owners.'
                     : currentLang === 'am'
@@ -94,10 +94,10 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
             <div className="pt-2">
               <button
                 onClick={() => setStoryModalOpen(true)}
-                className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-[#111111] dark:text-[#FFFFFF] hover:text-[#A08000] dark:hover:text-[#D4AF37] border-b border-[#D4AF37] pb-1 transition-all group"
+                className="inline-flex items-center space-x-2 text-xs font-semibold tracking-widest uppercase text-ink hover:text-gold-ink border-b border-gold pb-1 transition-all group"
               >
                 <span>{currentLang === 'en' ? 'Read Our Full Story' : currentLang === 'am' ? 'የኢንስቲትዩቱን ታሪክ ያንብቡ' : 'Seenaa Keenya Guutuu Dubbisaa'}</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform text-[#D4AF37]" />
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform text-gold-ink" />
               </button>
             </div>
           </motion.div>
@@ -110,7 +110,7 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
             transition={{ duration: 0.7 }}
             className="lg:col-span-6"
           >
-            <div className="relative p-2 bg-white dark:bg-[#171717] border border-[#D4AF37]/40 shadow-xl">
+            <div className="relative p-2 bg-tile border border-gold/40 shadow-xl">
               <div className="relative aspect-[4/3] sm:aspect-[1/1] overflow-hidden">
                 <img
                   src="/images/dare_about_training_1785909267732.jpg"
@@ -120,11 +120,11 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
               </div>
 
               {/* Floating Badge */}
-              <div className="absolute -bottom-6 -left-6 bg-[#111111] dark:bg-[#0B0B0B] text-white p-5 border border-[#D4AF37] shadow-xl max-w-xs hidden sm:block">
+              <div className="absolute -bottom-6 -left-6 bg-[#111111] surface-dark dark:bg-[#0B0B0B] text-white p-5 border border-gold shadow-xl max-w-xs hidden sm:block">
                 <div className="flex items-center space-x-3">
-                  <ShieldCheck className="w-8 h-8 text-[#D4AF37] shrink-0" />
+                  <ShieldCheck className="w-8 h-8 text-gold-ink shrink-0" />
                   <div>
-                    <h4 className="font-serif font-bold text-sm text-[#D4AF37]">
+                    <h4 className="font-serif font-bold text-sm text-gold-ink">
                       {currentLang === 'en' ? 'Accredited Institute' : currentLang === 'am' ? 'በህግ የተመዘገበ ተቋም' : 'Dhaabbata Beekamtii Qabu'}
                     </h4>
                     <p className="text-[11px] text-gray-300">
@@ -144,20 +144,20 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-[#FDF8F8] dark:bg-[#171717] border border-[#D4AF37] p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto relative shadow-2xl"
+            className="bg-tile border border-gold p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto relative shadow-2xl"
           >
             <button
               onClick={() => setStoryModalOpen(false)}
-              className="absolute top-4 right-4 p-2 text-[#111111] dark:text-white hover:text-[#D4AF37]"
+              className="absolute top-4 right-4 p-2 text-ink hover:text-gold-ink"
             >
               <X className="w-6 h-6" />
             </button>
 
-            <h3 className="font-serif text-2xl font-bold text-[#111111] dark:text-[#FFFFFF] mb-4 border-b border-[#D4AF37]/30 pb-2">
+            <h3 className="font-serif text-2xl font-bold text-ink mb-4 border-b border-gold/30 pb-2">
               {currentLang === 'en' ? 'The Dare Institute Story' : currentLang === 'am' ? 'የደሬ የውበት ኢንስቲትዩት ታሪክ' : 'Seenaa Dhaabbata Dare'}
             </h3>
 
-            <div className="space-y-4 text-sm text-[#444748] dark:text-[#CCCCCC] leading-relaxed">
+            <div className="space-y-4 text-sm text-body leading-relaxed">
               <p>
                 {currentLang === 'en'
                   ? 'Dare Women’s & Men’s Beauty Training Institute was established with a singular vision: to revolutionize vocational beauty education in Ethiopia by providing international-standard practical training for both female and male students.'
@@ -181,13 +181,13 @@ export const About: React.FC<AboutProps> = ({ currentLang, onOpenApply }) => {
               </p>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-[#E5E2E1] dark:border-[#262626] flex justify-end">
+            <div className="mt-8 pt-4 border-t border-line flex justify-end">
               <button
                 onClick={() => {
                   setStoryModalOpen(false);
                   onOpenApply();
                 }}
-                className="px-6 py-2.5 bg-[#111111] dark:bg-[#D4AF37] text-white dark:text-black text-xs font-semibold tracking-wider uppercase hover:bg-[#D4AF37] dark:hover:bg-white hover:text-black transition-colors"
+                className="px-6 py-2.5 bg-[#111111] surface-dark dark:bg-gold text-white dark:text-black text-xs font-semibold tracking-wider uppercase hover:bg-gold dark:hover:bg-white hover:text-black transition-colors"
               >
                 {currentLang === 'en' ? 'Enroll Today' : currentLang === 'am' ? 'አሁኑኑ ይመዝገቡ' : 'Amma Galmaa\'aa'}
               </button>

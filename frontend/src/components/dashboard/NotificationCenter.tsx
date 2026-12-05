@@ -157,14 +157,14 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   const getTypeIcon = (type: NotificationType) => {
     switch (type) {
       case 'application':
-        return <UserPlus className="w-4 h-4 text-emerald-500" />;
+        return <UserPlus className="w-4 h-4 text-success" />;
       case 'inquiry':
-        return <MessageSquare className="w-4 h-4 text-[#D4AF37]" />;
+        return <MessageSquare className="w-4 h-4 text-gold-ink" />;
       case 'payment':
-        return <CreditCard className="w-4 h-4 text-amber-500" />;
+        return <CreditCard className="w-4 h-4 text-warning" />;
       case 'system':
       default:
-        return <ShieldCheck className="w-4 h-4 text-blue-500" />;
+        return <ShieldCheck className="w-4 h-4 text-info" />;
     }
   };
 
@@ -173,7 +173,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
       {/* Bell Icon Trigger */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-xl bg-[var(--bg-base)] dark:bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[#E9C349] border border-[#E9C349]/30 hover:border-[#E9C349] transition-all shadow-sm focus:outline-none"
+        className="relative p-2 rounded-xl bg-[var(--bg-base)] dark:bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-gold-ink border border-gold/30 hover:border-gold transition-all shadow-sm focus:outline-none"
         title="Notifications Center"
       >
         <Bell className="w-4 h-4" />
@@ -203,19 +203,19 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.96 }}
               transition={{ duration: 0.2 }}
-              className="absolute right-0 mt-3 w-80 sm:w-96 bg-[#FAFAFA] dark:bg-[var(--bg-panel)] border border-[#E9C349]/40 rounded-3xl shadow-2xl z-50 overflow-hidden flex flex-col max-h-[520px]"
+              className="absolute right-0 mt-3 w-80 sm:w-96 bg-[#FAFAFA] dark:bg-[var(--bg-panel)] border border-gold/40 rounded-3xl shadow-2xl z-50 overflow-hidden flex flex-col max-h-[520px]"
             >
               {/* Header */}
-              <div className="bg-[var(--bg-base)] p-4 text-[var(--text-primary)] border-b border-[#E9C349]/30 flex items-center justify-between shrink-0">
+              <div className="bg-[var(--bg-base)] p-4 text-[var(--text-primary)] border-b border-gold/30 flex items-center justify-between shrink-0">
                 <div className="flex items-center space-x-2">
-                  <div className="p-1.5 rounded-lg bg-[#E9C349]/20 text-[#E9C349]">
+                  <div className="p-1.5 rounded-lg bg-gold/20 text-gold-ink">
                     <Bell className="w-4 h-4" />
                   </div>
                   <div>
                     <h3 className="text-sm font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
                       Notifications
                       {unreadCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#E9C349] text-black font-mono text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-gold text-black font-mono text-[10px] font-bold">
                           {unreadCount} unread
                         </span>
                       )}
@@ -226,7 +226,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 <div className="flex items-center space-x-1">
                   <button
                     onClick={handleSimulateAlert}
-                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#E9C349] text-[10px] font-mono flex items-center space-x-1 transition-all"
+                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-gold-ink text-[10px] font-mono flex items-center space-x-1 transition-all"
                     title="Simulate incoming alert"
                   >
                     <Plus className="w-3 h-3" />
@@ -250,7 +250,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                       onClick={() => setActiveTab(tab)}
                       className={`px-2.5 py-1 rounded-lg font-semibold uppercase text-[10px] transition-all capitalize ${
                         activeTab === tab
-                          ? 'bg-[#E9C349] text-black font-bold'
+                          ? 'bg-gold text-black font-bold'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
                       }`}
                     >
@@ -262,7 +262,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllAsRead}
-                    className="text-[10px] text-[#D4AF37] hover:underline font-mono shrink-0 flex items-center space-x-1"
+                    className="text-[10px] text-gold-ink hover:underline font-mono shrink-0 flex items-center space-x-1"
                   >
                     <CheckCheck className="w-3 h-3" />
                     <span>Read all</span>
@@ -283,7 +283,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                       className={`p-3 rounded-2xl transition-all relative group flex items-start space-x-3 ${
                         notif.isRead 
                           ? 'bg-transparent opacity-80' 
-                          : 'bg-[#E9C349]/5 dark:bg-[#E9C349]/10 border border-[#E9C349]/20'
+                          : 'bg-gold/5 dark:bg-gold/10 border border-gold/20'
                       }`}
                     >
                       <div className="p-2 rounded-xl bg-black/5 dark:bg-white/5 shrink-0 mt-0.5">
@@ -292,7 +292,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
 
                       <div className="flex-1 min-w-0 pr-6">
                         <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <h4 className={`text-xs font-bold truncate ${notif.isRead ? 'text-[var(--text-primary)]' : 'text-[#D4AF37]'}`}>
+                          <h4 className={`text-xs font-bold truncate ${notif.isRead ? 'text-[var(--text-primary)]' : 'text-gold-ink'}`}>
                             {notif.title}
                           </h4>
                           <span className="text-[9px] font-mono text-[var(--text-muted)] shrink-0 flex items-center space-x-0.5">
@@ -311,7 +311,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                         {!notif.isRead && (
                           <button
                             onClick={() => markAsRead(notif.id)}
-                            className="p-1 hover:text-[#E9C349]"
+                            className="p-1 hover:text-gold-ink"
                             title="Mark as read"
                           >
                             <CheckCheck className="w-3 h-3" />
@@ -319,7 +319,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                         )}
                         <button
                           onClick={() => deleteNotification(notif.id)}
-                          className="p-1 hover:text-red-400"
+                          className="p-1 hover:text-danger"
                           title="Delete"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -331,10 +331,10 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               </div>
 
               {/* Footer Actions */}
-              <div className="bg-[var(--bg-base)] p-3 px-4 border-t border-[#E9C349]/30 flex items-center justify-between text-xs text-[var(--text-secondary)] shrink-0">
+              <div className="bg-[var(--bg-base)] p-3 px-4 border-t border-gold/30 flex items-center justify-between text-xs text-[var(--text-secondary)] shrink-0">
                 <button
                   onClick={clearAll}
-                  className="text-[10px] text-[var(--text-secondary)] hover:text-red-400 transition-colors"
+                  className="text-[10px] text-[var(--text-secondary)] hover:text-danger transition-colors"
                 >
                   Clear all history
                 </button>
@@ -345,7 +345,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                       setIsOpen(false);
                       onOpenReportsModal();
                     }}
-                    className="text-[10px] text-[#E9C349] font-bold hover:underline flex items-center space-x-1"
+                    className="text-[10px] text-gold-ink font-bold hover:underline flex items-center space-x-1"
                   >
                     <span>View Export Center</span>
                     <ChevronRight className="w-3 h-3" />
@@ -364,14 +364,14 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             initial={{ opacity: 0, y: -20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.9 }}
-            className="fixed top-20 right-6 z-50 max-w-sm w-full bg-[var(--bg-base)] text-[var(--text-primary)] border-2 border-[#E9C349] rounded-2xl p-4 shadow-2xl flex items-start space-x-3 font-sans"
+            className="fixed top-20 right-6 z-50 max-w-sm w-full bg-[var(--bg-base)] text-[var(--text-primary)] border-2 border-gold rounded-2xl p-4 shadow-2xl flex items-start space-x-3 font-sans"
           >
-            <div className="p-2 rounded-xl bg-[#E9C349]/20 text-[#E9C349] shrink-0 mt-0.5">
+            <div className="p-2 rounded-xl bg-gold/20 text-gold-ink shrink-0 mt-0.5">
               <Bell className="w-5 h-5 animate-pulse" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-[#E9C349] uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-gold-ink uppercase tracking-wider">
                   {toastNotification.title}
                 </h4>
                 <button

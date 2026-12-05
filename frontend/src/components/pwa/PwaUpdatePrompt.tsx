@@ -26,10 +26,10 @@ export function PwaUpdatePrompt() {
       role="alertdialog"
       aria-live="polite"
       aria-label={pick(lang, { en: 'Update available', am: 'አዲስ ስሪት አለ', om: 'Fooyya\'iinsi jira' })}
-      className="fixed bottom-6 left-1/2 z-[1000] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-[#E9C349]/40 bg-[#141617]/95 p-4 text-white shadow-2xl backdrop-blur-md"
+      className="fixed bottom-6 left-1/2 z-[1000] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-gold/40 bg-[#141617]/95 surface-dark p-4 text-white shadow-2xl backdrop-blur-md"
     >
       <div className="flex items-start gap-3">
-        <RefreshCw className="mt-0.5 h-5 w-5 shrink-0 text-[#E9C349]" aria-hidden />
+        <RefreshCw className="mt-0.5 h-5 w-5 shrink-0 text-gold-ink" aria-hidden />
         <div className="flex-1">
           <p className="text-sm font-semibold">
             {pick(lang, { en: 'A new version is available', am: 'አዲስ ስሪት ተዘጋጅቷል', om: 'Fooyya\'iinsi haaraan qophaa\'eera' })}
@@ -45,7 +45,7 @@ export function PwaUpdatePrompt() {
             <button
               type="button"
               onClick={() => updateServiceWorker(true)}
-              className="rounded-lg bg-[#E9C349] px-3 py-1.5 text-xs font-bold text-black hover:brightness-110"
+              className="rounded-lg bg-gold px-3 py-1.5 text-xs font-bold text-black hover:brightness-110"
             >
               {pick(lang, { en: 'Refresh now', am: 'አሁን አድስ', om: 'Amma haaromsi' })}
             </button>
@@ -58,7 +58,7 @@ export function PwaUpdatePrompt() {
             </button>
           </div>
         </div>
-        <button type="button" onClick={() => setNeedRefresh(false)} aria-label="Close" className="text-gray-500 hover:text-white">
+        <button type="button" onClick={() => setNeedRefresh(false)} aria-label="Close" className="text-gray-400 hover:text-white">
           <X className="h-4 w-4" />
         </button>
       </div>

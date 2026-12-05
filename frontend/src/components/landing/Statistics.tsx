@@ -52,7 +52,7 @@ const AnimatedCounter: React.FC<{ valueStr: string }> = ({ valueStr }) => {
     : currentValue.toString();
 
   return (
-    <span ref={ref} className="font-mono text-3xl sm:text-5xl font-bold text-[#E9C349] tracking-tight">
+    <span ref={ref} className="font-mono text-3xl sm:text-5xl font-bold text-gold-ink tracking-tight">
       {parsed.prefix}
       {formattedNum}
       {parsed.suffix}
@@ -64,7 +64,7 @@ export const Statistics: React.FC<StatisticsProps> = ({ currentLang }) => {
   return (
     <section className="py-20 bg-[var(--bg-panel)] text-[var(--text-primary)] relative border-y border-[var(--border-subtle)] transition-colors duration-300 overflow-hidden">
       {/* Subtle Gold Ambient Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[300px] bg-[#E9C349]/5 blur-[120px] pointer-events-none rounded-full" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[300px] bg-gold/5 blur-[120px] pointer-events-none rounded-full" />
 
       {/* Grid Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(rgba(233,195,73,0.12)_1px,transparent_1px)] [background-size:28px_28px] pointer-events-none opacity-40" />

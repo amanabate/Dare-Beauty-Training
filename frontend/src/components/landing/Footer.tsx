@@ -17,11 +17,11 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpenContact }) => {
   return (
-    <footer id="contact" className="bg-[#111111] dark:bg-[#0B0B0B] text-white pt-20 pb-10 border-t border-[#D4AF37]/30 text-xs transition-colors duration-300">
+    <footer id="contact" className="bg-[#111111] surface-dark dark:bg-[#0B0B0B] text-white pt-20 pb-10 border-t border-gold/30 text-xs transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Footer Top Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-16 border-b border-[#D4AF37]/20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-16 border-b border-gold/20">
           
           {/* Column 1: Institute Identity */}
           <div className="space-y-4">
@@ -29,10 +29,10 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
               <img
                 src="/images/dareLogo.jpeg"
                 alt="Dare Institute Logo"
-                className="w-12 h-12 rounded-full object-cover border border-[#D4AF37]/50 shadow-lg group-hover:border-[#D4AF37] transition-all shrink-0"
+                className="w-12 h-12 rounded-full object-cover border border-gold/50 shadow-lg group-hover:border-gold transition-all shrink-0"
               />
               <div>
-                <span className="font-serif text-xl font-bold text-[#D4AF37] block group-hover:text-[#F5D468] transition-colors">
+                <span className="font-serif text-xl font-bold text-gold-ink block group-hover:text-gold-light transition-colors">
                   Dare Institute
                 </span>
                 <span className="text-[10px] text-gray-300 tracking-widest uppercase block mt-0.5">
@@ -55,7 +55,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
                 href={instituteInfo.socialLinks.telegram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 bg-white/5 border border-[#D4AF37]/30 text-white hover:text-[#D4AF37] hover:border-[#D4AF37] transition-all"
+                className="p-2 bg-white/5 border border-gold/30 text-white hover:text-gold-ink hover:border-gold transition-all"
                 aria-label="Telegram"
               >
                 <Send className="w-4 h-4" />
@@ -64,7 +64,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
                 href={instituteInfo.socialLinks.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 bg-white/5 border border-[#D4AF37]/30 text-white hover:text-[#D4AF37] hover:border-[#D4AF37] transition-all"
+                className="p-2 bg-white/5 border border-gold/30 text-white hover:text-gold-ink hover:border-gold transition-all"
                 aria-label="Instagram"
               >
                 <Instagram className="w-4 h-4" />
@@ -73,7 +73,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
                 href={instituteInfo.socialLinks.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 bg-white/5 border border-[#D4AF37]/30 text-white hover:text-[#D4AF37] hover:border-[#D4AF37] transition-all"
+                className="p-2 bg-white/5 border border-gold/30 text-white hover:text-gold-ink hover:border-gold transition-all"
                 aria-label="Facebook"
               >
                 <Facebook className="w-4 h-4" />
@@ -82,7 +82,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
                 href={instituteInfo.socialLinks.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 bg-[#E9C349]/10 border border-[#E9C349] text-[#E9C349] hover:bg-[#E9C349] hover:text-black transition-all flex items-center space-x-1.5 text-xs font-semibold rounded-lg"
+                className="px-3 py-1.5 bg-gold/10 border border-gold text-gold-ink hover:bg-gold hover:text-black transition-all flex items-center space-x-1.5 text-xs font-semibold rounded-lg"
                 aria-label="TikTok @dere295"
               >
                 <TikTokIcon className="w-4 h-4" />
@@ -91,7 +91,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
                 href={instituteInfo.socialLinks.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 bg-white/5 border border-[#D4AF37]/30 text-white hover:text-[#D4AF37] hover:border-[#D4AF37] transition-all"
+                className="p-2 bg-white/5 border border-gold/30 text-white hover:text-gold-ink hover:border-gold transition-all"
                 aria-label="YouTube"
               >
                 <Youtube className="w-4 h-4" />
@@ -101,37 +101,37 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
 
           {/* Column 2: Quick Links */}
           <div className="space-y-3">
-            <h4 className="font-serif text-sm font-bold text-[#D4AF37] uppercase tracking-wider">
+            <h3 className="font-serif text-sm font-bold text-gold-ink uppercase tracking-wider">
               {currentLang === 'en' ? 'Quick Links' : currentLang === 'am' ? 'ቀጥታ ሊንኮች' : 'Geessituu Gabaabaa'}
-            </h4>
+            </h3>
             <ul className="space-y-2 text-gray-300 uppercase tracking-wider">
               <li>
-                <a href="#home" className="hover:text-[#D4AF37] transition-colors">
+                <a href="#home" className="hover:text-gold-ink transition-colors">
                   {currentLang === 'en' ? 'Home' : currentLang === 'am' ? 'ዋና ገፅ' : 'Fuula Duraa'}
                 </a>
               </li>
               <li>
-                <a href="#about" className="hover:text-[#D4AF37] transition-colors">
+                <a href="#about" className="hover:text-gold-ink transition-colors">
                   {currentLang === 'en' ? 'About Us' : currentLang === 'am' ? 'ስለ እኛ' : 'Waa\'ee Keenya'}
                 </a>
               </li>
               <li>
-                <a href="#programs" className="hover:text-[#D4AF37] transition-colors">
+                <a href="#programs" className="hover:text-gold-ink transition-colors">
                   {currentLang === 'en' ? 'Training Programs' : currentLang === 'am' ? 'የትምህርት ክፍሎች' : 'Prograamota Leenjii'}
                 </a>
               </li>
               <li>
-                <a href="#gallery" className="hover:text-[#D4AF37] transition-colors">
+                <a href="#gallery" className="hover:text-gold-ink transition-colors">
                   {currentLang === 'en' ? 'Campus Gallery' : currentLang === 'am' ? 'ጋለሪ' : 'Gaalarii'}
                 </a>
               </li>
               <li>
-                <a href="#admissions" className="hover:text-[#D4AF37] transition-colors">
+                <a href="#admissions" className="hover:text-gold-ink transition-colors">
                   {currentLang === 'en' ? 'Admissions' : currentLang === 'am' ? 'ምዝገባ' : 'Galmee'}
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-[#D4AF37] transition-colors">
+                <a href="#faq" className="hover:text-gold-ink transition-colors">
                   {currentLang === 'en' ? 'FAQs' : currentLang === 'am' ? 'ጥያቄዎች' : 'Gaaffilee'}
                 </a>
               </li>
@@ -140,9 +140,9 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
 
           {/* Column 3: Featured Programs */}
           <div className="space-y-3">
-            <h4 className="font-serif text-sm font-bold text-[#D4AF37] uppercase tracking-wider">
+            <h3 className="font-serif text-sm font-bold text-gold-ink uppercase tracking-wider">
               {currentLang === 'en' ? 'Featured Programs' : currentLang === 'am' ? 'የሚሰጡ ኮርሶች' : 'Prograamota'}
-            </h4>
+            </h3>
             <ul className="space-y-2 text-gray-300">
               <li>{currentLang === 'en' ? '• Hair Dressing & Styling' : currentLang === 'am' ? '• የሴቶች ፀጉር አሰራር' : '• Rifeensa Dubartootaa'}</li>
               <li>{currentLang === 'en' ? '• Barbering & Men\'s Grooming' : currentLang === 'am' ? '• የወንዶች ባርበሪንግ' : '• Baarбариንጊ Dhiiraa'}</li>
@@ -155,34 +155,34 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
 
           {/* Column 4: Contact Info */}
           <div className="space-y-3">
-            <h4 className="font-serif text-sm font-bold text-[#D4AF37] uppercase tracking-wider">
+            <h3 className="font-serif text-sm font-bold text-gold-ink uppercase tracking-wider">
               {currentLang === 'en' ? 'Contact Us' : currentLang === 'am' ? 'አድራሻና ስልክ' : 'Teessoo fi Bilbila'}
-            </h4>
+            </h3>
             
             <div className="space-y-2.5 text-gray-300">
               <div className="flex items-start space-x-2">
-                <MapPin className="w-4 h-4 text-[#D4AF37] shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-gold-ink shrink-0 mt-0.5" />
                 <span>
                   {currentLang === 'en' ? instituteInfo.locationEn : currentLang === 'am' ? instituteInfo.locationAmharic : (instituteInfo.locationOromo || instituteInfo.locationEn)}
                 </span>
               </div>
 
               <div className="flex items-center space-x-2">
-                <Phone className="w-4 h-4 text-[#D4AF37] shrink-0" />
-                <a href={`tel:${instituteInfo.phonePrimary}`} className="hover:text-[#D4AF37] transition-colors font-bold">
+                <Phone className="w-4 h-4 text-gold-ink shrink-0" />
+                <a href={`tel:${instituteInfo.phonePrimary}`} className="hover:text-gold-ink transition-colors font-bold">
                   {instituteInfo.phonePrimary}
                 </a>
               </div>
 
               <div className="flex items-center space-x-2">
-                <Mail className="w-4 h-4 text-[#D4AF37] shrink-0" />
-                <a href={`mailto:${instituteInfo.email}`} className="hover:text-[#D4AF37] transition-colors">
+                <Mail className="w-4 h-4 text-gold-ink shrink-0" />
+                <a href={`mailto:${instituteInfo.email}`} className="hover:text-gold-ink transition-colors">
                   {instituteInfo.email}
                 </a>
               </div>
 
               <div className="flex items-center space-x-2">
-                <Clock className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                <Clock className="w-4 h-4 text-gold-ink shrink-0" />
                 <span>{instituteInfo.workingHours}</span>
               </div>
             </div>
@@ -190,7 +190,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
             <div className="pt-2">
               <button
                 onClick={onOpenContact}
-                className="px-4 py-2 bg-[#D4AF37] text-black text-[11px] font-bold uppercase tracking-wider hover:bg-white transition-colors"
+                className="px-4 py-2 bg-gold text-black text-[11px] font-bold uppercase tracking-wider hover:bg-white transition-colors"
               >
                 {currentLang === 'en' ? 'Inquire / Visit Campus' : currentLang === 'am' ? 'አድራሻ እና የስልክ መረጃ' : 'Odeeffannoo Teessoo'}
               </button>
@@ -203,13 +203,13 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
           <p>© {new Date().getFullYear()} {instituteInfo.nameEn}. All rights reserved.</p>
 
           <div className="flex space-x-6">
-            <a href="#about" className="hover:text-[#D4AF37] transition-colors">
+            <a href="#about" className="hover:text-gold-ink transition-colors">
               {currentLang === 'en' ? 'Privacy Policy' : 'የግላዊነት ፖሊሲ'}
             </a>
-            <a href="#about" className="hover:text-[#D4AF37] transition-colors">
+            <a href="#about" className="hover:text-gold-ink transition-colors">
               {currentLang === 'en' ? 'Terms of Service' : 'የአገልግሎት ውል'}
             </a>
-            <a href="#admissions" className="hover:text-[#D4AF37] transition-colors">
+            <a href="#admissions" className="hover:text-gold-ink transition-colors">
               {currentLang === 'en' ? 'Student Portal' : 'የተማሪዎች ገፅ'}
             </a>
           </div>

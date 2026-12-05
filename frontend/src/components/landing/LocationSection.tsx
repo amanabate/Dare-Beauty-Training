@@ -20,10 +20,10 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
   const embedMapUrl = `https://maps.google.com/maps?q=${mapSearchQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
 
   return (
-    <section id="location" className="py-24 bg-[#F5EFEA] dark:bg-[#121212] transition-colors duration-300 relative overflow-hidden">
+    <section id="location" className="py-24 bg-section transition-colors duration-300 relative overflow-hidden">
       {/* Decorative subtle background accents */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-[#D4AF37]/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#D4AF37]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
@@ -34,7 +34,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
           transition={{ duration: 0.6 }}
           className="text-center max-w-3xl mx-auto mb-16 space-y-3"
         >
-          <div className="inline-flex items-center space-x-2 px-3 py-1 bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#A08000] dark:text-[#D4AF37] text-xs font-semibold uppercase tracking-widest rounded-full">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 bg-gold/15 border border-gold/40 text-gold-ink text-xs font-semibold uppercase tracking-widest rounded-full">
             <Building2 className="w-3.5 h-3.5" />
             <span>
               {currentLang === 'en'
@@ -45,7 +45,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
             </span>
           </div>
 
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#111111] dark:text-[#FFFFFF] tracking-tight">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-ink tracking-tight">
             {currentLang === 'en'
               ? 'Visit Our Training Campus'
               : currentLang === 'am'
@@ -53,7 +53,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
               : 'Mooraa Leenjii Tsara Tsion Daawwadhaa'}
           </h2>
 
-          <p className="text-sm sm:text-base text-[#444748] dark:text-[#CCCCCC] leading-relaxed">
+          <p className="text-sm sm:text-base text-body leading-relaxed">
             {currentLang === 'en'
               ? 'Located in Tsara Tsion, Burayu, Sheger City. Step into our state-of-the-art beauty training labs, live salon workstations, and modern classrooms.'
               : currentLang === 'am'
@@ -74,23 +74,23 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
             className="lg:col-span-5 flex flex-col justify-between space-y-4"
           >
             {/* Location Address Card */}
-            <div className="p-6 bg-white dark:bg-[#1A1A1A] border border-[#D4AF37]/30 shadow-md relative group hover:border-[#D4AF37] transition-all">
+            <div className="p-6 bg-tile border border-gold/30 shadow-md relative group hover:border-gold transition-all">
               <div className="flex items-start space-x-4">
-                <div className="p-3 bg-[#FFF8F0] dark:bg-[#262626] border border-[#D4AF37]/40 text-[#D4AF37] shrink-0">
+                <div className="p-3 bg-well border border-gold/40 text-gold-ink shrink-0">
                   <MapPin className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#A08000] dark:text-[#D4AF37]">
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-gold-ink ">
                     {currentLang === 'en' ? 'Official Address' : currentLang === 'am' ? 'ዋና አድራሻ' : 'Teessoo'}
                   </span>
-                  <h3 className="font-serif text-lg font-bold text-[#111111] dark:text-[#FFFFFF]">
+                  <h3 className="font-serif text-lg font-bold text-ink ">
                     {currentLang === 'en'
                       ? 'Tsara Tsion Campus'
                       : currentLang === 'am'
                       ? 'ፃራ ጽዮን ካምፓስ'
                       : 'Mooraa Tsara Tsion'}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#444748] dark:text-[#CCCCCC] leading-relaxed font-medium">
+                  <p className="text-xs sm:text-sm text-body leading-relaxed font-medium">
                     {currentLang === 'en'
                       ? instituteInfo.locationEn
                       : currentLang === 'am'
@@ -102,21 +102,21 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
             </div>
 
             {/* Phone & Hotline Card */}
-            <div className="p-6 bg-white dark:bg-[#1A1A1A] border border-[#D4AF37]/30 shadow-md relative group hover:border-[#D4AF37] transition-all">
+            <div className="p-6 bg-tile border border-gold/30 shadow-md relative group hover:border-gold transition-all">
               <div className="flex items-start space-x-4">
-                <div className="p-3 bg-[#FFF8F0] dark:bg-[#262626] border border-[#D4AF37]/40 text-[#D4AF37] shrink-0">
+                <div className="p-3 bg-well border border-gold/40 text-gold-ink shrink-0">
                   <Phone className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-[#A08000] dark:text-[#D4AF37]">
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-gold-ink ">
                     {currentLang === 'en' ? 'Admission Hotline' : currentLang === 'am' ? 'የአድሚሽን ስልክ' : 'Bilbila Galmee'}
                   </span>
-                  <h3 className="font-serif text-lg font-bold text-[#111111] dark:text-[#FFFFFF]">
-                    <a href={`tel:${instituteInfo.phonePrimary}`} className="hover:text-[#D4AF37] transition-colors">
+                  <h3 className="font-serif text-lg font-bold text-ink ">
+                    <a href={`tel:${instituteInfo.phonePrimary}`} className="hover:text-gold-ink transition-colors">
                       {instituteInfo.phonePrimary}
                     </a>
                   </h3>
-                  <p className="text-xs text-[#444748] dark:text-[#CCCCCC]">
+                  <p className="text-xs text-body ">
                     {currentLang === 'en'
                       ? 'Call or WhatsApp us for instant queries and program details.'
                       : currentLang === 'am'
@@ -128,19 +128,19 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
             </div>
 
             {/* Working Hours Card */}
-            <div className="p-4 bg-[#FFF8F0] dark:bg-[#222222] border-l-4 border-[#D4AF37] flex items-center justify-between text-xs">
-              <div className="flex items-center space-x-2 text-[#111111] dark:text-[#FFFFFF] font-semibold">
-                <Clock className="w-4 h-4 text-[#D4AF37]" />
+            <div className="p-4 bg-well border-l-4 border-gold flex items-center justify-between text-xs">
+              <div className="flex items-center space-x-2 text-ink font-semibold">
+                <Clock className="w-4 h-4 text-gold-ink" />
                 <span>{instituteInfo.workingHours}</span>
               </div>
-              <span className="text-[10px] uppercase bg-[#D4AF37] text-black px-2 py-0.5 font-bold">Open Today</span>
+              <span className="text-[10px] uppercase bg-gold text-black px-2 py-0.5 font-bold">Open Today</span>
             </div>
 
             {/* Quick Action Buttons */}
             <div className="grid grid-cols-2 gap-3 pt-2">
               <a
                 href={`tel:${instituteInfo.phonePrimary}`}
-                className="py-3 px-4 bg-[#111111] dark:bg-[#D4AF37] text-white dark:text-black text-xs font-bold uppercase tracking-wider text-center hover:bg-[#D4AF37] dark:hover:bg-white hover:text-black transition-colors shadow flex items-center justify-center space-x-1.5"
+                className="py-3 px-4 bg-[#111111] surface-dark dark:bg-gold text-white dark:text-black text-xs font-bold uppercase tracking-wider text-center hover:bg-gold dark:hover:bg-white hover:text-black transition-colors shadow flex items-center justify-center space-x-1.5"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Call Hotline</span>
@@ -150,9 +150,9 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
                 href={googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-3 px-4 border border-[#111111] dark:border-[#D4AF37] text-[#111111] dark:text-[#FFFFFF] hover:bg-[#111111] hover:text-white dark:hover:bg-[#D4AF37] dark:hover:text-black text-xs font-bold uppercase tracking-wider text-center transition-colors shadow flex items-center justify-center space-x-1.5"
+                className="py-3 px-4 border border-[#111111] dark:border-gold text-ink hover:bg-[#111111] hover:text-white dark:hover:bg-gold dark:hover:text-black text-xs font-bold uppercase tracking-wider text-center transition-colors shadow flex items-center justify-center space-x-1.5"
               >
-                <Navigation className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <Navigation className="w-3.5 h-3.5 text-gold-ink" />
                 <span>Directions</span>
               </a>
             </div>
@@ -164,12 +164,12 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-7 flex flex-col h-full min-h-[420px] bg-white dark:bg-[#1A1A1A] border border-[#D4AF37]/40 shadow-xl overflow-hidden relative group"
+            className="lg:col-span-7 flex flex-col h-full min-h-[420px] bg-tile border border-gold/40 shadow-xl overflow-hidden relative group"
           >
             {/* Map Top Bar */}
-            <div className="p-4 bg-[#111111] text-white flex items-center justify-between text-xs border-b border-[#D4AF37]/30">
+            <div className="p-4 bg-[#111111] surface-dark text-white flex items-center justify-between text-xs border-b border-gold/30">
               <div className="flex items-center space-x-2">
-                <MapPin className="w-4 h-4 text-[#D4AF37]" />
+                <MapPin className="w-4 h-4 text-gold-ink" />
                 <span className="font-bold tracking-wide">
                   Tsara Tsion, Burayu, Sheger City, Oromia, Ethiopia
                 </span>
@@ -178,7 +178,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
                 href={googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1 bg-[#D4AF37] text-black font-bold uppercase text-[10px] tracking-wider hover:bg-white transition-colors flex items-center space-x-1"
+                className="px-3 py-1 bg-gold text-black font-bold uppercase text-[10px] tracking-wider hover:bg-white transition-colors flex items-center space-x-1"
               >
                 <span>Full Map</span>
                 <ExternalLink className="w-3 h-3" />
@@ -201,7 +201,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
             </div>
 
             {/* Map Bottom Footer Note */}
-            <div className="p-3 bg-[#FFF8F0] dark:bg-[#222222] border-t border-[#D4AF37]/30 flex flex-col sm:flex-row items-center justify-between text-xs text-[#444748] dark:text-[#CCCCCC] gap-2">
+            <div className="p-3 bg-well border-t border-gold/30 flex flex-col sm:flex-row items-center justify-between text-xs text-body gap-2">
               <div className="flex items-center space-x-1.5">
                 <span>
                   {currentLang === 'en'
@@ -213,7 +213,7 @@ export const LocationSection: React.FC<LocationSectionProps> = ({
               </div>
               <button
                 onClick={onOpenContact}
-                className="text-xs font-bold uppercase text-[#111111] dark:text-[#D4AF37] hover:underline"
+                className="text-xs font-bold uppercase text-[#111111] dark:text-gold-ink hover:underline"
               >
                 {currentLang === 'en' ? 'Book Campus Visit →' : 'ካምፓሱን ይጎብኙ →'}
               </button>

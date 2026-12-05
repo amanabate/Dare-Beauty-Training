@@ -4,7 +4,7 @@ import { BrowserRouter } from 'react-router';
 import { App } from '@/App';
 import { ThemeProvider } from '@/components/shared/ThemeProvider';
 import { AdminChatWidget } from '@/components/dashboard/AdminChatWidget';
-import { InstallPrompt } from '@/components/pwa/InstallPrompt';
+import '@/components/pwa/pwaInstall'; // start listening for the browser's install signal early
 import { OfflineBanner } from '@/components/pwa/OfflineBanner';
 import { PwaUpdatePrompt } from '@/components/pwa/PwaUpdatePrompt';
 import './globals.css';
@@ -16,7 +16,6 @@ createRoot(document.getElementById('root')!).render(
         <App />
         <AdminChatWidget />
         <OfflineBanner />
-        <InstallPrompt />
         <PwaUpdatePrompt />
       </ThemeProvider>
     </BrowserRouter>

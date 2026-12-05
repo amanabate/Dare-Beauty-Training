@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { instituteInfo } from '../../data/instituteData';
+import { InstallAppButton } from '../pwa/InstallAppButton';
 
 const TikTokIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24">
@@ -83,18 +84,21 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const signInLabel = currentLang === 'en' ? 'Sign In' : currentLang === 'am' ? 'ይግቡ' : 'Seenaa';
   const contactLabel = currentLang === 'en' ? 'Contact' : currentLang === 'am' ? 'አድራሻ' : 'Nu Quunnamaa';
+  // The full desktop bar needs ~1120px in English and Amharic (shown from 1280px). Oromo labels are
+  // ~110px longer, so in Oromo it shows from 1440px with a wider header; below that, the menu button.
+  const wideNav = currentLang === 'om';
 
   // Shared language dropdown items JSX
   const LangDropdown = () => (
-    <div className="absolute right-0 mt-2 w-44 bg-[#FAFAFA] dark:bg-[#1A1A1E] border border-[#E9C349]/40 rounded-2xl shadow-2xl p-1.5 z-[60]">
+    <div className="absolute right-0 mt-2 w-44 bg-tile border border-gold/40 rounded-2xl shadow-2xl p-1.5 z-[60]">
       {LANGUAGES.map((lang) => (
         <button
           key={lang.code}
           onClick={() => { onChangeLang(lang.code); setLangDropdownOpen(false); }}
           className={`w-full px-3 py-2.5 text-left rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
             currentLang === lang.code
-              ? 'bg-[#E9C349] text-black'
-              : 'text-[#111111] dark:text-white hover:bg-[#E9C349]/10'
+              ? 'bg-gold text-black'
+              : 'text-ink hover:bg-gold/10'
           }`}
         >
           <span>{lang.native}</span>
@@ -108,36 +112,41 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-[#FDF8F8]/97 dark:bg-[#0B0B0B]/97 backdrop-blur-md shadow-md'
-          : 'bg-[#FDF8F8]/95 dark:bg-[#0B0B0B]/95 backdrop-blur-sm'
-      } border-b border-[#E5E2E1] dark:border-[#262626]`}
+          ? 'bg-section/97 backdrop-blur-md shadow-md'
+          : 'bg-section/95 backdrop-blur-sm'
+      } border-b border-line `}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className={`${wideNav ? 'max-w-[1440px]' : 'max-w-7xl'} mx-auto px-3 min-[340px]:px-4 sm:px-6 lg:px-8`}>
         <div className={`flex items-center justify-between transition-all duration-300 ${isScrolled ? 'py-2' : 'py-3'}`}>
 
           {/* Logo */}
-          <a href="#home" className="flex items-center gap-2.5 group focus:outline-none shrink-0">
+          <a href="#home" className="flex items-center gap-2 sm:gap-2.5 group focus:outline-none min-w-0">
             <img
               src="/images/dareLogo.jpeg"
               alt="Dare Institute Logo"
-              className="w-9 h-9 rounded-full object-cover border border-[#D4AF37]/50 shadow group-hover:border-[#D4AF37] transition-all"
+              className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full object-cover border border-gold/50 shadow group-hover:border-gold transition-all"
             />
-            <div className="flex flex-col">
-              <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#111111] dark:text-white group-hover:text-[#D4AF37] transition-colors">
+            {/* Wordmark. Phones: a compact lockup, the name over a short letter-spaced tagline of the
+                same width. Tablet and up: the full tagline. */}
+            <div className="flex flex-col min-w-0">
+              <span className="font-serif text-[14px] min-[380px]:text-[17px] sm:text-2xl leading-none sm:leading-tight font-bold tracking-tight truncate text-ink group-hover:text-gold-ink transition-colors">
                 Dare Institute
               </span>
-              <span className="text-[9px] tracking-widest text-[#A08000] dark:text-[#D4AF37] uppercase font-semibold font-mono leading-tight">
+              <span className="sm:hidden mt-[3px] font-sans text-[7px] min-[380px]:text-[7.5px] leading-none uppercase font-semibold tracking-[0.12em] min-[380px]:tracking-[0.18em] text-gold-ink truncate">
+                {currentLang === 'en' ? 'Beauty Training' : currentLang === 'am' ? 'የውበት ማሰልጠኛ' : 'Leenjii Miidhaginaa'}
+              </span>
+              <span className="hidden sm:block text-[9px] tracking-widest text-gold-ink uppercase font-semibold font-mono leading-tight truncate">
                 {currentLang === 'en' ? 'Beauty Training Institute' : currentLang === 'am' ? 'ደሬ የውበት ማሰልጠኛ ተቋም' : 'Dhaabbata Leenjii Miidhaginaa'}
               </span>
             </div>
           </a>
 
           {/* Desktop nav links */}
-          <nav className="hidden lg:block">
-            <ul className="flex space-x-5 text-[11px] tracking-wider uppercase font-semibold text-[#444748] dark:text-[#CCCCCC]">
+          <nav className={`hidden ${wideNav ? 'min-[1440px]:block' : 'xl:block'}`}>
+            <ul className="flex gap-4 2xl:gap-5 whitespace-nowrap text-[11px] tracking-wider uppercase font-semibold text-body ">
               {navLinks.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="hover:text-[#111111] dark:hover:text-white border-b-2 border-transparent hover:border-[#D4AF37] pb-0.5 transition-all">
+                  <a href={link.href} className="hover:text-ink border-b-2 border-transparent hover:border-gold pb-0.5 transition-all">
                     {link.label}
                   </a>
                 </li>
@@ -146,12 +155,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Desktop controls */}
-          <div className="hidden lg:flex items-center space-x-2">
+          <div className={`hidden ${wideNav ? 'min-[1440px]:flex' : 'xl:flex'} items-center gap-2 shrink-0 [&_a]:whitespace-nowrap [&_button]:whitespace-nowrap`}>
             {/* Theme */}
             <button
               type="button"
               onClick={() => onChangeTheme(themeMode === 'light' ? 'dark' : 'light')}
-              className="p-1.5 rounded-lg bg-black/5 dark:bg-white/10 border border-[#E9C349]/40 text-[#E9C349] hover:bg-[#E9C349] hover:text-black transition-all"
+              className="p-1.5 rounded-lg bg-black/5 dark:bg-white/10 border border-gold/40 text-gold-ink hover:bg-gold hover:text-black transition-all"
               aria-label="Toggle Theme"
             >
               {themeMode === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
@@ -162,7 +171,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => setLangDropdownOpen((v) => !v)}
-                className="p-1.5 rounded-lg bg-black/5 dark:bg-white/10 border border-[#E9C349]/40 text-[#E9C349] hover:bg-[#E9C349] hover:text-black transition-all"
+                className="p-1.5 rounded-lg bg-black/5 dark:bg-white/10 border border-gold/40 text-gold-ink hover:bg-gold hover:text-black transition-all"
                 aria-label="Language"
               >
                 <Globe className="w-3.5 h-3.5" />
@@ -170,10 +179,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               {langDropdownOpen && <LangDropdown />}
             </div>
 
+            <InstallAppButton currentLang={currentLang} />
+
             {/* Contact */}
             <button
               onClick={onOpenContact}
-              className="px-3 py-1.5 text-[11px] uppercase tracking-wider font-semibold border border-[#D4AF37] text-[#111111] dark:text-white hover:bg-[#FFF8F0] dark:hover:bg-[#171717] transition-colors"
+              className="px-3 py-1.5 text-[11px] uppercase tracking-wider font-semibold border border-gold text-ink hover:bg-tile transition-colors"
             >
               {contactLabel}
             </button>
@@ -183,44 +194,44 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div ref={userRef} className="relative">
                 <button
                   onClick={() => setUserDropdownOpen((v) => !v)}
-                  className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-[#111111] dark:bg-[#1A1A1E] text-white border border-[#E9C349]/50 hover:border-[#E9C349] transition-all"
+                  className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-[#111111] surface-dark dark:bg-[#1A1A1E] text-white border border-gold/50 hover:border-gold transition-all"
                 >
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#D4AF37] to-[#F5D468] text-black font-bold text-[10px] flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-gold to-gold-light text-black font-bold text-[10px] flex items-center justify-center shrink-0">
                     {user.avatarUrl
                       ? <img src={user.avatarUrl} alt={user.fullName} className="w-full h-full rounded-full object-cover" />
                       : user.fullName.charAt(0).toUpperCase()}
                   </div>
                   <div className="text-left hidden sm:block">
-                    <div className="text-xs font-bold leading-none text-[#E9C349] truncate max-w-[100px]">{user.fullName}</div>
+                    <div className="text-xs font-bold leading-none text-gold-ink truncate max-w-[100px]">{user.fullName}</div>
                     <div className="text-[9px] font-mono text-gray-400 mt-0.5 uppercase">{user.role}</div>
                   </div>
                   <ChevronDown className="w-3 h-3 text-gray-400" />
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-52 bg-[#FAFAFA] dark:bg-[#161619] border border-[#E9C349]/40 rounded-2xl shadow-2xl p-2 z-50 text-xs">
+                  <div className="absolute right-0 mt-2 w-52 bg-tile border border-gold/40 rounded-2xl shadow-2xl p-2 z-50 text-xs">
                     <div className="px-3 py-2 border-b border-white/10 mb-1">
-                      <p className="font-bold text-[#111111] dark:text-white truncate">{user.fullName}</p>
-                      <p className="text-[10px] text-gray-500 truncate">{user.email}</p>
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#E9C349]/20 text-[#D4AF37] text-[9px] font-mono font-bold uppercase">
+                      <p className="font-bold text-ink truncate">{user.fullName}</p>
+                      <p className="text-[10px] text-[var(--text-muted)] truncate">{user.email}</p>
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-gold/20 text-gold-ink text-[9px] font-mono font-bold uppercase">
                         {user.role} Account
                       </span>
                     </div>
                     {user.programEnrolled && (
-                      <div className="px-3 py-1.5 text-[10px] text-gray-500 font-mono">
-                        Program: <span className="text-[#D4AF37] font-semibold">{user.programEnrolled}</span>
+                      <div className="px-3 py-1.5 text-[10px] text-[var(--text-muted)] font-mono">
+                        Program: <span className="text-gold-ink font-semibold">{user.programEnrolled}</span>
                       </div>
                     )}
                     <button
                       onClick={() => { setUserDropdownOpen(false); navigate(dashboardHref); }}
-                      className="w-full mt-1 px-3 py-2 text-left rounded-xl hover:bg-[#E9C349]/10 text-[#D4AF37] font-semibold flex items-center space-x-2 transition-all border-t border-white/10"
+                      className="w-full mt-1 px-3 py-2 text-left rounded-xl hover:bg-gold/10 text-gold-ink font-semibold flex items-center space-x-2 transition-all border-t border-white/10"
                     >
                       <DashboardIcon className="w-4 h-4" />
                       <span>{dashboardLabel}</span>
                     </button>
                     <button
                       onClick={() => { setUserDropdownOpen(false); onSignOut(); }}
-                      className="w-full mt-1 px-3 py-2 text-left rounded-xl hover:bg-red-500/10 text-red-500 font-semibold flex items-center space-x-2 transition-all"
+                      className="w-full mt-1 px-3 py-2 text-left rounded-xl hover:bg-red-500/10 text-danger font-semibold flex items-center space-x-2 transition-all"
                     >
                       <LogOut className="w-4 h-4" />
                       <span>Sign Out</span>
@@ -231,20 +242,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             ) : (
               <button
                 onClick={() => navigate('/auth/signin')}
-                className="px-3 py-1.5 text-[11px] uppercase tracking-wider font-semibold text-[#111111] dark:text-white hover:text-[#D4AF37] transition-colors flex items-center space-x-1"
+                className="px-3 py-1.5 text-[11px] uppercase tracking-wider font-semibold text-ink hover:text-gold-ink transition-colors flex items-center space-x-1"
               >
-                <LogIn className="w-3.5 h-3.5 text-[#E9C349]" />
+                <LogIn className="w-3.5 h-3.5 text-gold-ink" />
                 <span>{signInLabel}</span>
               </button>
             )}
           </div>
 
           {/* Mobile toggle */}
-          <div className="flex lg:hidden items-center space-x-2">
+          <div className={`flex ${wideNav ? 'min-[1440px]:hidden' : 'xl:hidden'} items-center gap-1.5 min-[380px]:gap-2 shrink-0`}>
+            <InstallAppButton currentLang={currentLang} compact />
+            {/* Below 360px this moves into the ☰ menu, so the brand name keeps its room. */}
             <button
               type="button"
               onClick={() => onChangeTheme(themeMode === 'light' ? 'dark' : 'light')}
-              className="p-1.5 rounded-lg border border-[#E9C349]/40 text-[#E9C349] hover:bg-[#E9C349] hover:text-black transition-all"
+              className="hidden min-[360px]:inline-flex p-1.5 rounded-lg border border-gold/40 text-gold-ink hover:bg-gold hover:text-black transition-all"
               aria-label="Toggle Theme"
             >
               {themeMode === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
@@ -255,7 +268,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => setLangDropdownOpen((v) => !v)}
-                className="p-1.5 rounded-lg border border-[#E9C349]/40 text-[#E9C349] hover:bg-[#E9C349] hover:text-black transition-all"
+                className="p-1.5 rounded-lg border border-gold/40 text-gold-ink hover:bg-gold hover:text-black transition-all"
                 aria-label="Language"
               >
                 <Globe className="w-4 h-4" />
@@ -265,7 +278,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="p-2 text-[#111111] dark:text-white hover:text-[#D4AF37]"
+              className="p-2 text-ink hover:text-gold-ink"
               aria-label="Toggle Menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -276,15 +289,15 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#FDF8F8] dark:bg-[#171717] border-t border-[#D4AF37]/20 px-4 pt-3 pb-6 space-y-4 shadow-xl">
+        <div className={`${wideNav ? 'min-[1440px]:hidden' : 'xl:hidden'} bg-tile border-t border-gold/20 px-4 pt-3 pb-6 space-y-4 shadow-xl md:absolute md:right-6 md:top-full md:mt-2 md:w-80 md:rounded-2xl md:border md:border-gold/30 md:pb-4 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto`}>
           <nav>
-            <ul className="flex flex-col space-y-2 text-sm tracking-wider uppercase font-semibold text-[#111111] dark:text-white">
+            <ul className="flex flex-col space-y-2 text-sm tracking-wider uppercase font-semibold text-ink ">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block py-1.5 hover:text-[#A08000] dark:hover:text-[#D4AF37] transition-colors border-l-2 border-transparent hover:border-[#D4AF37] pl-2"
+                    className="block py-1.5 hover:text-gold-ink transition-colors border-l-2 border-transparent hover:border-gold pl-2"
                   >
                     {link.label}
                   </a>
@@ -293,31 +306,44 @@ export const Navbar: React.FC<NavbarProps> = ({
             </ul>
           </nav>
 
-          <div className="pt-3 border-t border-[#D4AF37]/30 flex flex-col space-y-3">
+          <div className="pt-3 border-t border-gold/30 flex flex-col space-y-3">
+            {/* Theme toggle for the narrowest phones, where it doesn't fit in the header */}
+            <button
+              type="button"
+              onClick={() => onChangeTheme(themeMode === 'light' ? 'dark' : 'light')}
+              className="min-[360px]:hidden w-full py-2.5 text-xs uppercase tracking-wider font-semibold border border-gold/40 text-ink hover:bg-gold hover:text-black transition-colors flex items-center justify-center space-x-2 rounded-xl"
+            >
+              {themeMode === 'light' ? <Moon className="w-4 h-4 text-gold-ink" aria-hidden /> : <Sun className="w-4 h-4 text-gold-ink" aria-hidden />}
+              <span>
+                {themeMode === 'light'
+                  ? (currentLang === 'en' ? 'Dark mode' : currentLang === 'am' ? 'ጨለማ ገጽታ' : 'Haala dukkanaa')
+                  : (currentLang === 'en' ? 'Light mode' : currentLang === 'am' ? 'ብሩህ ገጽታ' : 'Haala ifaa')}
+              </span>
+            </button>
             <a
               href={instituteInfo.socialLinks.tiktok}
               target="_blank" rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-2.5 text-xs uppercase tracking-wider font-semibold bg-[#E9C349]/15 border border-[#E9C349] text-[#E9C349] hover:bg-[#E9C349] hover:text-black transition-colors flex items-center justify-center space-x-2 rounded-xl"
+              className="w-full py-2.5 text-xs uppercase tracking-wider font-semibold bg-gold/15 border border-gold text-gold-ink hover:bg-gold hover:text-black transition-colors flex items-center justify-center space-x-2 rounded-xl"
             >
               <TikTokIcon className="w-4 h-4" />
               <span>TikTok @dere295</span>
             </a>
 
             {user ? (
-              <div className="bg-black/5 dark:bg-white/5 p-3 rounded-2xl border border-[#E9C349]/30 space-y-2">
+              <div className="bg-black/5 dark:bg-white/5 p-3 rounded-2xl border border-gold/30 space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-bold text-xs text-[#E9C349]">{user.fullName}</p>
-                    <p className="text-[10px] text-gray-500 font-mono">{user.email} · {user.role}</p>
+                    <p className="font-bold text-xs text-gold-ink">{user.fullName}</p>
+                    <p className="text-[10px] text-[var(--text-muted)] font-mono">{user.email} · {user.role}</p>
                   </div>
-                  <button onClick={() => { setMobileMenuOpen(false); onSignOut(); }} className="p-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500/20">
+                  <button onClick={() => { setMobileMenuOpen(false); onSignOut(); }} className="p-2 rounded-xl bg-red-500/10 text-danger hover:bg-red-500/20">
                     <LogOut className="w-4 h-4" />
                   </button>
                 </div>
                 <button
                   onClick={() => { setMobileMenuOpen(false); navigate(dashboardHref); }}
-                  className="w-full py-2 text-xs uppercase tracking-wider font-semibold bg-[#E9C349]/15 border border-[#E9C349] text-[#E9C349] hover:bg-[#E9C349] hover:text-black transition-colors flex items-center justify-center space-x-2 rounded-xl"
+                  className="w-full py-2 text-xs uppercase tracking-wider font-semibold bg-gold/15 border border-gold text-gold-ink hover:bg-gold hover:text-black transition-colors flex items-center justify-center space-x-2 rounded-xl"
                 >
                   <DashboardIcon className="w-3.5 h-3.5" />
                   <span>{dashboardLabel}</span>
@@ -326,16 +352,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             ) : (
               <button
                 onClick={() => { setMobileMenuOpen(false); navigate('/auth/signin'); }}
-                className="w-full py-2.5 text-xs uppercase tracking-wider font-semibold border border-[#E9C349] text-[#111111] dark:text-white hover:bg-[#E9C349] hover:text-black transition-all flex items-center justify-center space-x-1.5 rounded-xl"
+                className="w-full py-2.5 text-xs uppercase tracking-wider font-semibold border border-gold text-ink hover:bg-gold hover:text-black transition-all flex items-center justify-center space-x-1.5 rounded-xl"
               >
-                <LogIn className="w-3.5 h-3.5 text-[#E9C349]" />
+                <LogIn className="w-3.5 h-3.5 text-gold-ink" />
                 <span>{signInLabel}</span>
               </button>
             )}
 
             <button
               onClick={() => { setMobileMenuOpen(false); onOpenContact(); }}
-              className="w-full py-2.5 text-xs uppercase tracking-wider font-semibold border border-[#D4AF37] text-[#111111] dark:text-white hover:bg-[#FFF8F0] dark:hover:bg-[#222222] transition-colors text-center"
+              className="w-full py-2.5 text-xs uppercase tracking-wider font-semibold border border-gold text-ink hover:bg-well transition-colors text-center"
             >
               {currentLang === 'en' ? 'Contact Us' : currentLang === 'am' ? 'አድራሻና ስልክ' : 'Nu Quunnamaa'}
             </button>

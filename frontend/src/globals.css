@@ -13,6 +13,49 @@
   --color-gold: #E9C349;
   --color-gold-light: #f5d468;
   --color-gold-dark: #c49f27;
+
+  /* Install App button: arrow drops into the tray; a soft gold halo pulses. */
+  --animate-dl-arrow: dl-arrow 1.6s ease-in-out infinite;
+  --animate-dl-halo: dl-halo 2.4s ease-out infinite;
+
+  @keyframes dl-arrow {
+    0%   { transform: translateY(-3px); opacity: 0; }
+    25%  { opacity: 1; }
+    60%  { transform: translateY(1px); opacity: 1; }
+    100% { transform: translateY(1px); opacity: 0; }
+  }
+  /* Indeterminate progress ring (Material / Play Store style): rotates while the arc grows and shrinks. */
+  --animate-ring-rotate: ring-rotate 1.4s linear infinite;
+  --animate-ring-dash: ring-dash 1.4s ease-in-out infinite;
+
+  @keyframes ring-rotate {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes ring-dash {
+    0%   { stroke-dasharray: 1 60;  stroke-dashoffset: 0; }
+    50%  { stroke-dasharray: 34 60; stroke-dashoffset: -10; }
+    100% { stroke-dasharray: 34 60; stroke-dashoffset: -49; }
+  }
+  @keyframes dl-halo {
+    0%   { box-shadow: 0 0 0 0 rgba(233, 195, 73, 0.55); }
+    70%  { box-shadow: 0 0 0 8px rgba(233, 195, 73, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(233, 195, 73, 0); }
+  }
+}
+
+/* Semantic colours that follow the active theme (design system tokens). */
+@theme inline {
+  --color-gold-ink: var(--gold-ink);
+  --color-ink: var(--text-primary);
+  --color-body: var(--landing-body);
+  --color-section: var(--landing-section);
+  --color-tile: var(--landing-tile);
+  --color-well: var(--landing-well);
+  --color-line: var(--landing-line);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+  --color-info: var(--status-info);
 }
 
 :root, html[data-theme="dark"] {
@@ -26,7 +69,7 @@
 
   --text-primary: #ffffff;
   --text-secondary: #9ca3af;
-  --text-muted: #6b7280;
+  --text-muted: #8b919c;
   --text-faint: #4b5563;
 
   --border-subtle: rgba(255, 255, 255, 0.05);
@@ -41,6 +84,17 @@
   --accent-gold: #E9C349;
   --accent-gold-glow: 0 0 24px rgba(233, 195, 73, 0.35);
   --accent-gold-gradient: linear-gradient(135deg, #f5d468 0%, #E9C349 50%, #c49f27 100%);
+
+  --gold-ink: #E9C349;
+  --landing-section: #0B0B0B;
+  --landing-tile: #171717;
+  --landing-well: #222222;
+  --landing-line: #262626;
+  --landing-body: #CCCCCC;
+  --status-success: #00d492;
+  --status-warning: #ffb900;
+  --status-danger: #ff6467;
+  --status-info: #51a2ff;
 }
 
 html[data-theme="navy"] {
@@ -54,7 +108,7 @@ html[data-theme="navy"] {
 
   --text-primary: #ffffff;
   --text-secondary: #9ca3af;
-  --text-muted: #6b7280;
+  --text-muted: #8b919c;
   --text-faint: #4b5563;
 
   --border-subtle: rgba(255, 255, 255, 0.05);
@@ -63,6 +117,17 @@ html[data-theme="navy"] {
 
   --overlay-modal-bg: rgba(2, 6, 18, 0.85);
   --scrollbar-thumb: rgba(233, 195, 73, 0.25);
+
+  --gold-ink: #E9C349;
+  --landing-section: #040914;
+  --landing-tile: #0b1530;
+  --landing-well: #12204a;
+  --landing-line: #1a2547;
+  --landing-body: #CCCCCC;
+  --status-success: #00d492;
+  --status-warning: #ffb900;
+  --status-danger: #ff6467;
+  --status-info: #51a2ff;
 }
 
 html[data-theme="forest"] {
@@ -76,7 +141,7 @@ html[data-theme="forest"] {
 
   --text-primary: #ffffff;
   --text-secondary: #9ca3af;
-  --text-muted: #6b7280;
+  --text-muted: #8b919c;
   --text-faint: #4b5563;
 
   --border-subtle: rgba(255, 255, 255, 0.05);
@@ -85,6 +150,17 @@ html[data-theme="forest"] {
 
   --overlay-modal-bg: rgba(2, 10, 5, 0.85);
   --scrollbar-thumb: rgba(233, 195, 73, 0.25);
+
+  --gold-ink: #E9C349;
+  --landing-section: #050b07;
+  --landing-tile: #0b1e0f;
+  --landing-well: #12301a;
+  --landing-line: #1a3321;
+  --landing-body: #CCCCCC;
+  --status-success: #00d492;
+  --status-warning: #ffb900;
+  --status-danger: #ff6467;
+  --status-info: #51a2ff;
 }
 
 html[data-theme="light"] {
@@ -98,7 +174,7 @@ html[data-theme="light"] {
 
   --text-primary: #111111;
   --text-secondary: #4b5563;
-  --text-muted: #6b7280;
+  --text-muted: #5b6270;
   --text-faint: #9ca3af;
 
   --border-subtle: rgba(0, 0, 0, 0.06);
@@ -107,10 +183,24 @@ html[data-theme="light"] {
 
   --overlay-modal-bg: rgba(0, 0, 0, 0.60);
   --scrollbar-thumb: rgba(212, 175, 55, 0.40);
+
+  --gold-ink: #7A5F00;
+  --landing-section: #FDF8F8;
+  --landing-tile: #FFFFFF;
+  --landing-well: #FFF8F0;
+  --landing-line: #E5E2E1;
+  --landing-body: #444748;
+  --status-success: #006045;
+  --status-warning: #a63f00;
+  --status-danger: #c10007;
+  --status-info: #1447e6;
 }
 
 @layer base {
   body {
+    /* Entrance animations start some elements off-screen; clip (not hidden) so the
+       page never scrolls sideways on phones and sticky positioning still works. */
+    overflow-x: clip;
     font-family: var(--font-sans);
     background-color: var(--bg-base);
     color: var(--text-primary);
@@ -159,9 +249,28 @@ html[data-theme="light"] {
   min-width: 44px;
 }
 
-/* Focus ring */
+/* Surfaces that stay dark in every theme (footer, toasts, image panels):
+   gold text keeps the bright gold there. */
+.surface-dark {
+  --gold-ink: #E9C349;
+  --status-success: #00d492;
+  --status-warning: #ffb900;
+  --status-danger: #ff6467;
+  --status-info: #51a2ff;
+}
+
+/* Surfaces that stay white in every theme (printable transcript, certificate). */
+.surface-light {
+  --gold-ink: #7A5F00;
+  --status-success: #006045;
+  --status-warning: #a63f00;
+  --status-danger: #c10007;
+  --status-info: #1447e6;
+}
+
+/* Focus ring: gold-ink passes 3:1 in every theme (bright gold fails on light). */
 *:focus-visible {
-  outline: 2px solid #E9C349;
+  outline: 2px solid var(--gold-ink);
   outline-offset: 2px;
 }
 

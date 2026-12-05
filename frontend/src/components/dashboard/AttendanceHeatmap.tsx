@@ -233,7 +233,7 @@ const DOW_LABELS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 // ─── Status helpers ───────────────────────────────────────────────────────────
 
 const STATUS_CELL_CLASS: Record<AttendanceRecord['status'], string> = {
-  excellent: 'bg-emerald-400 ring-2 ring-[#E9C349] shadow-[0_0_8px_rgba(233,195,73,0.55)]',
+  excellent: 'bg-emerald-400 ring-2 ring-gold shadow-[0_0_8px_rgba(233,195,73,0.55)]',
   present:   'bg-emerald-600 hover:bg-emerald-500',
   late:      'bg-amber-400 hover:bg-amber-300',
   absent:    'bg-red-500 hover:bg-red-400',
@@ -243,12 +243,12 @@ const STATUS_CELL_CLASS: Record<AttendanceRecord['status'], string> = {
 };
 
 const STATUS_BADGE: Record<AttendanceRecord['status'], string> = {
-  excellent: 'bg-emerald-500/20 text-emerald-300 border border-[#E9C349]',
-  present:   'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30',
-  late:      'bg-amber-500/20  text-amber-300  border border-amber-500/30',
-  absent:    'bg-red-500/20    text-red-400    border border-red-500/30',
-  excused:   'bg-blue-500/20   text-blue-300   border border-blue-500/30',
-  holiday:   'bg-sky-500/20    text-sky-300    border border-sky-500/30',
+  excellent: 'bg-emerald-500/20 text-success border border-gold',
+  present:   'bg-emerald-500/20 text-success border border-emerald-500/30',
+  late:      'bg-amber-500/20  text-warning  border border-amber-500/30',
+  absent:    'bg-red-500/20    text-danger    border border-red-500/30',
+  excused:   'bg-blue-500/20   text-info   border border-blue-500/30',
+  holiday:   'bg-sky-500/20    text-info    border border-sky-500/30',
   no_class:  'bg-[var(--bg-glass)] text-[var(--text-muted)] border border-[var(--border-subtle)]',
 };
 
@@ -352,7 +352,7 @@ function CellEditPopover({ dateStr, record, anchorRef, onClose, onSave }: CellPo
     <div
       ref={popRef}
       className="absolute z-50 bottom-full mb-2 left-1/2 -translate-x-1/2 w-48 p-3 rounded-2xl
-        bg-[var(--bg-surface)] border border-[#E9C349]/50 shadow-2xl text-xs space-y-2"
+        bg-[var(--bg-surface)] border border-gold/50 shadow-2xl text-xs space-y-2"
     >
       <div className="font-mono font-bold text-[var(--text-primary)] border-b border-[var(--border-default)] pb-1.5 text-[11px]">
         {dateStr}
@@ -363,7 +363,7 @@ function CellEditPopover({ dateStr, record, anchorRef, onClose, onSave }: CellPo
             key={s}
             onClick={() => setChosen(s)}
             className={`w-full px-2 py-1.5 rounded-xl text-left flex items-center space-x-2 transition-all text-[11px] font-semibold
-              ${chosen === s ? 'bg-[#E9C349] text-black' : 'hover:bg-[var(--bg-panel)] text-[var(--text-primary)]'}`}
+              ${chosen === s ? 'bg-gold text-black' : 'hover:bg-[var(--bg-panel)] text-[var(--text-primary)]'}`}
           >
             <span>{STATUS_EMOJI[s]}</span>
             <span className="capitalize">{s}</span>
@@ -373,7 +373,7 @@ function CellEditPopover({ dateStr, record, anchorRef, onClose, onSave }: CellPo
       <div className="flex gap-2 pt-1 border-t border-[var(--border-default)]">
         <button
           onClick={() => { onSave(dateStr, chosen); onClose(); }}
-          className="flex-1 py-1.5 rounded-xl bg-[#E9C349] text-black font-bold text-[10px] hover:brightness-110"
+          className="flex-1 py-1.5 rounded-xl bg-gold text-black font-bold text-[10px] hover:brightness-110"
         >
           Save
         </button>
@@ -606,12 +606,12 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
   // ── Metric cards data ─────────────────────────────────────────────────────────
   const metricCards = [
     { label: t.totalClasses, value: String(metrics.totalClasses), color: 'text-[var(--text-primary)]', border: 'border-[var(--border-default)]' },
-    { label: t.presentDays,  value: String(metrics.present),      color: 'text-emerald-400',            border: 'border-emerald-500/30' },
-    { label: t.lateDays,     value: String(metrics.late),         color: 'text-amber-400',              border: 'border-amber-500/30' },
-    { label: t.absentDays,   value: String(metrics.absent),       color: 'text-red-400',                border: 'border-red-500/30' },
-    { label: t.excusedDays,  value: String(metrics.excused),      color: 'text-blue-400',               border: 'border-blue-500/30' },
-    { label: t.attendanceRate, value: `${metrics.rate}%`,         color: 'text-[#E9C349]',              border: 'border-[#E9C349]/40' },
-    { label: t.currentStreak, value: `🔥 ${metrics.streak}`,      color: 'text-amber-400',              border: 'border-amber-500/30' },
+    { label: t.presentDays,  value: String(metrics.present),      color: 'text-success',            border: 'border-emerald-500/30' },
+    { label: t.lateDays,     value: String(metrics.late),         color: 'text-warning',              border: 'border-amber-500/30' },
+    { label: t.absentDays,   value: String(metrics.absent),       color: 'text-danger',                border: 'border-red-500/30' },
+    { label: t.excusedDays,  value: String(metrics.excused),      color: 'text-info',               border: 'border-blue-500/30' },
+    { label: t.attendanceRate, value: `${metrics.rate}%`,         color: 'text-gold-ink',              border: 'border-gold/40' },
+    { label: t.currentStreak, value: `🔥 ${metrics.streak}`,      color: 'text-warning',              border: 'border-amber-500/30' },
   ];
 
   const viewLabel = activeMonth === -1
@@ -626,7 +626,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[var(--border-default)]">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-1 rounded-full bg-[#E9C349]/20 text-[#E9C349] text-[10px] font-mono font-bold border border-[#E9C349]/30 flex items-center gap-1">
+            <span className="px-2.5 py-1 rounded-full bg-gold/20 text-gold-ink text-[10px] font-mono font-bold border border-gold/30 flex items-center gap-1">
               {t.title}
             </span>
           </div>
@@ -638,13 +638,13 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
           <div className="flex rounded-xl overflow-hidden border border-[var(--border-default)] text-xs">
             <button
               onClick={() => setViewMode('heatmap')}
-              className={`px-3 py-1.5 font-semibold transition-all ${viewMode === 'heatmap' ? 'bg-[#E9C349] text-black' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel)]'}`}
+              className={`px-3 py-1.5 font-semibold transition-all ${viewMode === 'heatmap' ? 'bg-gold text-black' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel)]'}`}
             >
               <CalendarCheck className="w-3.5 h-3.5 inline mr-1" />{t.viewGrid}
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 font-semibold transition-all ${viewMode === 'table' ? 'bg-[#E9C349] text-black' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel)]'}`}
+              className={`px-3 py-1.5 font-semibold transition-all ${viewMode === 'table' ? 'bg-gold text-black' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel)]'}`}
             >
               <FileSpreadsheet className="w-3.5 h-3.5 inline mr-1" />{t.viewTable}
             </button>
@@ -665,19 +665,19 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
       <div className="mt-5 p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <img src={currentStudent.avatar} alt={currentStudent.studentName}
-            className="w-12 h-12 rounded-xl object-cover border-2 border-[#E9C349] shrink-0" />
+            className="w-12 h-12 rounded-xl object-cover border-2 border-gold shrink-0" />
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-bold text-[var(--text-primary)] text-sm">{currentStudent.studentName}</span>
               {currentStudent.amharicName && (
-                <span className="text-xs text-[#E9C349] font-serif">({currentStudent.amharicName})</span>
+                <span className="text-xs text-gold-ink font-serif">({currentStudent.amharicName})</span>
               )}
               <span className="px-2 py-0.5 rounded-full bg-[var(--bg-glass)] border border-[var(--border-default)] text-[10px] font-mono text-[var(--text-muted)]">
                 {currentStudent.studentId}
               </span>
             </div>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5">{currentStudent.program}</p>
-            <p className="text-[11px] text-[#E9C349] font-mono">{currentStudent.shift}</p>
+            <p className="text-[11px] text-gold-ink font-mono">{currentStudent.shift}</p>
           </div>
         </div>
 
@@ -685,7 +685,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
         {canEdit && (
           <button
             onClick={() => setRosterOpen(v => !v)}
-            className="px-3.5 py-2 rounded-xl border border-[var(--border-default)] text-xs font-semibold flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#E9C349]/50 transition-all"
+            className="px-3.5 py-2 rounded-xl border border-[var(--border-default)] text-xs font-semibold flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-gold/50 transition-all"
           >
             <Users className="w-4 h-4" />
             {t.roster}
@@ -705,7 +705,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder-[var(--text-faint)] outline-none focus:border-[#E9C349]"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-gold"
               />
             </div>
             <select
@@ -731,7 +731,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
               return (
                 <div key={s.studentId}
                   onClick={() => { handleSelectStudent(s.studentId); setRosterOpen(false); }}
-                  className={`py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-[var(--bg-glass)] px-2 rounded-xl transition-all ${isActive ? 'bg-[#E9C349]/10 border-l-2 border-[#E9C349]' : ''}`}
+                  className={`py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-[var(--bg-glass)] px-2 rounded-xl transition-all ${isActive ? 'bg-gold/10 border-l-2 border-gold' : ''}`}
                 >
                   <div className="flex items-center gap-3">
                     <img src={s.avatar} alt={s.studentName} className="w-9 h-9 rounded-xl object-cover border border-[var(--border-default)]" />
@@ -741,7 +741,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className={`text-sm font-mono font-bold ${Number(sMetrics.rate) >= 75 ? 'text-emerald-400' : 'text-red-400'}`}>
+                    <div className={`text-sm font-mono font-bold ${Number(sMetrics.rate) >= 75 ? 'text-success' : 'text-danger'}`}>
                       {sMetrics.rate}%
                     </div>
                     <div className="text-[10px] text-[var(--text-muted)]">
@@ -864,7 +864,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                             className={`relative rounded-sm cursor-pointer transition-all
                               ${STATUS_CELL_CLASS[rec.status]}
                               ${isHovered ? 'ring-2 ring-white/80 z-10 scale-125' : 'hover:scale-110'}
-                              ${isEditing ? 'ring-2 ring-[#E9C349] z-30 scale-125' : ''}
+                              ${isEditing ? 'ring-2 ring-gold z-30 scale-125' : ''}
                             `}
                             style={{ width: '16px', height: '16px', flexShrink: 0 }}
                             onMouseEnter={() => setHoveredDate(dateStr)}
@@ -879,7 +879,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                             {/* Hover tooltip */}
                             {isHovered && !isEditing && (
                               <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-56 p-2.5 rounded-2xl
-                                bg-[var(--bg-surface)] border border-[#E9C349]/50 shadow-2xl z-50 pointer-events-none text-[11px] space-y-1.5">
+                                bg-[var(--bg-surface)] border border-gold/50 shadow-2xl z-50 pointer-events-none text-[11px] space-y-1.5">
                                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-1">
                                   <span className="font-mono font-bold text-[var(--text-primary)]">{dateStr}</span>
                                   <StatusBadge status={rec.status} />
@@ -888,14 +888,14 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                                   <div className="space-y-1 text-[var(--text-secondary)]">
                                     <div className="flex justify-between">
                                       <span>{t.checkIn}:</span>
-                                      <span className="font-mono text-emerald-400 font-bold">{rec.checkIn || 'N/A'}</span>
+                                      <span className="font-mono text-success font-bold">{rec.checkIn || 'N/A'}</span>
                                     </div>
                                     <div className="flex justify-between">
                                       <span>{t.checkOut}:</span>
-                                      <span className="font-mono text-blue-400 font-bold">{rec.checkOut || 'N/A'}</span>
+                                      <span className="font-mono text-info font-bold">{rec.checkOut || 'N/A'}</span>
                                     </div>
                                     {rec.topic && (
-                                      <div className="text-[#E9C349] font-serif font-semibold text-[10px] pt-0.5 truncate">
+                                      <div className="text-gold-ink font-serif font-semibold text-[10px] pt-0.5 truncate">
                                         {rec.topic}
                                       </div>
                                     )}
@@ -907,7 +907,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                                   </div>
                                 )}
                                 {canEdit && rec.status !== 'no_class' && rec.status !== 'holiday' && (
-                                  <div className="text-[9px] text-[#E9C349] font-mono text-center pt-0.5">
+                                  <div className="text-[9px] text-gold-ink font-mono text-center pt-0.5">
                                     Click to edit status
                                   </div>
                                 )}
@@ -986,15 +986,15 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                     <tr key={dk} className="hover:bg-[var(--bg-glass)] transition-colors">
                       <td className="py-2.5 px-3 font-mono text-[var(--text-primary)] font-bold whitespace-nowrap">{dk}</td>
                       <td className="py-2.5 px-3"><StatusBadge status={r.status} /></td>
-                      <td className="py-2.5 px-3 font-mono text-emerald-400">{r.checkIn || 'N/A'}</td>
-                      <td className="py-2.5 px-3 font-mono text-blue-400">{r.checkOut || 'N/A'}</td>
+                      <td className="py-2.5 px-3 font-mono text-success">{r.checkIn || 'N/A'}</td>
+                      <td className="py-2.5 px-3 font-mono text-info">{r.checkOut || 'N/A'}</td>
                       <td className="py-2.5 px-3 text-[var(--text-secondary)] hidden md:table-cell max-w-[200px] truncate">{r.topic || '—'}</td>
                       <td className="py-2.5 px-3 text-[var(--text-muted)] hidden lg:table-cell max-w-[180px] truncate">{r.instructor}</td>
                       {canEdit && (
                         <td className="py-2.5 px-3 text-right relative">
                           <button
                             onClick={() => setEditDate(prev => prev === dk ? null : dk)}
-                            className="p-1.5 rounded-lg border border-[var(--border-default)] hover:border-[#E9C349]/60 text-[var(--text-secondary)] hover:text-[#E9C349] transition-all"
+                            className="p-1.5 rounded-lg border border-[var(--border-default)] hover:border-gold/60 text-[var(--text-secondary)] hover:text-gold-ink transition-all"
                             title={t.editStatus}
                           >
                             <Edit3 className="w-3.5 h-3.5" />

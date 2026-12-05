@@ -130,8 +130,8 @@ to install and use its service worker; API requests are never served from the ca
 
 ### PWA behaviour
 
-- **Install:** an "Install app" button appears on Chrome/Edge/Android (snoozed for 2 weeks if declined);
-  iPhone/iPad Safari shows "Share → Add to Home Screen" instructions. iOS gets launch screens for current devices.
+- **Install:** an "Install App" button in the top navbar appears when the browser can install the app (Chrome/Edge/Android; icon-only on narrow phones);
+  on iPhone/iPad Safari it shows "Share → Add to Home Screen" instructions. iOS gets launch screens for current devices.
 - **Updates:** a new release is downloaded in the background, then the user is asked "Refresh now / Later",
   so an update never reloads a page with unsaved input.
 - **Offline:** the app opens offline and shows an offline banner. Signing in and sending forms need the

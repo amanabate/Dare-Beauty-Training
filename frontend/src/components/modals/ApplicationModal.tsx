@@ -33,22 +33,22 @@ type FormValues = z.infer<typeof applicationSchema>;
 
 // ── shared input class ─────────────────────────────────────────────────────────
 const INPUT =
-  'w-full pl-10 pr-4 py-3 rounded-xl bg-white/80 dark:bg-[#1a1a1a]/80 ' +
-  'border border-[#D4AF37]/35 dark:border-[#D4AF37]/25 text-sm ' +
-  'text-[#111] dark:text-white placeholder-gray-400 dark:placeholder-gray-500 ' +
-  'focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 focus:border-[#D4AF37] ' +
+  'w-full pl-10 pr-4 py-3 rounded-xl bg-tile/80 ' +
+  'border border-gold/35 dark:border-gold/25 text-sm ' +
+  'text-ink placeholder-gray-400 dark:placeholder-gray-500 ' +
+  'focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold ' +
   'transition-all duration-200 backdrop-blur-sm';
 
 const SELECT =
-  'w-full px-4 py-3 rounded-xl bg-white/80 dark:bg-[#1a1a1a]/80 ' +
-  'border border-[#D4AF37]/35 dark:border-[#D4AF37]/25 text-sm ' +
-  'text-[#111] dark:text-white ' +
-  'focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/50 focus:border-[#D4AF37] ' +
+  'w-full px-4 py-3 rounded-xl bg-tile/80 ' +
+  'border border-gold/35 dark:border-gold/25 text-sm ' +
+  'text-ink ' +
+  'focus:outline-none focus:ring-2 focus:ring-gold/50 focus:border-gold ' +
   'transition-all duration-200 backdrop-blur-sm appearance-none cursor-pointer';
 
 const LABEL =
   'block text-[11px] font-bold uppercase tracking-widest ' +
-  'text-[#555] dark:text-[#aaa] mb-2';
+  'text-body mb-2';
 
 export const ApplicationModal: React.FC<ApplicationModalProps> = ({
   isOpen,
@@ -158,23 +158,23 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
         className="relative w-full max-w-xl my-8"
       >
         {/* ── Glow halo behind card ── */}
-        <div className="absolute inset-x-8 -bottom-6 h-16 bg-[#D4AF37]/20 blur-2xl rounded-full pointer-events-none" />
+        <div className="absolute inset-x-8 -bottom-6 h-16 bg-gold/20 blur-2xl rounded-full pointer-events-none" />
 
         {/* ── Card ── */}
-        <div className="relative rounded-3xl overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.45)] border border-[#D4AF37]/30">
+        <div className="relative rounded-3xl overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.45)] border border-gold/30">
 
           {/* Gold top bar */}
-          <div className="h-1 w-full bg-gradient-to-r from-[#c49f27] via-[#E9C349] to-[#c49f27]" />
+          <div className="h-1 w-full bg-gradient-to-r from-gold-dark via-gold to-gold-dark" />
 
           {/* Card body */}
-          <div className="bg-[#FAFAF8] dark:bg-[#141414] px-7 pt-7 pb-8 sm:px-10 sm:pt-8 sm:pb-10">
+          <div className="bg-tile px-7 pt-7 pb-8 sm:px-10 sm:pt-8 sm:pb-10">
 
             {/* Close */}
             <button
               onClick={onClose}
               className="absolute top-5 right-5 w-8 h-8 rounded-full flex items-center justify-center
-                bg-black/5 dark:bg-white/8 hover:bg-[#D4AF37]/20 text-gray-500 dark:text-gray-400
-                hover:text-[#D4AF37] transition-all duration-200 z-10"
+                bg-black/5 dark:bg-white/8 hover:bg-gold/20 text-[var(--text-muted)]
+                hover:text-gold-ink transition-all duration-200 z-10"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
@@ -185,15 +185,15 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                 {/* ── Header ── */}
                 <div className="mb-7">
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full
-                    bg-[#D4AF37]/12 border border-[#D4AF37]/30 mb-3">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#b8920c] dark:text-[#E9C349]">
+                    bg-gold/12 border border-gold/30 mb-3">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-gold-ink ">
                       {t.badge}
                     </span>
                   </div>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#111] dark:text-white leading-tight">
+                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-ink leading-tight">
                     {t.title}
                   </h2>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5 font-sans">
+                  <p className="text-xs text-[var(--text-muted)] mt-1.5 font-sans">
                     {t.sub}
                   </p>
                 </div>
@@ -204,18 +204,18 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                   <div className="flex items-center gap-2">
                     <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all duration-300 ${
                       step >= 1
-                        ? 'bg-[#111] dark:bg-[#D4AF37] border-[#111] dark:border-[#D4AF37] text-white dark:text-black'
-                        : 'bg-transparent border-gray-300 dark:border-gray-600 text-gray-400'
+                        ? 'bg-[#111] dark:bg-gold border-[#111] dark:border-gold text-white dark:text-black'
+                        : 'bg-transparent border-gray-300 dark:border-gray-600 text-[var(--text-muted)]'
                     }`}>1</div>
                     <span className={`text-xs font-semibold hidden sm:inline transition-colors ${
-                      step >= 1 ? 'text-[#111] dark:text-white' : 'text-gray-400'
+                      step >= 1 ? 'text-ink ' : 'text-[var(--text-muted)]'
                     }`}>{t.step1}</span>
                   </div>
 
                   {/* Connector */}
                   <div className="flex-1 h-px relative overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
                     <motion.div
-                      className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#D4AF37] to-[#E9C349]"
+                      className="absolute inset-y-0 left-0 bg-gradient-to-r from-gold to-gold"
                       initial={{ width: '0%' }}
                       animate={{ width: step >= 2 ? '100%' : '0%' }}
                       transition={{ duration: 0.4 }}
@@ -226,11 +226,11 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                   <div className="flex items-center gap-2">
                     <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all duration-300 ${
                       step >= 2
-                        ? 'bg-[#111] dark:bg-[#D4AF37] border-[#111] dark:border-[#D4AF37] text-white dark:text-black'
-                        : 'bg-transparent border-gray-300 dark:border-gray-600 text-gray-400'
+                        ? 'bg-[#111] dark:bg-gold border-[#111] dark:border-gold text-white dark:text-black'
+                        : 'bg-transparent border-gray-300 dark:border-gray-600 text-[var(--text-muted)]'
                     }`}>2</div>
                     <span className={`text-xs font-semibold hidden sm:inline transition-colors ${
-                      step >= 2 ? 'text-[#111] dark:text-white' : 'text-gray-400'
+                      step >= 2 ? 'text-ink ' : 'text-[var(--text-muted)]'
                     }`}>{t.step2}</span>
                   </div>
                 </div>
@@ -253,7 +253,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                         <div>
                           <label className={LABEL}>{t.name}</label>
                           <div className="relative">
-                            <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D4AF37] pointer-events-none" />
+                            <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-ink pointer-events-none" />
                             <input
                               type="text"
                               {...register('fullName')}
@@ -262,7 +262,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                             />
                           </div>
                           {errors.fullName && (
-                            <p className="mt-1.5 text-[11px] text-red-500 flex items-center gap-1">
+                            <p className="mt-1.5 text-[11px] text-danger flex items-center gap-1">
                               <AlertCircle className="w-3 h-3 shrink-0" />{errors.fullName.message}
                             </p>
                           )}
@@ -273,7 +273,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                           <div>
                             <label className={LABEL}>{t.phone}</label>
                             <div className="relative">
-                              <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D4AF37] pointer-events-none" />
+                              <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-ink pointer-events-none" />
                               <input
                                 type="tel"
                                 {...register('phone')}
@@ -282,7 +282,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                               />
                             </div>
                             {errors.phone && (
-                              <p className="mt-1.5 text-[11px] text-red-500 flex items-center gap-1">
+                              <p className="mt-1.5 text-[11px] text-danger flex items-center gap-1">
                                 <AlertCircle className="w-3 h-3 shrink-0" />{errors.phone.message}
                               </p>
                             )}
@@ -290,7 +290,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                           <div>
                             <label className={LABEL}>{t.email}</label>
                             <div className="relative">
-                              <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D4AF37] pointer-events-none" />
+                              <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-ink pointer-events-none" />
                               <input
                                 type="email"
                                 {...register('email')}
@@ -299,7 +299,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                               />
                             </div>
                             {errors.email && (
-                              <p className="mt-1.5 text-[11px] text-red-500 flex items-center gap-1">
+                              <p className="mt-1.5 text-[11px] text-danger flex items-center gap-1">
                                 <AlertCircle className="w-3 h-3 shrink-0" />{errors.email.message}
                               </p>
                             )}
@@ -318,8 +318,8 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                                   key={g}
                                   className={`relative flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 select-none
                                     ${isActive
-                                      ? 'border-[#D4AF37] bg-[#D4AF37]/10 dark:bg-[#D4AF37]/12'
-                                      : 'border-gray-200 dark:border-gray-700 bg-white/60 dark:bg-white/5 hover:border-[#D4AF37]/50'
+                                      ? 'border-gold bg-gold/10 dark:bg-gold/12'
+                                      : 'border-gray-200 dark:border-gray-700 bg-white/60 dark:bg-white/5 hover:border-gold/50'
                                     }`}
                                 >
                                   <input
@@ -330,11 +330,11 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                                   />
                                   {/* custom radio dot */}
                                   <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                                    isActive ? 'border-[#D4AF37]' : 'border-gray-300 dark:border-gray-600'
+                                    isActive ? 'border-gold' : 'border-gray-300 dark:border-gray-600'
                                   }`}>
-                                    {isActive && <span className="w-2 h-2 rounded-full bg-[#D4AF37]" />}
+                                    {isActive && <span className="w-2 h-2 rounded-full bg-gold" />}
                                   </span>
-                                  <span className="text-sm font-semibold text-[#111] dark:text-white">{label}</span>
+                                  <span className="text-sm font-semibold text-ink ">{label}</span>
                                 </label>
                               );
                             })}
@@ -346,10 +346,10 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                           <button
                             type="button"
                             onClick={() => setStep(2)}
-                            className="flex items-center gap-2 px-7 py-3 rounded-xl bg-[#111] dark:bg-[#D4AF37]
+                            className="flex items-center gap-2 px-7 py-3 rounded-xl bg-[#111] surface-dark dark:bg-gold
                               text-white dark:text-black text-xs font-bold uppercase tracking-widest
-                              hover:bg-[#D4AF37] hover:text-black dark:hover:bg-[#E9C349]
-                              shadow-md hover:shadow-[#D4AF37]/30 transition-all duration-200"
+                              hover:bg-gold hover:text-black dark:hover:bg-gold
+                              shadow-md hover:shadow-gold/30 transition-all duration-200"
                           >
                             {t.next}
                             <ChevronRight className="w-4 h-4" />
@@ -377,13 +377,13 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                               className={SELECT}
                             >
                               {programsData.map((p) => (
-                                <option key={p.id} value={p.id} className="bg-white dark:bg-[#1a1a1a]">
+                                <option key={p.id} value={p.id} className="bg-tile ">
                                   {p.name}
                                 </option>
                               ))}
                             </select>
                             {/* chevron */}
-                            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#D4AF37]">▾</span>
+                            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-gold-ink">▾</span>
                           </div>
                         </div>
 
@@ -398,8 +398,8 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                                   key={dur}
                                   className={`flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-all duration-200 select-none
                                     ${isActive
-                                      ? 'border-[#D4AF37] bg-[#D4AF37]/10 dark:bg-[#D4AF37]/12'
-                                      : 'border-gray-200 dark:border-gray-700 bg-white/60 dark:bg-white/5 hover:border-[#D4AF37]/50'
+                                      ? 'border-gold bg-gold/10 dark:bg-gold/12'
+                                      : 'border-gray-200 dark:border-gray-700 bg-white/60 dark:bg-white/5 hover:border-gold/50'
                                     }`}
                                 >
                                   <input
@@ -409,11 +409,11 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                                     className="sr-only"
                                   />
                                   <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
-                                    isActive ? 'border-[#D4AF37]' : 'border-gray-300 dark:border-gray-600'
+                                    isActive ? 'border-gold' : 'border-gray-300 dark:border-gray-600'
                                   }`}>
-                                    {isActive && <span className="w-2 h-2 rounded-full bg-[#D4AF37]" />}
+                                    {isActive && <span className="w-2 h-2 rounded-full bg-gold" />}
                                   </span>
-                                  <span className="text-sm font-semibold text-[#111] dark:text-white">{dur}</span>
+                                  <span className="text-sm font-semibold text-ink ">{dur}</span>
                                 </label>
                               );
                             })}
@@ -425,12 +425,12 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                           <label className={LABEL}>{t.education}</label>
                           <div className="relative">
                             <select {...register('educationLevel')} className={SELECT}>
-                              <option value="Grade 8 Complete"          className="bg-white dark:bg-[#1a1a1a]">Grade 8 Complete</option>
-                              <option value="Grade 10 Complete"         className="bg-white dark:bg-[#1a1a1a]">Grade 10 Complete</option>
-                              <option value="Grade 12 Complete"         className="bg-white dark:bg-[#1a1a1a]">Grade 12 Complete</option>
-                              <option value="College/University Degree" className="bg-white dark:bg-[#1a1a1a]">College / University Degree</option>
+                              <option value="Grade 8 Complete"          className="bg-tile ">Grade 8 Complete</option>
+                              <option value="Grade 10 Complete"         className="bg-tile ">Grade 10 Complete</option>
+                              <option value="Grade 12 Complete"         className="bg-tile ">Grade 12 Complete</option>
+                              <option value="College/University Degree" className="bg-tile ">College / University Degree</option>
                             </select>
-                            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#D4AF37]">▾</span>
+                            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-gold-ink">▾</span>
                           </div>
                         </div>
 
@@ -438,15 +438,15 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                         <div>
                           <label className={LABEL}>
                             {currentLang === 'en' ? 'Registration Payment Receipt' : currentLang === 'am' ? 'የምዝገባ ክፍያ ደረሰኝ' : 'Raagaa Kaffaltii Galmee'}
-                            <span className="text-red-400 ml-1">*</span>
+                            <span className="text-danger ml-1">*</span>
                           </label>
                           <div className="space-y-2">
                             <label
                               htmlFor="payment-screenshot"
                               className={`relative flex items-center justify-center gap-3 p-6 rounded-xl border-2 border-dashed cursor-pointer transition-all duration-200
                                 ${screenshotPreview
-                                  ? 'border-[#D4AF37] bg-[#D4AF37]/10'
-                                  : 'border-gray-300 dark:border-gray-600 bg-white/60 dark:bg-white/5 hover:border-[#D4AF37]/60'
+                                  ? 'border-gold bg-gold/10'
+                                  : 'border-gray-300 dark:border-gray-600 bg-white/60 dark:bg-white/5 hover:border-gold/60'
                                 }`}
                             >
                               <input
@@ -468,15 +468,15 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                               />
                               {screenshotPreview ? (
                                 <div className="flex items-center gap-3">
-                                  <div className="w-16 h-16 rounded-lg overflow-hidden border-2 border-[#D4AF37]/50 shrink-0">
+                                  <div className="w-16 h-16 rounded-lg overflow-hidden border-2 border-gold/50 shrink-0">
                                     <img src={screenshotPreview} alt="Payment receipt" className="w-full h-full object-cover" />
                                   </div>
                                   <div className="text-left">
-                                    <div className="text-sm font-semibold text-[#111] dark:text-white flex items-center gap-1.5">
-                                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                    <div className="text-sm font-semibold text-ink flex items-center gap-1.5">
+                                      <CheckCircle2 className="w-4 h-4 text-success" />
                                       {currentLang === 'en' ? 'Receipt Uploaded' : currentLang === 'am' ? 'ደረሰኝ ተጭኗል' : 'Raagaan Ol\'kaa\'e'}
                                     </div>
-                                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                    <div className="text-xs text-[var(--text-muted)] mt-0.5">
                                       {paymentScreenshot?.name}
                                     </div>
                                     <button
@@ -486,7 +486,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                                         setPaymentScreenshot(null);
                                         setScreenshotPreview(null);
                                       }}
-                                      className="text-xs text-red-500 hover:text-red-400 mt-1 underline"
+                                      className="text-xs text-danger hover:text-danger mt-1 underline"
                                     >
                                       {currentLang === 'en' ? 'Remove' : currentLang === 'am' ? 'አስወግድ' : 'Balleessi'}
                                     </button>
@@ -494,12 +494,12 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                                 </div>
                               ) : (
                                 <>
-                                  <Upload className="w-6 h-6 text-[#D4AF37]" />
+                                  <Upload className="w-6 h-6 text-gold-ink" />
                                   <div className="text-center">
-                                    <div className="text-sm font-semibold text-[#111] dark:text-white">
+                                    <div className="text-sm font-semibold text-ink ">
                                       {currentLang === 'en' ? 'Upload Payment Screenshot' : currentLang === 'am' ? 'የክፍያ ደረሰኝ ስክሪንሾት ይጫኑ' : 'Suuraa Raagaa Ol\'kaa\'i'}
                                     </div>
-                                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    <div className="text-xs text-[var(--text-muted)] mt-1">
                                       {currentLang === 'en' ? 'JPG, PNG or HEIC (Max 5MB)' : 'JPG, PNG ወይም HEIC'}
                                     </div>
                                   </div>
@@ -507,8 +507,8 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                               )}
                             </label>
                             <div className="flex items-start gap-2 p-3 rounded-xl bg-blue-500/10 border border-blue-500/25">
-                              <AlertCircle className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                              <p className="text-[11px] text-blue-300 dark:text-blue-200 leading-relaxed">
+                              <AlertCircle className="w-4 h-4 text-info shrink-0 mt-0.5" />
+                              <p className="text-[11px] text-info dark:text-blue-200 leading-relaxed">
                                 {currentLang === 'en'
                                   ? 'Please upload a clear screenshot of your registration fee payment (bank transfer, mobile money, or Telebirr confirmation).'
                                   : currentLang === 'am'
@@ -526,8 +526,8 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                             onClick={() => setStep(1)}
                             className="flex items-center gap-1.5 px-5 py-3 rounded-xl
                               border-2 border-gray-200 dark:border-gray-700
-                              text-gray-600 dark:text-gray-300 text-xs font-semibold uppercase
-                              hover:border-[#D4AF37]/60 hover:text-[#111] dark:hover:text-white
+                              text-[var(--text-secondary)] text-xs font-semibold uppercase
+                              hover:border-gold/60 hover:text-ink 
                               transition-all duration-200"
                           >
                             <ChevronLeft className="w-4 h-4" />
@@ -536,10 +536,10 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                           <button
                             type="submit"
                             className="flex items-center gap-2 px-8 py-3 rounded-xl
-                              bg-gradient-to-r from-[#c49f27] to-[#E9C349]
+                              bg-gradient-to-r from-gold-dark to-gold
                               text-black text-xs font-bold uppercase tracking-widest
-                              shadow-lg shadow-[#D4AF37]/30
-                              hover:shadow-[#D4AF37]/50 hover:brightness-110
+                              shadow-lg shadow-gold/30
+                              hover:shadow-gold/50 hover:brightness-110
                               transition-all duration-200"
                           >
                             {t.submit}
@@ -560,17 +560,17 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
               >
                 {/* Icon */}
                 <div className="relative w-20 h-20 mx-auto">
-                  <div className="absolute inset-0 rounded-full bg-[#D4AF37]/15 animate-ping opacity-50" />
-                  <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-[#E9C349] to-[#c49f27] flex items-center justify-center shadow-lg shadow-[#D4AF37]/30">
+                  <div className="absolute inset-0 rounded-full bg-gold/15 animate-ping opacity-50" />
+                  <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-gold to-gold-dark flex items-center justify-center shadow-lg shadow-gold/30">
                     <CheckCircle2 className="w-10 h-10 text-black" />
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="font-serif text-2xl font-bold text-[#111] dark:text-white mb-2">
+                  <h3 className="font-serif text-2xl font-bold text-ink mb-2">
                     {currentLang === 'en' ? 'Application Submitted!' : 'ማመልከቻዎ ተልኳል!'}
                   </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 max-w-sm mx-auto leading-relaxed">
+                  <p className="text-sm text-[var(--text-muted)] max-w-sm mx-auto leading-relaxed">
                     {currentLang === 'en'
                       ? "Thank you for choosing Dare. Our admissions counselor will contact you within 24 hours."
                       : 'ደሬን ስለመረጡ እናመሰግናለን። ቡድናችን በ 24 ሰዓት ውስጥ ያናግርዎታል።'}
@@ -578,30 +578,30 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                 </div>
 
                 {/* Ref ID */}
-                <div className="mx-auto max-w-xs rounded-2xl bg-[#D4AF37]/10 border border-[#D4AF37]/40 p-5 space-y-1">
+                <div className="mx-auto max-w-xs rounded-2xl bg-gold/10 border border-gold/40 p-5 space-y-1">
                   <div className="flex items-center justify-center gap-1.5 mb-2">
-                    <Award className="w-4 h-4 text-[#D4AF37]" />
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#a88b0d] dark:text-[#D4AF37]">
+                    <Award className="w-4 h-4 text-gold-ink" />
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-gold-ink ">
                       {currentLang === 'en' ? 'Reference Number' : 'የምዝገባ ቁጥር'}
                     </span>
                   </div>
-                  <span className="font-mono text-2xl font-bold text-[#111] dark:text-white tracking-wider">
+                  <span className="font-mono text-2xl font-bold text-ink tracking-wider">
                     {refId}
                   </span>
-                  <p className="text-[11px] text-gray-400 mt-1">Keep this number for your records</p>
+                  <p className="text-[11px] text-[var(--text-muted)] mt-1">Keep this number for your records</p>
                 </div>
 
                 {/* Campus info */}
-                <div className="text-xs text-gray-500 dark:text-gray-400 space-y-0.5">
+                <div className="text-xs text-[var(--text-muted)] space-y-0.5">
                   <p>📍 Campus: Shager, Burayu, Tsara Tsion</p>
                   <p>📞 Admission Hotline: +251 911 23 45 67</p>
                 </div>
 
                 <button
                   onClick={onClose}
-                  className="px-10 py-3 rounded-xl bg-[#111] dark:bg-[#D4AF37]
+                  className="px-10 py-3 rounded-xl bg-[#111] surface-dark dark:bg-gold
                     text-white dark:text-black text-xs font-bold uppercase tracking-widest
-                    hover:bg-[#D4AF37] hover:text-black dark:hover:bg-[#E9C349]
+                    hover:bg-gold hover:text-black dark:hover:bg-gold
                     shadow-md transition-all duration-200"
                 >
                   {currentLang === 'en' ? 'Close Window' : 'መስኮቱን ዝጋ'}
@@ -610,7 +610,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
             )}
           </div>
           {/* Bottom decorative line */}
-          <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-[#D4AF37]/30 to-transparent" />
+          <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
         </div>
       </motion.div>
     </div>

@@ -34,13 +34,13 @@ export function SignInPage() {
             <img
               src="/images/dareLogo.jpeg"
               alt="Dare Institute Logo"
-              className="w-12 h-12 rounded-full object-cover border-2 border-[#E9C349]/60 shadow-lg shrink-0"
+              className="w-12 h-12 rounded-full object-cover border-2 border-gold/60 shadow-lg shrink-0"
             />
             <div>
-              <span className="font-serif text-2xl font-bold text-white drop-shadow-lg group-hover:text-[#E9C349] transition-colors leading-none block">
+              <span className="font-serif text-2xl font-bold text-white drop-shadow-lg group-hover:text-gold-ink transition-colors leading-none block">
                 Dare Institute
               </span>
-              <span className="block text-[11px] tracking-[0.25em] text-[#E9C349] uppercase font-mono mt-1">
+              <span className="block text-[11px] tracking-[0.25em] text-gold-ink uppercase font-mono mt-1">
                 {currentLang === 'en' ? 'Beauty Training Institute'
                 : currentLang === 'am' ? 'ደሬ የውበት ማሰልጠኛ ተቋም'
                 : 'Dhaabbata Leenjii Miidhaginaa'}
@@ -69,7 +69,7 @@ export function SignInPage() {
                 { n: '98%',  label: currentLang === 'en' ? 'Pass Rate' : currentLang === 'am' ? 'ማለፍ ደረጃ' : 'Darbi' },
               ].map((s) => (
                 <div key={s.n}>
-                  <div className="text-2xl font-bold text-[#E9C349] font-mono leading-none">{s.n}</div>
+                  <div className="text-2xl font-bold text-gold-ink font-mono leading-none">{s.n}</div>
                   <div className="text-[10px] text-gray-400 uppercase tracking-wider mt-1">{s.label}</div>
                 </div>
               ))}
@@ -84,13 +84,13 @@ export function SignInPage() {
         {/* Mobile blurred bg */}
         <div className="absolute inset-0 lg:hidden">
           <img src="/images/dare_institute_hero_1785909254437.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-black/80 surface-dark backdrop-blur-sm" />
         </div>
 
         {/* Back link — pinned top-left */}
         <Link
           to="/"
-          className="absolute top-8 left-8 z-20 flex items-center space-x-1.5 text-xs text-gray-500 hover:text-[#E9C349] transition-colors group"
+          className="absolute top-8 left-8 z-20 flex items-center space-x-1.5 text-xs text-gray-400 lg:text-[var(--text-muted)] hover:text-gold-ink transition-colors group"
         >
           <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
           <span>{t.backHome}</span>
@@ -105,9 +105,9 @@ export function SignInPage() {
               <img
                 src="/images/dareLogo.jpeg"
                 alt="Dare Institute Logo"
-                className="w-9 h-9 rounded-full object-cover border border-[#D4AF37]/50 shadow-lg shrink-0"
+                className="w-9 h-9 rounded-full object-cover border border-gold/50 shadow-lg shrink-0"
               />
-              <span className="text-[10px] font-mono tracking-[0.2em] text-[#E9C349] uppercase font-bold">
+              <span className="text-[10px] font-mono tracking-[0.2em] text-gold-ink uppercase font-bold">
                 Dare Institute Portal
               </span>
             </div>
@@ -126,7 +126,7 @@ export function SignInPage() {
 
             {/* Error banner */}
             {error && (
-              <div className="mb-5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center space-x-2">
+              <div className="mb-5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-danger text-xs flex items-center space-x-2">
                 <span className="shrink-0 text-base leading-none">⚠</span>
                 <span>{error}</span>
               </div>
@@ -146,7 +146,7 @@ export function SignInPage() {
                     type="email" required autoComplete="email"
                     value={email} onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@darebeauty.edu.et"
-                    className="w-full bg-[var(--bg-input)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-[#E9C349] rounded-xl py-3.5 pl-11 pr-4 text-sm text-[var(--text-primary)] outline-none transition-all placeholder-[var(--text-faint)]"
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-gold rounded-xl py-3.5 pl-11 pr-4 text-sm text-[var(--text-primary)] outline-none transition-all placeholder-[var(--text-muted)]"
                   />
                 </div>
               </div>
@@ -158,7 +158,7 @@ export function SignInPage() {
                     {t.password}
                   </label>
                   <button type="button" onClick={() => alert('Reset email sent.')}
-                    className="text-[11px] text-[#D4AF37] hover:text-[#F5D468] transition-colors">
+                    className="text-[11px] text-gold-ink hover:text-gold-light transition-colors">
                     {t.forgot}
                   </button>
                 </div>
@@ -168,7 +168,7 @@ export function SignInPage() {
                     type={showPw ? 'text' : 'password'} required autoComplete="current-password"
                     value={password} onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-[var(--bg-input)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-[#E9C349] rounded-xl py-3.5 pl-11 pr-11 text-sm text-[var(--text-primary)] outline-none transition-all"
+                    className="w-full bg-[var(--bg-input)] border border-[var(--border-default)] hover:border-[var(--border-strong)] focus:border-gold rounded-xl py-3.5 pl-11 pr-11 text-sm text-[var(--text-primary)] outline-none transition-all"
                   />
                   <button type="button" onClick={() => setShowPw(!showPw)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors">
@@ -179,13 +179,13 @@ export function SignInPage() {
 
               {/* Remember */}
               <div className="flex items-center space-x-2.5">
-                <input type="checkbox" id="rm" defaultChecked className="accent-[#E9C349] w-4 h-4 cursor-pointer rounded" />
+                <input type="checkbox" id="rm" defaultChecked className="accent-gold w-4 h-4 cursor-pointer rounded" />
                 <label htmlFor="rm" className="text-xs text-[var(--text-muted)] cursor-pointer">{t.remember}</label>
               </div>
 
               {/* Submit */}
               <button type="submit" disabled={isLoading}
-                className="w-full py-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#E9C349] hover:brightness-110 active:scale-[.99] text-black font-bold text-sm uppercase tracking-widest flex items-center justify-center space-x-2.5 disabled:opacity-50 transition-all shadow-xl shadow-[#D4AF37]/20"
+                className="w-full py-4 rounded-xl bg-gradient-to-r from-gold to-gold hover:brightness-110 active:scale-[.99] text-black font-bold text-sm uppercase tracking-widest flex items-center justify-center space-x-2.5 disabled:opacity-50 transition-all shadow-xl shadow-gold/20"
               >
                 <span>{isLoading ? 'Signing in…' : t.signInBtn}</span>
                 {!isLoading && <ArrowRight className="w-4 h-4" />}
@@ -195,7 +195,7 @@ export function SignInPage() {
             {/* Switch */}
             <p className="mt-8 text-center text-sm text-[var(--text-muted)]">
               {t.noAcct}{' '}
-              <Link to="/auth/signup" className="text-[#E9C349] font-semibold hover:brightness-110 underline-offset-2 hover:underline transition-all">
+              <Link to="/auth/signup" className="text-gold-ink font-semibold hover:brightness-110 underline-offset-2 hover:underline transition-all">
                 {t.goSignUp} →
               </Link>
             </p>
@@ -208,9 +208,9 @@ export function SignInPage() {
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
-                    { role: 'Admin'      as const, color: 'text-amber-400',   label: currentLang === 'am' ? 'አድሚን'   : currentLang === 'om' ? 'Bulchiinsa' : 'Admin'      },
-                    { role: 'Instructor' as const, color: 'text-emerald-400', label: currentLang === 'am' ? 'አስተማሪ' : currentLang === 'om' ? 'Barsiisaa'  : 'Instructor' },
-                    { role: 'Student'   as const,  color: 'text-[#E9C349]',   label: currentLang === 'am' ? 'ተማሪ'   : currentLang === 'om' ? 'Barataa'    : 'Student'    },
+                    { role: 'Admin'      as const, color: 'text-warning',   label: currentLang === 'am' ? 'አድሚን'   : currentLang === 'om' ? 'Bulchiinsa' : 'Admin'      },
+                    { role: 'Instructor' as const, color: 'text-success', label: currentLang === 'am' ? 'አስተማሪ' : currentLang === 'om' ? 'Barsiisaa'  : 'Instructor' },
+                    { role: 'Student'   as const,  color: 'text-gold-ink',   label: currentLang === 'am' ? 'ተማሪ'   : currentLang === 'om' ? 'Barataa'    : 'Student'    },
                   ]
                 ).map(({ role, color, label }) => (
                   <button
@@ -218,7 +218,7 @@ export function SignInPage() {
                     type="button"
                     disabled={isLoading}
                     onClick={() => handleDemo(role)}
-                    className="flex flex-col items-center py-2.5 px-2 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-default)] hover:border-[#E9C349]/60 hover:bg-[var(--bg-card)] transition-all disabled:opacity-50 group"
+                    className="flex flex-col items-center py-2.5 px-2 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-default)] hover:border-gold/60 hover:bg-[var(--bg-card)] transition-all disabled:opacity-50 group"
                   >
                     <span className={`text-[11px] font-bold font-mono ${color}`}>{label}</span>
                     <span className="text-[9px] text-[var(--text-muted)] mt-0.5 truncate w-full text-center leading-tight">

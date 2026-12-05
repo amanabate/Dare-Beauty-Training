@@ -149,16 +149,16 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="relative w-full max-w-4xl bg-[#FAF8F5] dark:bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-3xl shadow-2xl border border-[#E9C349]/40 overflow-hidden my-6 flex flex-col max-h-[90vh]"
+          className="relative w-full max-w-4xl bg-[#FAF8F5] dark:bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-3xl shadow-2xl border border-gold/40 overflow-hidden my-6 flex flex-col max-h-[90vh]"
         >
           {/* Header */}
-          <div className="bg-[var(--bg-base)] p-6 text-white border-b border-[#E9C349]/30 flex items-center justify-between shrink-0">
+          <div className="bg-[var(--bg-base)] p-6 text-white border-b border-gold/30 flex items-center justify-between shrink-0">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#D4AF37] to-[#F5D468] text-black flex items-center justify-center shadow-lg">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-gold to-gold-light text-black flex items-center justify-center shadow-lg">
                 <FileSpreadsheet className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[10px] font-mono tracking-widest text-[#E9C349] uppercase font-bold">
+                <span className="text-[10px] font-mono tracking-widest text-gold-ink uppercase font-bold">
                   Administrative Data Center
                 </span>
                 <h2 className="text-xl font-serif font-bold text-white">
@@ -178,7 +178,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
               </button>
               <button
                 onClick={handleExportPDF}
-                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#E9C349] text-black hover:bg-[#F5D468] text-xs font-bold transition-all shadow-md flex items-center space-x-1.5"
+                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold to-gold text-black hover:bg-gold-light text-xs font-bold transition-all shadow-md flex items-center space-x-1.5"
                 title="Generate printable PDF report"
               >
                 <Printer className="w-4 h-4" />
@@ -200,7 +200,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
                 onClick={() => setActiveTab('students')}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 ${
                   activeTab === 'students'
-                    ? 'bg-[#E9C349] text-black shadow-md'
+                    ? 'bg-gold text-black shadow-md'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
                 }`}
               >
@@ -211,7 +211,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
                 onClick={() => setActiveTab('attendance')}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 ${
                   activeTab === 'attendance'
-                    ? 'bg-[#E9C349] text-black shadow-md'
+                    ? 'bg-gold text-black shadow-md'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
                 }`}
               >
@@ -222,7 +222,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
                 onClick={() => setActiveTab('payments')}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 ${
                   activeTab === 'payments'
-                    ? 'bg-[#E9C349] text-black shadow-md'
+                    ? 'bg-gold text-black shadow-md'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
                 }`}
               >
@@ -234,19 +234,19 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
             {/* Quick Filter */}
             <div className="flex items-center space-x-2 shrink-0">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-400" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[var(--text-muted)]" />
                 <input
                   type="text"
                   placeholder="Filter records..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="bg-black/40 text-xs pl-8 pr-3 py-1.5 rounded-xl border border-[var(--border-default)] text-white placeholder-gray-400 outline-none focus:border-[#E9C349]"
+                  className="bg-black/40 text-xs pl-8 pr-3 py-1.5 rounded-xl border border-[var(--border-default)] text-white placeholder-gray-400 outline-none focus:border-gold"
                 />
               </div>
               <select
                 value={selectedCourse}
                 onChange={(e) => setSelectedCourse(e.target.value)}
-                className="bg-black/40 text-xs px-3 py-1.5 rounded-xl border border-[var(--border-default)] text-white outline-none focus:border-[#E9C349]"
+                className="bg-black/40 text-xs px-3 py-1.5 rounded-xl border border-[var(--border-default)] text-white outline-none focus:border-gold"
               >
                 <option value="All">All Courses</option>
                 <option value="Hair Dressing">Hair Dressing</option>
@@ -263,7 +263,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
               <div className="overflow-x-auto rounded-2xl border border-[var(--border-default)] bg-white dark:bg-[var(--bg-card)]">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="bg-[var(--bg-base)] text-[#E9C349] uppercase tracking-wider font-mono text-[10px]">
+                    <tr className="bg-[var(--bg-base)] text-gold-ink uppercase tracking-wider font-mono text-[10px]">
                       <th className="p-3">ID</th>
                       <th className="p-3">Student Name</th>
                       <th className="p-3">Course Program</th>
@@ -275,12 +275,12 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {filteredStudents.map((s) => (
                       <tr key={s.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                        <td className="p-3 font-mono text-[11px] font-bold text-[#D4AF37]">{s.id}</td>
+                        <td className="p-3 font-mono text-[11px] font-bold text-gold-ink">{s.id}</td>
                         <td className="p-3 font-semibold text-[var(--text-primary)]">{s.name}</td>
                         <td className="p-3 text-[var(--text-secondary)]">{s.course}</td>
                         <td className="p-3 font-mono">
                           <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                            s.attendance < 75 ? 'bg-red-500/10 text-red-500 border border-red-500/30' : 'bg-emerald-500/10 text-emerald-500'
+                            s.attendance < 75 ? 'bg-red-500/10 text-danger border border-red-500/30' : 'bg-emerald-500/10 text-success'
                           }`}>
                             {s.attendance}%
                           </span>
@@ -302,7 +302,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
               <div className="overflow-x-auto rounded-2xl border border-[var(--border-default)] bg-white dark:bg-[var(--bg-card)]">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="bg-[var(--bg-base)] text-[#E9C349] uppercase tracking-wider font-mono text-[10px]">
+                    <tr className="bg-[var(--bg-base)] text-gold-ink uppercase tracking-wider font-mono text-[10px]">
                       <th className="p-3">Record ID</th>
                       <th className="p-3">Student</th>
                       <th className="p-3">Course</th>
@@ -315,7 +315,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {filteredAttendance.map((a) => (
                       <tr key={a.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                        <td className="p-3 font-mono text-[11px] font-bold text-[#D4AF37]">{a.id}</td>
+                        <td className="p-3 font-mono text-[11px] font-bold text-gold-ink">{a.id}</td>
                         <td className="p-3 font-semibold text-[var(--text-primary)]">{a.student}</td>
                         <td className="p-3 text-[var(--text-secondary)]">{a.course}</td>
                         <td className="p-3 font-mono">{a.sessionsAttended} / {a.totalSessions}</td>
@@ -324,8 +324,8 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
                         <td className="p-3">
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                             a.status.includes('Flagged')
-                              ? 'bg-red-500/10 text-red-500 border border-red-500/30'
-                              : 'bg-emerald-500/10 text-emerald-500'
+                              ? 'bg-red-500/10 text-danger border border-red-500/30'
+                              : 'bg-emerald-500/10 text-success'
                           }`}>
                             {a.status}
                           </span>
@@ -341,7 +341,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
               <div className="overflow-x-auto rounded-2xl border border-[var(--border-default)] bg-white dark:bg-[var(--bg-card)]">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="bg-[var(--bg-base)] text-[#E9C349] uppercase tracking-wider font-mono text-[10px]">
+                    <tr className="bg-[var(--bg-base)] text-gold-ink uppercase tracking-wider font-mono text-[10px]">
                       <th className="p-3">Receipt No</th>
                       <th className="p-3">Student Name</th>
                       <th className="p-3">Course</th>
@@ -354,7 +354,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {filteredPayments.map((p) => (
                       <tr key={p.receiptNo} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
-                        <td className="p-3 font-mono text-[11px] font-bold text-[#D4AF37]">{p.receiptNo}</td>
+                        <td className="p-3 font-mono text-[11px] font-bold text-gold-ink">{p.receiptNo}</td>
                         <td className="p-3 font-semibold text-[var(--text-primary)]">{p.student}</td>
                         <td className="p-3 text-[var(--text-secondary)]">{p.course}</td>
                         <td className="p-3 font-mono">{p.amountTotal}</td>
@@ -362,7 +362,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
                         <td className="p-3 font-mono text-amber-600 dark:text-amber-400 font-bold">{p.balance}</td>
                         <td className="p-3">
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            p.status === 'FULL_PAID' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'
+                            p.status === 'FULL_PAID' ? 'bg-emerald-500/10 text-success' : 'bg-amber-500/10 text-warning'
                           }`}>
                             {p.status}
                           </span>
@@ -378,19 +378,19 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
           {/* Footer Bar */}
           <div className="bg-white dark:bg-[var(--bg-panel)] border-t border-[var(--border-default)] p-4 px-6 flex items-center justify-between text-xs text-[var(--text-muted)] shrink-0">
             <span className="font-mono">
-              Database Sync: <strong className="text-emerald-500">Prisma PostgreSQL Verified</strong>
+              Database Sync: <strong className="text-success">Prisma PostgreSQL Verified</strong>
             </span>
             <div className="flex items-center space-x-3">
               <button
                 onClick={handleExportCSV}
-                className="text-[#D4AF37] font-semibold hover:underline flex items-center space-x-1"
+                className="text-gold-ink font-semibold hover:underline flex items-center space-x-1"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download CSV</span>
               </button>
               <button
                 onClick={handleExportPDF}
-                className="text-[#D4AF37] font-semibold hover:underline flex items-center space-x-1"
+                className="text-gold-ink font-semibold hover:underline flex items-center space-x-1"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>Print PDF Statement</span>

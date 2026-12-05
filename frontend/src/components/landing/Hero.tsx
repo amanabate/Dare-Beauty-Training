@@ -28,9 +28,9 @@ export const Hero: React.FC<HeroProps> = ({ currentLang, onOpenApply }) => {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="inline-flex items-center space-x-2 px-4 py-1.5 glass-surface rounded-full mb-6 border-[#E9C349]/30"
+            className="inline-flex items-center space-x-2 px-4 py-1.5 glass-surface rounded-full mb-6 border-gold/30"
           >
-            <span className="font-mono text-xs font-semibold tracking-wider uppercase text-[#E9C349]">
+            <span className="font-mono text-xs font-semibold tracking-wider uppercase text-gold-ink">
               {currentLang === 'en' 
                 ? "Dare Women's & Men's Beauty Training Institute" 
                 : currentLang === 'am'
@@ -51,7 +51,7 @@ export const Hero: React.FC<HeroProps> = ({ currentLang, onOpenApply }) => {
                 Become a Certified <br className="hidden sm:inline" />
                 <span className="text-[var(--text-primary)] relative inline-block">
                   Beauty Professional
-                  <span className="absolute left-0 bottom-1 w-full h-[3px] bg-gradient-to-r from-[#f5d468] via-[#E9C349] to-[#c49f27]" />
+                  <span className="absolute left-0 bottom-1 w-full h-[3px] bg-gradient-to-r from-gold-light via-gold to-gold-dark" />
                 </span>
               </>
             ) : currentLang === 'am' ? (
@@ -59,7 +59,7 @@ export const Hero: React.FC<HeroProps> = ({ currentLang, onOpenApply }) => {
                 የተረጋገጠ <br className="hidden sm:inline" />
                 <span className="text-[var(--text-primary)] relative inline-block">
                   የውበት ባለሙያ ይሁኑ
-                  <span className="absolute left-0 bottom-1 w-full h-[3px] bg-gradient-to-r from-[#f5d468] via-[#E9C349] to-[#c49f27]" />
+                  <span className="absolute left-0 bottom-1 w-full h-[3px] bg-gradient-to-r from-gold-light via-gold to-gold-dark" />
                 </span>
               </>
             ) : (
@@ -67,7 +67,7 @@ export const Hero: React.FC<HeroProps> = ({ currentLang, onOpenApply }) => {
                 Ogeessa Miidhaginaa <br className="hidden sm:inline" />
                 <span className="text-[var(--text-primary)] relative inline-block">
                   Beekamtii Qabu Ta'aa
-                  <span className="absolute left-0 bottom-1 w-full h-[3px] bg-gradient-to-r from-[#f5d468] via-[#E9C349] to-[#c49f27]" />
+                  <span className="absolute left-0 bottom-1 w-full h-[3px] bg-gradient-to-r from-gold-light via-gold to-gold-dark" />
                 </span>
               </>
             )}
@@ -98,7 +98,7 @@ export const Hero: React.FC<HeroProps> = ({ currentLang, onOpenApply }) => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
               onClick={onOpenApply}
-              className="w-full sm:w-auto px-9 py-4 bg-[#E9C349] text-[#0F0F10] text-xs font-sans font-bold tracking-widest uppercase rounded-xl transition-all shadow-[0_0_24px_rgba(233,195,73,0.35)] hover:bg-[#f5d468] flex items-center justify-center space-x-2 group touch-target"
+              className="w-full sm:w-auto px-9 py-4 bg-gold text-[#0F0F10] text-xs font-sans font-bold tracking-widest uppercase rounded-xl transition-all shadow-[0_0_24px_rgba(233,195,73,0.35)] hover:bg-gold-light flex items-center justify-center space-x-2 group touch-target"
             >
               <span>{currentLang === 'en' ? 'Apply Now' : currentLang === 'am' ? 'አሁኑኑ ያመልክቱ' : 'Amma Galmaa\'aa'}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-[#0F0F10]" />
@@ -122,19 +122,19 @@ export const Hero: React.FC<HeroProps> = ({ currentLang, onOpenApply }) => {
             className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 border-t border-[var(--border-subtle)] max-w-3xl mx-auto text-left"
           >
             <div className="flex items-center space-x-2 text-xs font-sans font-medium text-[var(--text-primary)]">
-              <CheckCircle2 className="w-4 h-4 text-[#E9C349] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-gold-ink shrink-0" />
               <span>{currentLang === 'en' ? '80% Practical Hands-on' : currentLang === 'am' ? '80% የተግባር ልምምድ' : '80% Shaakala Harkaa'}</span>
             </div>
             <div className="flex items-center space-x-2 text-xs font-sans font-medium text-[var(--text-primary)]">
-              <Award className="w-4 h-4 text-[#E9C349] shrink-0" />
+              <Award className="w-4 h-4 text-gold-ink shrink-0" />
               <span>{currentLang === 'en' ? 'Accredited Certificate' : currentLang === 'am' ? 'ህጋዊ ሰርተፊኬት' : 'Waraqaa Ragaa Beekamtii'}</span>
             </div>
             <div className="flex items-center space-x-2 text-xs font-sans font-medium text-[var(--text-primary)]">
-              <CheckCircle2 className="w-4 h-4 text-[#E9C349] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-gold-ink shrink-0" />
               <span>{currentLang === 'en' ? 'Women & Men Shifts' : currentLang === 'am' ? 'ለሴቶች እና ለወንዶች' : 'Dubartootaa fi Dhiirotaaf'}</span>
             </div>
             <div className="flex items-center space-x-2 text-xs font-sans font-medium text-[var(--text-primary)]">
-              <Award className="w-4 h-4 text-[#E9C349] shrink-0" />
+              <Award className="w-4 h-4 text-gold-ink shrink-0" />
               <span>{currentLang === 'en' ? 'Job Placement Support' : currentLang === 'am' ? 'የስራ እድል ትስስር' : 'Deeggarsa Carraa Hojii'}</span>
             </div>
           </motion.div>

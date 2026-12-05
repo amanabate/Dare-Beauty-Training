@@ -47,7 +47,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
       >
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 text-[var(--text-secondary)] hover:text-[#E9C349] focus:outline-none transition-colors"
+          className="absolute top-5 right-5 p-2 text-[var(--text-secondary)] hover:text-gold-ink focus:outline-none transition-colors"
         >
           <X className="w-6 h-6" />
         </button>
@@ -69,9 +69,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
               <a
                 href={`tel:${instituteInfo.phonePrimary}`}
-                className="p-3 bg-white/5 border border-[var(--border-default)] hover:border-[#E9C349] rounded-xl flex items-center space-x-3 transition-colors group"
+                className="p-3 bg-white/5 border border-[var(--border-default)] hover:border-gold rounded-xl flex items-center space-x-3 transition-colors group"
               >
-                <Phone className="w-5 h-5 text-[#E9C349] shrink-0" />
+                <Phone className="w-5 h-5 text-gold-ink shrink-0" />
                 <div className="overflow-hidden">
                   <span className="text-[10px] text-[var(--text-muted)] font-mono uppercase font-bold block">
                     {currentLang === 'en' ? 'Hotline' : currentLang === 'am' ? 'የአድሚሽን ስልክ' : 'Bilbila Galmee'}
@@ -84,9 +84,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                 href="https://maps.google.com/maps?q=Tsara+Tsion,+Burayu,+Sheger+City,+Oromia,+Ethiopia"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 bg-white/5 border border-[var(--border-default)] hover:border-[#E9C349] rounded-xl flex items-center space-x-3 transition-colors group"
+                className="p-3 bg-white/5 border border-[var(--border-default)] hover:border-gold rounded-xl flex items-center space-x-3 transition-colors group"
               >
-                <MapPin className="w-5 h-5 text-[#E9C349] shrink-0" />
+                <MapPin className="w-5 h-5 text-gold-ink shrink-0" />
                 <div className="overflow-hidden">
                   <span className="text-[10px] text-[var(--text-muted)] font-mono uppercase font-bold block">
                     {currentLang === 'en' ? 'Campus Location' : currentLang === 'am' ? 'የካምፓስ አድራሻ' : 'Teessoo Mooraa'}
@@ -101,9 +101,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                 href={instituteInfo.socialLinks.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 bg-white/5 border border-[var(--border-default)] hover:border-[#E9C349] rounded-xl flex items-center space-x-3 transition-colors group"
+                className="p-3 bg-white/5 border border-[var(--border-default)] hover:border-gold rounded-xl flex items-center space-x-3 transition-colors group"
               >
-                <TikTokIcon className="w-5 h-5 text-[#E9C349] shrink-0" />
+                <TikTokIcon className="w-5 h-5 text-gold-ink shrink-0" />
                 <div className="overflow-hidden">
                   <span className="text-[10px] text-[var(--text-muted)] font-mono uppercase font-bold block">
                     TikTok Official
@@ -140,7 +140,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Bethlehem Kebede"
-                  className="w-full px-4 py-2.5 bg-[var(--bg-glass)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder-[var(--text-faint)] rounded-xl focus:border-[#E9C349]/50 focus:outline-none"
+                  className="w-full px-4 py-2.5 bg-[var(--bg-glass)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] rounded-xl focus:border-gold/50 focus:outline-none"
                 />
               </div>
 
@@ -155,7 +155,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="0911234567"
-                    className="w-full px-4 py-2.5 bg-[var(--bg-glass)] border border-[var(--border-default)] text-xs font-mono text-[var(--text-primary)] placeholder-[var(--text-faint)] rounded-xl focus:border-[#E9C349]/50 focus:outline-none"
+                    className="w-full px-4 py-2.5 bg-[var(--bg-glass)] border border-[var(--border-default)] text-xs font-mono text-[var(--text-primary)] placeholder-[var(--text-muted)] rounded-xl focus:border-gold/50 focus:outline-none"
                   />
                 </div>
 
@@ -168,7 +168,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="example@gmail.com"
-                    className="w-full px-4 py-2.5 bg-[var(--bg-glass)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder-[var(--text-faint)] rounded-xl focus:border-[#E9C349]/50 focus:outline-none"
+                    className="w-full px-4 py-2.5 bg-[var(--bg-glass)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] rounded-xl focus:border-gold/50 focus:outline-none"
                   />
                 </div>
               </div>
@@ -182,7 +182,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Ask about course dates, tuition, campus tours..."
-                  className="w-full px-4 py-2.5 bg-[var(--bg-glass)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder-[var(--text-faint)] rounded-xl focus:border-[#E9C349]/50 focus:outline-none"
+                  className="w-full px-4 py-2.5 bg-[var(--bg-glass)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] rounded-xl focus:border-gold/50 focus:outline-none"
                 />
               </div>
 
@@ -191,7 +191,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.96 }}
                   type="submit"
-                  className="px-8 py-3 bg-[#E9C349] text-[#0F0F10] text-xs font-sans font-bold uppercase tracking-wider rounded-xl hover:bg-[#f5d468] transition-colors shadow-[0_0_24px_rgba(233,195,73,0.35)] flex items-center space-x-2 touch-target"
+                  className="px-8 py-3 bg-gold text-[#0F0F10] text-xs font-sans font-bold uppercase tracking-wider rounded-xl hover:bg-gold-light transition-colors shadow-[0_0_24px_rgba(233,195,73,0.35)] flex items-center space-x-2 touch-target"
                 >
                   <Send className="w-3.5 h-3.5 text-[#0F0F10]" />
                   <span>{currentLang === 'en' ? 'Send Message' : currentLang === 'am' ? 'መልዕክቱን ላክ' : 'Ergaa Ergaa'}</span>
@@ -201,7 +201,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
           </div>
         ) : (
           <div className="text-center py-8 space-y-4">
-            <CheckCircle2 className="w-12 h-12 text-[#E9C349] mx-auto" />
+            <CheckCircle2 className="w-12 h-12 text-gold-ink mx-auto" />
             <h3 className="font-serif text-2xl font-bold text-[var(--text-primary)]">
               {currentLang === 'en' ? 'Thank You for Contacting Us!' : currentLang === 'am' ? 'መልዕክትዎ ደርሶናል!' : 'Galatoomaa Nu Quunnamsiisuu Keessaniif!'}
             </h3>
@@ -216,7 +216,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
               onClick={onClose}
-              className="px-8 py-3 bg-[#E9C349] text-[#0F0F10] text-xs font-sans font-bold uppercase tracking-wider rounded-xl hover:bg-[#f5d468] transition-colors touch-target"
+              className="px-8 py-3 bg-gold text-[#0F0F10] text-xs font-sans font-bold uppercase tracking-wider rounded-xl hover:bg-gold-light transition-colors touch-target"
             >
               {currentLang === 'en' ? 'Close' : currentLang === 'am' ? 'ዝጋ' : 'Cufi'}
             </motion.button>

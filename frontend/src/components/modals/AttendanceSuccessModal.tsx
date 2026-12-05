@@ -90,7 +90,7 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[9998] bg-black/70 backdrop-blur-md"
+            className="fixed inset-0 z-[9998] bg-black/70 surface-dark backdrop-blur-md"
             onClick={onClose}
           />
 
@@ -122,7 +122,7 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
                 <div className="text-center space-y-3 pt-2">
                   <div className="relative inline-flex items-center justify-center">
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                      <CheckCircle2 className="w-9 h-9 text-emerald-400 animate-pulse" />
+                      <CheckCircle2 className="w-9 h-9 text-success animate-pulse" />
                     </div>
                   </div>
 
@@ -137,7 +137,7 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
                 </div>
 
                 {/* Database Sync Status Badge */}
-                <div className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold w-fit mx-auto">
+                <div className="flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-success text-xs font-semibold w-fit mx-auto">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -150,7 +150,7 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
                 <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] space-y-3">
                   <div className="flex items-center justify-between text-xs border-b border-[var(--border-subtle)] pb-2.5">
                     <span className="text-[var(--text-muted)] font-medium">{sessionName}</span>
-                    <span className="text-[#E9C349] font-mono font-semibold">{dateStr}</span>
+                    <span className="text-gold-ink font-mono font-semibold">{dateStr}</span>
                   </div>
 
                   {/* Summary Breakdown Grid */}
@@ -164,16 +164,16 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
                         <div className="text-[10px] text-[var(--text-muted)] font-medium">{t.total}</div>
                       </div>
                       <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                        <div className="text-base font-bold text-emerald-400">{presentCount}</div>
-                        <div className="text-[10px] text-emerald-400/80 font-medium">{t.present}</div>
+                        <div className="text-base font-bold text-success">{presentCount}</div>
+                        <div className="text-[10px] text-success/80 font-medium">{t.present}</div>
                       </div>
                       <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                        <div className="text-base font-bold text-amber-400">{lateCount}</div>
-                        <div className="text-[10px] text-amber-400/80 font-medium">{t.late}</div>
+                        <div className="text-base font-bold text-warning">{lateCount}</div>
+                        <div className="text-[10px] text-warning/80 font-medium">{t.late}</div>
                       </div>
                       <div className="p-2 rounded-xl bg-red-500/10 border border-red-500/20">
-                        <div className="text-base font-bold text-red-400">{absentCount + excusedCount}</div>
-                        <div className="text-[10px] text-red-400/80 font-medium">{t.absent}</div>
+                        <div className="text-base font-bold text-danger">{absentCount + excusedCount}</div>
+                        <div className="text-[10px] text-danger/80 font-medium">{t.absent}</div>
                       </div>
                     </div>
                   </div>

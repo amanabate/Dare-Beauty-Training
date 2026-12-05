@@ -45,7 +45,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
               <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-[var(--border-subtle)]">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-2xl bg-red-500/10 border border-red-500/25 flex items-center justify-center shrink-0">
-                    <LogOut className="w-4 h-4 text-red-400" />
+                    <LogOut className="w-4 h-4 text-danger" />
                   </div>
                   <h3 className="font-serif font-bold text-[var(--text-primary)] text-base">Sign Out</h3>
                 </div>
@@ -64,7 +64,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
                 </p>
                 {userName && (
                   <p className="text-xs text-[var(--text-muted)]">
-                    Signed in as <span className="font-semibold text-[#E9C349]">{userName}</span>
+                    Signed in as <span className="font-semibold text-gold-ink">{userName}</span>
                   </p>
                 )}
                 <p className="text-xs text-[var(--text-muted)] pt-1">

@@ -292,18 +292,18 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-[var(--bg-base)]/95 backdrop-blur-md flex flex-col font-sans text-[var(--text-primary)] overflow-hidden">
       {/* Top Header Bar */}
-      <header className="bg-[var(--bg-panel)] border-b border-[#E9C349]/30 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0">
+      <header className="bg-[var(--bg-panel)] border-b border-gold/30 px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <SidebarToggle open={sidebar.open} onToggle={sidebar.toggle} />
           <img
               src="/images/dareLogo.jpeg"
               alt="Dare Institute Logo"
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border border-[#E9C349]/40 shadow-lg shrink-0"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border border-gold/40 shadow-lg shrink-0"
             />
           <div className="min-w-0">
             <h1 className="hidden sm:flex text-base font-serif font-bold text-[var(--text-primary)] tracking-wide items-center gap-2 truncate">
               Dare Beauty Institute
-              <span className="hidden md:inline px-2 py-0.5 rounded-full bg-[#E9C349]/20 text-[#E9C349] font-mono text-[10px] font-bold uppercase border border-[#E9C349]/30">
+              <span className="hidden md:inline px-2 py-0.5 rounded-full bg-gold/20 text-gold-ink font-mono text-[10px] font-bold uppercase border border-gold/30">
                 {t.title}
               </span>
             </h1>
@@ -322,13 +322,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             className="p-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-[var(--text-secondary)] transition-all border border-[var(--border-default)]"
             title="Toggle Light/Dark Theme"
           >
-            {themeMode === 'light' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#E9C349]" />}
+            {themeMode === 'light' ? <Sun className="w-4 h-4 text-warning" /> : <Moon className="w-4 h-4 text-gold-ink" />}
           </button>
 
           <button
             onClick={onLogout}
             title="Sign Out"
-            className="p-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-all border border-red-500/20"
+            className="p-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger hover:text-danger transition-all border border-red-500/20"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -342,15 +342,15 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
         <aside className={sidebarClasses(sidebar.open)} onClick={sidebar.closeOnNavigate}>
           <div className="space-y-1">
             {/* Student Mini Avatar Card */}
-            <div className="p-3 mb-3 rounded-2xl bg-[var(--bg-panel)] border border-[#E9C349]/30 flex items-center space-x-3">
+            <div className="p-3 mb-3 rounded-2xl bg-[var(--bg-panel)] border border-gold/30 flex items-center space-x-3">
               <img
                 src={profilePhoto}
                 alt={STUDENT_DATA.fullName}
-                className="w-10 h-10 rounded-full object-cover border-2 border-[#E9C349]"
+                className="w-10 h-10 rounded-full object-cover border-2 border-gold"
               />
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-bold text-[var(--text-primary)] truncate">{STUDENT_DATA.fullName}</div>
-                <div className="text-[10px] text-[#E9C349] font-mono font-bold truncate">{STUDENT_DATA.id}</div>
+                <div className="text-[10px] text-gold-ink font-mono font-bold truncate">{STUDENT_DATA.id}</div>
               </div>
             </div>
 
@@ -362,7 +362,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               onClick={() => setActiveTab('overview')}
               className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'overview'
-                  ? 'bg-[#E9C349] text-black shadow-md font-bold'
+                  ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
               }`}
             >
@@ -374,7 +374,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               onClick={() => setActiveTab('program')}
               className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'program'
-                  ? 'bg-[#E9C349] text-black shadow-md font-bold'
+                  ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
               }`}
             >
@@ -386,13 +386,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               onClick={() => setActiveTab('attendance')}
               className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'attendance'
-                  ? 'bg-[#E9C349] text-black shadow-md font-bold'
+                  ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
               }`}
             >
               <CalendarCheck className="w-4 h-4" />
               <span>Attendance History</span>
-              <span className="ml-auto font-mono text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-full font-bold">
+              <span className="ml-auto font-mono text-[10px] bg-emerald-500/20 text-success px-1.5 py-0.5 rounded-full font-bold">
                 {STUDENT_DATA.overallAttendance}%
               </span>
             </button>
@@ -401,7 +401,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               onClick={() => setActiveTab('assessments')}
               className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'assessments'
-                  ? 'bg-[#E9C349] text-black shadow-md font-bold'
+                  ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
               }`}
             >
@@ -413,7 +413,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               onClick={() => setActiveTab('payments')}
               className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'payments'
-                  ? 'bg-[#E9C349] text-black shadow-md font-bold'
+                  ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
               }`}
             >
@@ -427,7 +427,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               onClick={() => setActiveTab('settings')}
               className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'settings'
-                  ? 'bg-[#E9C349] text-black shadow-md font-bold'
+                  ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
               }`}
             >
@@ -439,7 +439,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <img
                 src={profilePhoto}
                 alt={STUDENT_DATA.fullName}
-                className="w-8 h-8 rounded-full object-cover border-2 border-[#E9C349] shrink-0"
+                className="w-8 h-8 rounded-full object-cover border-2 border-gold shrink-0"
               />
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-bold text-[var(--text-primary)] truncate">{STUDENT_DATA.fullName}</div>
@@ -449,7 +449,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             
             <button
               onClick={onLogout}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all"
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-danger hover:text-danger hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all"
             >
               <LogOut className="w-4 h-4 shrink-0" />
               <span>Sign Out</span>
@@ -463,15 +463,15 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           {activeTab === 'overview' && (
             <div className="space-y-6">
               {/* Welcome Card */}
-              <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-panel)] to-[var(--bg-base)] border border-[#E9C349]/40 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-panel)] to-[var(--bg-base)] border border-gold/40 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 sm:gap-5 text-center sm:text-left w-full md:w-auto">
                   <img
                     src={profilePhoto}
                     alt={STUDENT_DATA.fullName}
-                    className="w-20 h-20 rounded-2xl object-cover border-2 border-[#E9C349] shadow-xl shrink-0"
+                    className="w-20 h-20 rounded-2xl object-cover border-2 border-gold shadow-xl shrink-0"
                   />
                   <div>
-                    <div className="inline-flex items-center space-x-2 text-[#E9C349] text-xs font-mono font-bold uppercase tracking-widest mb-1">
+                    <div className="inline-flex items-center space-x-2 text-gold-ink text-xs font-mono font-bold uppercase tracking-widest mb-1">
                       <span>{t.welcome}, {STUDENT_DATA.fullName}</span>
                     </div>
                     <h2 className="text-xl sm:text-2xl font-serif font-bold text-[var(--text-primary)]">
@@ -482,7 +482,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       <span>•</span>
                       <span>{STUDENT_DATA.duration}</span>
                       <span>•</span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">
                         {STUDENT_DATA.status}
                       </span>
                     </p>
@@ -493,10 +493,10 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <div className="w-full md:w-64 bg-black/50 p-4 rounded-2xl border border-[var(--border-default)] shrink-0">
                   <div className="flex justify-between text-xs mb-1 font-mono">
                     <span className="text-[var(--text-secondary)]">Syllabus Completion</span>
-                    <span className="text-[#E9C349] font-bold">83%</span>
+                    <span className="text-gold-ink font-bold">83%</span>
                   </div>
                   <div className="w-full bg-white/10 h-2 rounded-full overflow-hidden">
-                    <div className="bg-gradient-to-r from-[#D4AF37] to-[#E9C349] h-full w-[83%]" />
+                    <div className="bg-gradient-to-r from-gold to-gold h-full w-[83%]" />
                   </div>
                   <p className="text-[10px] text-[var(--text-secondary)] mt-2 text-right">
                     10 of 12 Practical Modules Finished
@@ -508,13 +508,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
                   <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Overall Attendance</span>
-                  <div className="text-2xl font-mono font-bold text-emerald-400 mt-1">{STUDENT_DATA.overallAttendance}%</div>
-                  <span className="text-[10px] text-emerald-400 font-bold">✔ Excellent Attendance</span>
+                  <div className="text-2xl font-mono font-bold text-success mt-1">{STUDENT_DATA.overallAttendance}%</div>
+                  <span className="text-[10px] text-success font-bold">✔ Excellent Attendance</span>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
                   <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Competency Badge</span>
-                  <div className="text-lg font-bold text-[#E9C349] mt-1 flex items-center space-x-1">
+                  <div className="text-lg font-bold text-gold-ink mt-1 flex items-center space-x-1">
                     <span>🥇 Highly Competent</span>
                   </div>
                   <span className="text-[10px] text-[var(--text-secondary)]">Average Grade: 96%</span>
@@ -522,14 +522,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
                 <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
                   <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Tuition Fee Status</span>
-                  <div className="text-xl font-mono font-bold text-emerald-400 mt-1">FULLY PAID</div>
+                  <div className="text-xl font-mono font-bold text-success mt-1">FULLY PAID</div>
                   <span className="text-[10px] text-[var(--text-secondary)]">12,000 ETB Settled</span>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
                   <span className="text-[10px] font-mono text-[var(--text-secondary)] uppercase font-bold">Lead Instructor</span>
                   <div className="text-sm font-bold text-[var(--text-primary)] mt-1 truncate">{STUDENT_DATA.instructor}</div>
-                  <span className="text-[10px] text-[#E9C349]">{STUDENT_DATA.instructorPhone}</span>
+                  <span className="text-[10px] text-gold-ink">{STUDENT_DATA.instructorPhone}</span>
                 </div>
               </div>
 
@@ -539,14 +539,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <div className="p-6 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
                   <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center justify-between">
                     <span>Weekly Class & Lab Schedule</span>
-                    <button onClick={() => setActiveTab('program')} className="text-xs text-[#E9C349] hover:underline">View Full Details</button>
+                    <button onClick={() => setActiveTab('program')} className="text-xs text-gold-ink hover:underline">View Full Details</button>
                   </h3>
 
                   <div className="space-y-2.5">
                     {WEEKLY_SCHEDULE.map((item, i) => (
                       <div key={i} className="p-3.5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                          <div className="text-xs font-bold text-[#E9C349]">{item.day} • {item.time}</div>
+                          <div className="text-xs font-bold text-gold-ink">{item.day} • {item.time}</div>
                           <div className="text-xs font-semibold text-[var(--text-primary)] mt-0.5">{item.module}</div>
                         </div>
                         <span className="px-2.5 py-1 rounded-xl bg-white/5 text-[var(--text-secondary)] font-mono text-[10px] shrink-0">
@@ -568,7 +568,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
                   <div>
                     <h2 className="text-xl font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
-                      <User className="w-5 h-5 text-[#E9C349]" />
+                      <User className="w-5 h-5 text-gold-ink" />
                       Profile Settings
                     </h2>
                     <p className="text-xs text-[var(--text-secondary)] mt-1">Update your personal information and contact details</p>
@@ -577,9 +577,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
                 {/* Avatar change */}
                 <div className="flex items-center space-x-5">
-                  <img src={profilePhoto} alt="Student Avatar" className="w-20 h-20 rounded-2xl object-cover border-2 border-[#E9C349]" />
+                  <img src={profilePhoto} alt="Student Avatar" className="w-20 h-20 rounded-2xl object-cover border-2 border-gold" />
                   <div className="space-y-2">
-                    <label className="cursor-pointer inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-[#E9C349] text-black font-bold text-xs hover:brightness-110 transition-all">
+                    <label className="cursor-pointer inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-gold text-black font-bold text-xs hover:brightness-110 transition-all">
                       <Upload className="w-3.5 h-3.5" />
                       <span>Upload New Photo</span>
                       <input
@@ -609,11 +609,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   </div>
                   <div>
                     <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold">Phone Number</label>
-                    <input type="text" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} className="w-full mt-1 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-[#E9C349] transition-all" />
+                    <input type="text" value={editPhone} onChange={(e) => setEditPhone(e.target.value)} className="w-full mt-1 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all" />
                   </div>
                   <div>
                     <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold">Email Address</label>
-                    <input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} className="w-full mt-1 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-[#E9C349] transition-all" />
+                    <input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} className="w-full mt-1 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all" />
                   </div>
                   <div className="sm:col-span-2">
                     <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold">Residential Address</label>
@@ -630,7 +630,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     onClick={() => {
                       alert('Profile contact info saved successfully!');
                     }} 
-                    className="px-5 py-2.5 rounded-xl bg-[#E9C349] text-black font-bold text-xs hover:brightness-110 transition-all flex items-center gap-2"
+                    className="px-5 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:brightness-110 transition-all flex items-center gap-2"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Save Profile Updates
@@ -643,7 +643,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
                   <div>
                     <h2 className="text-xl font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
-                      <Lock className="w-5 h-5 text-[#E9C349]" />
+                      <Lock className="w-5 h-5 text-gold-ink" />
                       Change Password
                     </h2>
                     <p className="text-xs text-[var(--text-secondary)] mt-1">Update your account password for security</p>
@@ -675,7 +675,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 >
                   <div>
                     <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold mb-2 block">
-                      Current Password <span className="text-red-400">*</span>
+                      Current Password <span className="text-danger">*</span>
                     </label>
                     <input 
                       type="password" 
@@ -683,14 +683,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       placeholder="Enter your current password"
-                      className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-[#E9C349] transition-all" 
+                      className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all" 
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold mb-2 block">
-                        New Password <span className="text-red-400">*</span>
+                        New Password <span className="text-danger">*</span>
                       </label>
                       <input 
                         type="password" 
@@ -698,12 +698,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="Enter new password"
-                        className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-[#E9C349] transition-all" 
+                        className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all" 
                       />
                     </div>
                     <div>
                       <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold mb-2 block">
-                        Confirm New Password <span className="text-red-400">*</span>
+                        Confirm New Password <span className="text-danger">*</span>
                       </label>
                       <input 
                         type="password" 
@@ -711,15 +711,15 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Confirm new password"
-                        className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-[#E9C349] transition-all" 
+                        className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all" 
                       />
                     </div>
                   </div>
 
                   <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30">
                     <div className="flex items-start space-x-2">
-                      <AlertCircle className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                      <div className="text-xs text-blue-300">
+                      <AlertCircle className="w-4 h-4 text-info shrink-0 mt-0.5" />
+                      <div className="text-xs text-info">
                         <strong>Password Requirements:</strong> Minimum 6 characters. Include a mix of letters, numbers, and symbols for better security.
                       </div>
                     </div>
@@ -769,7 +769,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">{STUDENT_DATA.program}</h2>
                     <p className="text-xs text-[var(--text-secondary)]">{STUDENT_DATA.duration} • Enrolled on {STUDENT_DATA.regDate}</p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-[#E9C349]/20 text-[#E9C349] font-mono text-xs font-bold">
+                  <span className="px-3 py-1 rounded-full bg-gold/20 text-gold-ink font-mono text-xs font-bold">
                     Shift: {STUDENT_DATA.shift}
                   </span>
                 </div>
@@ -779,14 +779,14 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   {MODULES_LIST.map((m) => (
                     <div key={m.id} className="py-3 flex items-center justify-between text-xs">
                       <div className="flex items-center space-x-3">
-                        <CheckCircle2 className={`w-4 h-4 ${m.status === 'Completed' ? 'text-emerald-400' : 'text-[var(--text-muted)]'}`} />
+                        <CheckCircle2 className={`w-4 h-4 ${m.status === 'Completed' ? 'text-success' : 'text-[var(--text-muted)]'}`} />
                         <div>
                           <div className="font-bold text-[var(--text-primary)]">{m.name}</div>
                           <div className="text-[10px] text-[var(--text-secondary)] font-mono">{m.id} • {m.hours}</div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <span className="font-mono font-bold text-[#E9C349]">{m.score}</span>
+                        <span className="font-mono font-bold text-gold-ink">{m.score}</span>
                         <div className="text-[10px] text-[var(--text-secondary)]">{m.grade}</div>
                       </div>
                     </div>
@@ -831,11 +831,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   ] as const).map(c => (
                     <div key={c.label} className={`p-4 rounded-2xl border text-center transition-all ${
                       c.active
-                        ? 'border-[#E9C349]/50 bg-[#E9C349]/10'
+                        ? 'border-gold/50 bg-gold/10'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-glass)] opacity-50'
                     }`}>
                       <div className="text-2xl mb-1">{c.emoji}</div>
-                      <div className={`text-xs font-bold ${c.active ? 'text-[#E9C349]' : 'text-[var(--text-secondary)]'}`}>{c.label}</div>
+                      <div className={`text-xs font-bold ${c.active ? 'text-gold-ink' : 'text-[var(--text-secondary)]'}`}>{c.label}</div>
                       <p className="text-[10px] text-[var(--text-muted)] mt-1">{c.range}</p>
                     </div>
                   ))}
@@ -851,7 +851,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className={`text-2xl font-mono font-bold ${avg >= 90 ? 'text-emerald-400' : avg >= 75 ? 'text-[#E9C349]' : 'text-red-400'}`}>
+                      <div className={`text-2xl font-mono font-bold ${avg >= 90 ? 'text-success' : avg >= 75 ? 'text-gold-ink' : 'text-danger'}`}>
                         {myAssessments.length ? avg : '—'}%
                       </div>
                       <div className="text-[10px] text-[var(--text-muted)] font-mono">Average · {myAssessments.length} assessments</div>
@@ -863,13 +863,13 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     <div className="space-y-1">
                       <div className="w-full h-2 rounded-full bg-[var(--bg-glass)] overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-700 ${avg >= 90 ? 'bg-emerald-400' : avg >= 75 ? 'bg-[#E9C349]' : 'bg-red-400'}`}
+                          className={`h-full rounded-full transition-all duration-700 ${avg >= 90 ? 'bg-emerald-400' : avg >= 75 ? 'bg-gold' : 'bg-red-400'}`}
                           style={{ width: `${avg}%` }}
                         />
                       </div>
                       <div className="flex justify-between text-[10px] font-mono text-[var(--text-muted)]">
                         <span>0%</span>
-                        <span className="text-amber-400">75% required</span>
+                        <span className="text-warning">75% required</span>
                         <span>100%</span>
                       </div>
                     </div>
@@ -898,11 +898,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                           {myAssessments.map(a => {
                             const pct = Math.round((a.score / a.maxScore) * 100);
                             const badgeClass =
-                              pct >= 90 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
-                              pct >= 75 ? 'bg-[#E9C349]/10 text-[#E9C349] border-[#E9C349]/30' :
-                                          'bg-red-500/10 text-red-400 border-red-500/30';
-                            const barColor = pct >= 90 ? 'bg-emerald-400' : pct >= 75 ? 'bg-[#E9C349]' : 'bg-red-400';
-                            const textColor = pct >= 90 ? 'text-emerald-400' : pct >= 75 ? 'text-[#E9C349]' : 'text-red-400';
+                              pct >= 90 ? 'bg-emerald-500/10 text-success border-emerald-500/30' :
+                              pct >= 75 ? 'bg-gold/10 text-gold-ink border-gold/30' :
+                                          'bg-red-500/10 text-danger border-red-500/30';
+                            const barColor = pct >= 90 ? 'bg-emerald-400' : pct >= 75 ? 'bg-gold' : 'bg-red-400';
+                            const textColor = pct >= 90 ? 'text-success' : pct >= 75 ? 'text-gold-ink' : 'text-danger';
                             return (
                               <tr key={a.id} className="hover:bg-[var(--bg-glass)] transition-colors">
                                 <td className="py-3 px-3 font-semibold text-[var(--text-primary)] max-w-[200px]">
@@ -941,7 +941,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   {/* Information Footer */}
                   <div className="pt-4 border-t border-[var(--border-default)] text-xs text-[var(--text-secondary)]">
                     <p className="flex items-center gap-2">
-                      <span className="text-amber-400">ℹ️</span>
+                      <span className="text-warning">ℹ️</span>
                       <span>Assessment scores are read-only and recorded by your instructors after practical evaluations.</span>
                     </p>
                   </div>
@@ -962,21 +962,21 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   </div>
                   <div className="text-right">
                     <span className="text-xs font-mono text-[var(--text-secondary)] uppercase">Outstanding Balance:</span>
-                    <div className="text-xl font-mono font-bold text-emerald-400">{STUDENT_DATA.balance}</div>
+                    <div className="text-xl font-mono font-bold text-success">{STUDENT_DATA.balance}</div>
                   </div>
                 </div>
 
                 {/* Upload Receipt Modal Box */}
                 <div className="p-5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] space-y-3">
                   <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center space-x-2">
-                    <CreditCard className="w-4 h-4 text-[#E9C349]" />
+                    <CreditCard className="w-4 h-4 text-gold-ink" />
                     <span>Submit Payment Receipt Screenshot</span>
                   </h3>
 
                   {!uploadedReceipt && !isUploadingReceipt ? (
                     // Empty State - Upload Zone
-                    <label className="cursor-pointer block p-8 rounded-xl bg-white/5 border-2 border-dashed border-[#E9C349]/50 text-center hover:bg-white/10 transition-all">
-                      <Upload className="w-8 h-8 mx-auto mb-2 text-[#E9C349]" />
+                    <label className="cursor-pointer block p-8 rounded-xl bg-white/5 border-2 border-dashed border-gold/50 text-center hover:bg-white/10 transition-all">
+                      <Upload className="w-8 h-8 mx-auto mb-2 text-gold-ink" />
                       <p className="text-sm font-semibold text-[var(--text-primary)] mb-1">Click to upload screenshot</p>
                       <p className="text-xs text-[var(--text-secondary)]">Telebirr, CBE Birr, or Bank Transfer receipt</p>
                       <input
@@ -1005,11 +1005,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     </label>
                   ) : isUploadingReceipt ? (
                     // Uploading State - Loading Animation
-                    <div className="p-8 rounded-xl bg-[var(--bg-panel)] border-2 border-[#E9C349]/50 text-center space-y-4">
+                    <div className="p-8 rounded-xl bg-[var(--bg-panel)] border-2 border-gold/50 text-center space-y-4">
                       <div className="relative w-16 h-16 mx-auto">
-                        <div className="absolute inset-0 border-4 border-[#E9C349]/20 rounded-full"></div>
-                        <div className="absolute inset-0 border-4 border-transparent border-t-[#E9C349] rounded-full animate-spin"></div>
-                        <Upload className="absolute inset-0 m-auto w-6 h-6 text-[#E9C349]" />
+                        <div className="absolute inset-0 border-4 border-gold/20 rounded-full"></div>
+                        <div className="absolute inset-0 border-4 border-transparent border-t-gold rounded-full animate-spin"></div>
+                        <Upload className="absolute inset-0 m-auto w-6 h-6 text-gold-ink" />
                       </div>
                       <div>
                         <p className="text-sm font-bold text-[var(--text-primary)] mb-1">Uploading receipt...</p>
@@ -1017,7 +1017,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                       </div>
                       {/* Progress bar */}
                       <div className="w-full bg-black/40 rounded-full h-2 overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-[#E9C349] to-amber-300 rounded-full animate-pulse" style={{ width: '75%' }}></div>
+                        <div className="h-full bg-gradient-to-r from-gold to-amber-300 rounded-full animate-pulse" style={{ width: '75%' }}></div>
                       </div>
                     </div>
                   ) : uploadedReceipt ? (
@@ -1025,8 +1025,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     <div className="space-y-3">
                       {/* Success Badge */}
                       <div className="flex items-center justify-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                        <CheckCircle2 className="w-5 h-5 text-emerald-400 animate-pulse" />
-                        <span className="text-sm font-bold text-emerald-400">Receipt Uploaded Successfully</span>
+                        <CheckCircle2 className="w-5 h-5 text-success animate-pulse" />
+                        <span className="text-sm font-bold text-success">Receipt Uploaded Successfully</span>
                       </div>
 
                       {/* Image Preview */}
@@ -1056,7 +1056,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-2 flex-1 min-w-0">
                             <div className="w-10 h-10 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                              <CheckCircle2 className="w-5 h-5 text-success" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-xs font-bold text-[var(--text-primary)] truncate">{uploadedReceipt.name}</p>
@@ -1080,7 +1080,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                             }, 3000);
                           }
                         }}
-                        className="w-full py-3 rounded-xl bg-gradient-to-r from-[#E9C349] to-amber-400 text-black font-bold text-sm hover:brightness-110 transition-all flex items-center justify-center gap-2 shadow-lg"
+                        className="w-full py-3 rounded-xl bg-gradient-to-r from-gold to-amber-400 text-black font-bold text-sm hover:brightness-110 transition-all flex items-center justify-center gap-2 shadow-lg"
                       >
                         <Upload className="w-5 h-5" />
                         Submit Receipt to Finance Department
@@ -1092,7 +1092,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                     <motion.div
                       initial={{ opacity: 0, y: -10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-sm font-bold flex items-start gap-3"
+                      className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-success text-sm font-bold flex items-start gap-3"
                     >
                       <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
                       <div>
@@ -1105,7 +1105,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[var(--border-default)] text-[#E9C349] font-mono text-[10px] uppercase">
+                    <tr className="border-b border-[var(--border-default)] text-gold-ink font-mono text-[10px] uppercase">
                       <th className="py-2">Receipt No</th>
                       <th className="py-2">Date</th>
                       <th className="py-2">Amount Paid</th>
@@ -1116,12 +1116,12 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {PAYMENT_HISTORY.map(p => (
                       <tr key={p.id}>
-                        <td className="py-3 font-mono font-bold text-[#E9C349]">{p.id}</td>
+                        <td className="py-3 font-mono font-bold text-gold-ink">{p.id}</td>
                         <td className="py-3 text-[var(--text-secondary)] font-mono">{p.date}</td>
                         <td className="py-3 font-mono font-bold text-[var(--text-primary)]">{p.amount}</td>
                         <td className="py-3 text-[var(--text-secondary)]">{p.method}</td>
                         <td className="py-3">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">
                             {p.status}
                           </span>
                         </td>
