@@ -112,7 +112,7 @@ cd frontend && npm install
 # Backend (Laravel) — http://localhost:4000
 cd backend && composer dev
 
-# Frontend (Vite) — http://localhost:3000
+# Frontend (Vite) — http://localhost:3100
 cd frontend && npm run dev
 ```
 
@@ -155,7 +155,7 @@ cd backend && php artisan test
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | MySQL connection |
 | `JWT_SECRET` | HS256 signing secret, at least 32 characters |
 | `GROQ_API_KEY` | Groq API key for the AI chat assistant |
-| `FRONTEND_URL` | Frontend origin allowed by CORS (default `http://localhost:3000`) |
+| `FRONTEND_URL` | Frontend origin allowed by CORS (default `http://localhost:3100`) |
 | `APP_URL` | Public URL of the API (default `http://localhost:4000`) |
 
 The full API reference is in [backend/README.md](backend/README.md).

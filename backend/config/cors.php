@@ -6,9 +6,8 @@ return [
     'paths' => ['api/*'],
     'allowed_methods' => ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     'allowed_origins' => array_values(array_unique(array_filter([
-        env('FRONTEND_URL', 'http://localhost:3000'),
-        'http://localhost:3000',
-        'http://localhost:3001',
+        env('FRONTEND_URL', 'http://localhost:3100'),
+        'http://localhost:3100',
     ]))),
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['Content-Type', 'Authorization', 'Accept', 'X-Requested-With'],
