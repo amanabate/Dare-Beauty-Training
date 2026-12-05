@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  AlertTriangle, BookOpen, CheckCircle, Edit, Eye, EyeOff, Globe, ImageIcon, Plus, RefreshCw, Star, Trash2, X,
+  AlertTriangle, Award, BookOpen, CheckCircle, Edit, ExternalLink, Eye, EyeOff, Globe, ImageIcon, Plus, RefreshCw, Star, Trash2, X,
 } from 'lucide-react';
 import {
   ManagedProgram, PROGRAM_CATEGORIES, ProgramApiError, ProgramCategory, ProgramInput, ProgramStatus,
@@ -320,6 +320,9 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
   const [layout, setLayout] = usePersistedLayout('admin-programs-layout');
   const [editing, setEditing] = useState<ManagedProgram | 'new' | null>(null);
   const [deleting, setDeleting] = useState<ManagedProgram | null>(null);
+  // Program whose details are open in the right-side panel (looked up live so edits show at once).
+  const [viewingId, setViewingId] = useState<string | null>(null);
+  const viewing = viewingId ? programs.find(p => p.id === viewingId) ?? null : null;
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
@@ -500,7 +503,20 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
               {programs.map(p => (
-                <tr key={p.id} className={`hover:bg-hover transition-colors ${p.status === 'Hidden' ? 'opacity-70' : ''}`}>
+                <tr
+                  key={p.id}
+                  onClick={() => setViewingId(p.id)}
+                  onKeyDown={e => {
+                    if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      setViewingId(p.id);
+                    }
+                  }}
+                  tabIndex={0}
+                  title="Click to view program details"
+                  aria-label={`${p.name}, view details`}
+                  className={`group cursor-pointer hover:bg-hover transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${p.status === 'Hidden' ? 'opacity-70' : ''} ${viewingId === p.id ? 'bg-gold/10' : ''}`}
+                >
                   <td className="p-3.5">
                     <div className="flex items-center gap-3 min-w-[14rem]">
                       <div className="w-10 h-10 rounded-xl overflow-hidden bg-inset shrink-0 flex items-center justify-center">
@@ -508,7 +524,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
                       </div>
                       <div className="min-w-0">
                         <div className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
-                          {p.name}
+                          <span className="group-hover:text-gold-ink underline decoration-dotted decoration-[var(--border-strong)] underline-offset-4 group-hover:decoration-gold transition-colors">{p.name}</span>
                           {p.popular && <Star className="w-3 h-3 text-gold-ink fill-current shrink-0" aria-label="Popular" />}
                         </div>
                         {p.amharicName && <div className="text-[11px] text-[var(--text-muted)] font-serif italic mt-0.5 truncate">{p.amharicName}</div>}
@@ -523,7 +539,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
                   <td className="p-3.5 text-[var(--text-secondary)] whitespace-nowrap">{p.instructor ?? <span className="text-[var(--text-muted)]">Not assigned</span>}</td>
                   <td className={`p-3.5 font-mono font-bold whitespace-nowrap ${p.fee == null ? 'text-[var(--text-muted)] font-normal' : 'text-success'}`}>{formatFee(p.fee)}</td>
                   <td className="p-3.5"><StatusBadge p={p} /></td>
-                  <td className="p-3.5"><Actions p={p} /></td>
+                  <td className="p-3.5 cursor-default" onClick={e => e.stopPropagation()}><Actions p={p} /></td>
                 </tr>
               ))}
             </tbody>
@@ -565,6 +581,171 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
           ))}
         </div>
       )}
+
+      {/* Program details (right side), opened by clicking a table row */}
+      <AnimatePresence>
+        {viewing && (
+          <motion.div
+            key="program-panel"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm flex justify-end"
+            onClick={() => setViewingId(null)}
+          >
+            <motion.aside
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              onClick={e => e.stopPropagation()}
+              role="dialog"
+              aria-label={`Details for ${viewing.name}`}
+              className="h-full w-full md:w-1/2 md:min-w-[34rem] max-w-[60rem] bg-[var(--bg-panel)] border-l border-gold/40 shadow-2xl flex flex-col"
+            >
+              <div className="relative h-56 bg-inset shrink-0">
+                {viewing.image
+                  ? <img src={viewing.image} alt="" className="w-full h-full object-cover" />
+                  : <ImageIcon className="w-8 h-8 text-[var(--text-muted)] absolute inset-0 m-auto" />}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                <button
+                  onClick={() => setViewingId(null)}
+                  aria-label="Close"
+                  className="absolute top-3 right-3 p-1.5 rounded-lg bg-black/50 text-white hover:bg-black/70 transition-all"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+                <div className="absolute bottom-3 left-5 right-5 surface-dark">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="px-2 py-0.5 rounded-full bg-black/50 text-white font-mono text-[10px] font-bold uppercase">{viewing.duration}</span>
+                    {viewing.popular && (
+                      <span className="px-2 py-0.5 rounded-full bg-gold text-black text-[10px] font-bold inline-flex items-center gap-1">
+                        <Star className="w-3 h-3 fill-current" /> Popular
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-lg font-bold font-serif text-white leading-snug">{viewing.name}</h3>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge p={viewing} />
+                  <span className="px-2 py-0.5 rounded-full bg-hover text-[var(--text-secondary)] text-[10px] font-bold">{categoryLabel(viewing.category)}</span>
+                  <span className="font-mono text-[10px] text-[var(--text-muted)]">{viewing.id}</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-2xl bg-inset">
+                    <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Fee</div>
+                    <div className={`text-sm font-mono font-bold mt-0.5 ${viewing.fee == null ? 'text-[var(--text-muted)]' : 'text-success'}`}>{formatFee(viewing.fee)}</div>
+                  </div>
+                  <div className="p-3 rounded-2xl bg-inset">
+                    <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Lead instructor</div>
+                    <div className="text-sm font-semibold text-[var(--text-primary)] mt-0.5 truncate">{viewing.instructor ?? 'Not assigned'}</div>
+                  </div>
+                </div>
+
+                <section className="space-y-1.5">
+                  <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Description</h4>
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{viewing.description}</p>
+                </section>
+
+                {viewing.trainingUnits.length > 0 && (
+                  <section className="space-y-1.5">
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                      Training units ({viewing.trainingUnits.length})
+                    </h4>
+                    <ol className="p-4 rounded-2xl bg-inset text-xs space-y-1.5 list-decimal list-inside text-[var(--text-primary)] marker:text-gold-ink marker:font-mono">
+                      {viewing.trainingUnits.map(u => <li key={u}>{u}</li>)}
+                    </ol>
+                  </section>
+                )}
+
+                {viewing.skills.length > 0 && (
+                  <section className="space-y-1.5">
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Skills learned</h4>
+                    <div className="flex flex-wrap gap-1.5">
+                      {viewing.skills.map(sk => (
+                        <span key={sk} className="px-2.5 py-1 rounded-full bg-gold/10 text-gold-ink text-[11px] font-semibold border border-gold/20">{sk}</span>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {(viewing.durationOptions.length > 0 || viewing.certification) && (
+                  <section className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                    {viewing.durationOptions.length > 0 && (
+                      <div>
+                        <div className="text-[10px] font-mono uppercase text-[var(--text-muted)] mb-1">Duration choices</div>
+                        <div className="text-[var(--text-primary)]">{viewing.durationOptions.join(' · ')}</div>
+                      </div>
+                    )}
+                    {viewing.certification && (
+                      <div className="flex items-start gap-2 pt-1">
+                        <Award className="w-4 h-4 text-gold-ink shrink-0" />
+                        <span className="text-[var(--text-primary)]">{viewing.certification}</span>
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                <section className="space-y-1.5">
+                  <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)] flex items-center gap-1.5">
+                    <Globe className="w-3 h-3" /> Translations
+                  </h4>
+                  <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                    <div className="flex justify-between gap-4">
+                      <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5">Amharic</span>
+                      <span className="text-[var(--text-primary)] text-right">{viewing.amharicName || <span className="text-[var(--text-muted)]">Not added</span>}</span>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5">Afaan Oromo</span>
+                      <span className="text-[var(--text-primary)] text-right">{viewing.oromoName || <span className="text-[var(--text-muted)]">Not added</span>}</span>
+                    </div>
+                  </div>
+                </section>
+
+                {viewing.status === 'Active' && (
+                  <a
+                    href="/#programs"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-gold-ink hover:underline inline-flex items-center gap-1"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" /> See it on the website
+                  </a>
+                )}
+              </div>
+
+              <div className="p-5 border-t border-[var(--border-default)] flex gap-2">
+                <button
+                  onClick={() => { const p = viewing; setViewingId(null); setEditing(p); }}
+                  className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                >
+                  <Edit className="w-4 h-4" /> Edit
+                </button>
+                <button
+                  onClick={() => void toggleVisibility(viewing)}
+                  disabled={busyId === viewing.id}
+                  className="flex-1 py-2.5 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                >
+                  {viewing.status === 'Active' ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {viewing.status === 'Active' ? 'Hide' : 'Show'}
+                </button>
+                <button
+                  onClick={() => { const p = viewing; setViewingId(null); setDeleting(p); }}
+                  aria-label={`Delete ${viewing.name}`}
+                  title="Delete program"
+                  className="py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger font-bold text-xs transition-all flex items-center justify-center"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {editing && (

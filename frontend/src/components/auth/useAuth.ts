@@ -12,6 +12,14 @@ export const PROGRAMS = [
 
 export type Program = typeof PROGRAMS[number];
 
+/** Seeded demo accounts on the backend (database/seeders/UserSeeder.php). */
+const DEMO_CREDENTIALS: Record<'Admin' | 'Instructor' | 'Student', { email: string; password: string }> = {
+  Admin: { email: 'admin@darebeauty.edu.et', password: 'admin123' },
+  Instructor: { email: 'selamawit@darebeauty.edu.et', password: 'instructor123' },
+  Student: { email: 'bethlehem.worku@gmail.com', password: 'student123' },
+};
+
+/** Offline fallback when the server can't sign the demo account in. */
 export const DEMO_USERS: Record<'Admin' | 'Instructor' | 'Student', UserAccount> = {
   Admin: {
     id: 'admin-001',
@@ -59,7 +67,9 @@ export function useAuthPage() {
   const saveUserAndRedirect = (user: UserAccount, token?: string) => {
     try {
       localStorage.setItem('dare_user_account', JSON.stringify(user));
+      // Never keep another account's token next to this user.
       if (token) localStorage.setItem('dare_auth_token', token);
+      else localStorage.removeItem('dare_auth_token');
     } catch { /* ignore */ }
     const dest =
       searchParams.get('redirect') ||
@@ -142,12 +152,29 @@ export function useAuthPage() {
     }
   };
 
-  const handleDemo = (role: 'Admin' | 'Instructor' | 'Student') => {
+  /**
+   * Demo buttons sign in for real with the seeded demo accounts (backend UserSeeder), so the
+   * dashboard gets a token and features that save to the server (e.g. Programs) work.
+   * If the server can't sign them in, fall back to the offline demo user (read-only for server data).
+   */
+  const handleDemo = async (role: 'Admin' | 'Instructor' | 'Student') => {
     setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      saveUserAndRedirect(DEMO_USERS[role]);
-    }, 300);
+    const { email, password } = DEMO_CREDENTIALS[role];
+    try {
+      const res = await fetch('/api/auth/signin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (res.ok) {
+        const data: { token: string; user: UserAccount } = await res.json();
+        setIsLoading(false);
+        saveUserAndRedirect(data.user, data.token);
+        return;
+      }
+    } catch { /* server unreachable: use the offline demo below */ }
+    setIsLoading(false);
+    saveUserAndRedirect(DEMO_USERS[role]);
   };
 
   // Translation table

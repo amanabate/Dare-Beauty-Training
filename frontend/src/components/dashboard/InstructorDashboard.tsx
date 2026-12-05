@@ -44,6 +44,7 @@ import { exportToCSV } from '../../utils/exportUtils';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { StatCard } from './StatCard';
 import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
+import { DetailBody, DetailHeader, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass, stopRowClick } from './DetailPanel';
 import { AttendanceSuccessModal } from '../modals/AttendanceSuccessModal';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
@@ -187,6 +188,8 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<InstructorTab>('overview');
   const sidebar = useMobileSidebar();
   const [studentsList, setStudentsList] = useState(INITIAL_ASSIGNED_STUDENTS);
+  // Row whose details are open in the right-side panel.
+  const [detail, setDetail] = useState<{ kind: 'student' | 'assessment'; id: string } | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedShiftFilter, setSelectedShiftFilter] = useState('All');
   
@@ -823,9 +826,9 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {filteredStudents.map(s => (
-                      <tr key={s.id} className="hover:bg-hover">
+                      <tr key={s.id} {...rowProps(() => setDetail({ kind: 'student', id: s.id }), { selected: detail?.kind === 'student' && detail.id === s.id, label: `${s.name}, view details` })}>
                         <td className="p-3 font-mono text-gold-ink font-bold">{s.id}</td>
-                        <td className="p-3 font-semibold text-[var(--text-primary)]">{s.name}</td>
+                        <td className="p-3 font-semibold text-[var(--text-primary)]"><span className={rowTitleClass}>{s.name}</span></td>
                         <td className="p-3 text-[var(--text-secondary)]">{s.course}</td>
                         <td className="p-3 text-[var(--text-secondary)] font-mono">{s.shift}</td>
                         <td className="p-3 font-mono">
@@ -838,7 +841,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                             {s.competency}
                           </span>
                         </td>
-                        <td className="p-3 text-right">
+                        <td className="p-3 text-right cursor-default" {...stopRowClick}>
                           <button
                             onClick={() => {
                               setGradingStudentId(s.id);
@@ -1071,9 +1074,9 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                                 comp === 'Competent'             ? 'text-gold-ink   bg-gold/10   border-gold/30'   :
                                                                   'text-danger      bg-red-500/10      border-red-500/30';
                               return (
-                                <tr key={s.id} className="border-b border-[var(--border-subtle)] hover:bg-[var(--bg-glass)] transition-all">
+                                <tr key={s.id} {...rowProps(() => { setGradingStudentId(s.id); setGradeTab('detail'); }, { label: `${s.name}, view grades`, className: 'border-b border-[var(--border-subtle)]' })}>
                                   <td className="p-3">
-                                    <div className="font-bold text-[var(--text-primary)] text-sm">{s.name}</div>
+                                    <div className="font-bold text-[var(--text-primary)] text-sm"><span className={rowTitleClass}>{s.name}</span></div>
                                     <div className="text-[10px] text-[var(--text-secondary)]">{s.shift} Shift</div>
                                   </td>
                                   <td className="p-3 text-center">
@@ -1098,7 +1101,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                                       {comp}
                                     </span>
                                   </td>
-                                  <td className="p-3">
+                                  <td className="p-3 cursor-default" {...stopRowClick}>
                                     <div className="flex items-center justify-end gap-2">
                                       <button
                                         onClick={() => { setGradingStudentId(s.id); setGradeTab('detail'); }}
@@ -1215,9 +1218,9 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                                 const barColor = pct >= 90 ? 'bg-emerald-400' : pct >= 75 ? 'bg-gold' : 'bg-red-400';
                                 const textColor = pct >= 90 ? 'text-success' : pct >= 75 ? 'text-gold-ink' : 'text-danger';
                                 return (
-                                  <tr key={a.id} className="hover:bg-[var(--bg-glass)] transition-colors group">
+                                  <tr key={a.id} {...rowProps(() => setDetail({ kind: 'assessment', id: a.id }), { selected: detail?.kind === 'assessment' && detail.id === a.id, label: `${a.unit} assessment, view details` })}>
                                     <td className="py-3 px-3 font-semibold text-[var(--text-primary)] max-w-[200px]">
-                                      <div className="truncate">{a.unit}</div>
+                                      <div className="truncate"><span className={rowTitleClass}>{a.unit}</span></div>
                                       <div className="text-[10px] text-[var(--text-muted)] font-mono">by {a.gradedBy}</div>
                                     </td>
                                     <td className="py-3 px-3 font-mono text-[var(--text-secondary)] whitespace-nowrap">{a.date}</td>
@@ -1241,7 +1244,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                                     <td className="py-3 px-3 text-[var(--text-muted)] hidden md:table-cell max-w-[220px]">
                                       <span className="line-clamp-2 italic text-[11px]">{a.notes || '—'}</span>
                                     </td>
-                                    <td className="py-3 px-3 text-right">
+                                    <td className="py-3 px-3 text-right cursor-default" {...stopRowClick}>
                                       <div className="flex items-center justify-end gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
                                         <button
                                           onClick={() => handleOpenEditAssessment(a)}
@@ -1890,6 +1893,144 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
         sessionName="Morning Practical Lab Session"
         currentLang={currentLang}
       />
+
+      {/* ── Row details (right side) ─────────────────────────────────────────── */}
+      {(() => {
+        const close = () => setDetail(null);
+        const st = detail?.kind === 'student' ? studentsList.find(x => x.id === detail.id) : undefined;
+        const as = detail?.kind === 'assessment' ? assessments.find(x => x.id === detail.id) : undefined;
+        const asStudent = as ? studentsList.find(x => x.id === as.studentId) : undefined;
+        const stAssessments = st ? assessments.filter(a => a.studentId === st.id).sort((a, b) => b.date.localeCompare(a.date)) : [];
+        const pctOf = (a: PracticalAssessment) => Math.round((a.score / a.maxScore) * 100);
+        const tone = (pct: number) => (pct >= 90 ? 'text-success' : pct >= 75 ? 'text-gold-ink' : 'text-danger');
+        return (
+          <>
+            <DetailPanel
+              open={!!st}
+              onClose={close}
+              label={st ? `Details for ${st.name}` : 'Student'}
+              footer={st && (
+                <>
+                  <button
+                    onClick={() => { const id = st.id; close(); setGradingStudentId(id); setGradeTab('detail'); setActiveTab('grades'); }}
+                    className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <TrendingUp className="w-4 h-4" /> View Grades
+                  </button>
+                  <button
+                    onClick={() => { const id = st.id; close(); setActiveTab('grades'); handleOpenAddAssessment(id); }}
+                    className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <Plus className="w-4 h-4" /> Add Assessment
+                  </button>
+                </>
+              )}
+            >
+              {st && (
+                <>
+                  <DetailHeader
+                    icon={st.name.charAt(0)}
+                    eyebrow={st.id}
+                    title={st.name}
+                    badge={<span className="px-2 py-0.5 rounded-full bg-hover text-[var(--text-primary)] text-[10px] font-bold">{st.competency}</span>}
+                    onClose={close}
+                  />
+                  <DetailBody>
+                    <div className="grid grid-cols-2 gap-3">
+                      <StatCard size="sm" label="Attendance" value={`${st.attendanceRate}%`} icon={<CalendarCheck />} tone={st.attendanceRate < 75 ? 'danger' : 'success'} valueTone={st.attendanceRate < 75 ? 'danger' : undefined} />
+                      <StatCard size="sm" label="Last Grade" value={`${st.lastGrade}%`} icon={<Award />} tone="gold" />
+                    </div>
+                    <DetailSection title="Details" rows={[
+                      ['Course', st.course],
+                      ['Shift', st.shift],
+                      ['Today', st.todayAttendance],
+                    ]} />
+                    <DetailSection title={`Assessments (${stAssessments.length})`}>
+                      {stAssessments.length === 0 ? (
+                        <DetailText>No assessments recorded yet.</DetailText>
+                      ) : (
+                        <ul className="p-2 rounded-2xl bg-inset text-xs">
+                          {stAssessments.slice(0, 6).map(a => (
+                            <li key={a.id}>
+                              <button
+                                onClick={() => setDetail({ kind: 'assessment', id: a.id })}
+                                className="w-full flex items-center justify-between gap-3 p-2 rounded-xl hover:bg-hover text-left transition-colors"
+                              >
+                                <span className="min-w-0">
+                                  <span className="block font-semibold text-[var(--text-primary)] truncate">{a.unit}</span>
+                                  <span className="block text-[10px] font-mono text-[var(--text-muted)]">{a.date}</span>
+                                </span>
+                                <span className={`font-mono font-bold ${tone(pctOf(a))}`}>{pctOf(a)}%</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </DetailSection>
+                  </DetailBody>
+                </>
+              )}
+            </DetailPanel>
+
+            <DetailPanel
+              open={!!as}
+              onClose={close}
+              label={as ? `${as.unit} assessment` : 'Assessment'}
+              footer={as && (
+                <>
+                  <button
+                    onClick={() => { const a = as; close(); handleOpenEditAssessment(a); }}
+                    className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <Edit className="w-4 h-4" /> Edit
+                  </button>
+                  <button
+                    onClick={() => { const id = as.id; close(); setDeleteConfirmId(id); }}
+                    className="py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <X className="w-4 h-4" /> Delete
+                  </button>
+                </>
+              )}
+            >
+              {as && (
+                <>
+                  <DetailHeader icon={<Award />} eyebrow={asStudent ? `${asStudent.name} · ${asStudent.id}` : as.studentId} title={as.unit} onClose={close} />
+                  <DetailBody>
+                    <div className="p-4 rounded-2xl bg-inset space-y-2">
+                      <div className="flex items-end justify-between">
+                        <div>
+                          <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Score</div>
+                          <div className={`text-2xl font-mono font-bold mt-1 ${tone(pctOf(as))}`}>
+                            {as.score}<span className="text-sm text-[var(--text-muted)]">/{as.maxScore}</span>
+                          </div>
+                        </div>
+                        <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+                          pctOf(as) >= 90 ? 'bg-emerald-500/10 text-success border-emerald-500/30'
+                            : pctOf(as) >= 75 ? 'bg-gold/10 text-gold-ink border-gold/30'
+                            : 'bg-red-500/10 text-danger border-red-500/30'
+                        }`}>
+                          {scoreToCompetency(pctOf(as))}
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-hover overflow-hidden">
+                        <div className={`h-full rounded-full ${pctOf(as) >= 90 ? 'bg-emerald-400' : pctOf(as) >= 75 ? 'bg-gold' : 'bg-red-400'}`} style={{ width: `${pctOf(as)}%` }} />
+                      </div>
+                    </div>
+                    <DetailSection title="Details" rows={[
+                      ['Date', as.date],
+                      ['Graded by', as.gradedBy],
+                      ['Course', asStudent?.course],
+                    ]} />
+                    <DetailSection title="Notes"><DetailText>{as.notes || 'No notes.'}</DetailText></DetailSection>
+                  </DetailBody>
+                </>
+              )}
+            </DetailPanel>
+          </>
+        );
+      })()}
+
     </div>
   );
 };

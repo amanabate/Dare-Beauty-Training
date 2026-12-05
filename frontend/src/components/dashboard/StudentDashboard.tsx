@@ -42,6 +42,7 @@ import {
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { StatCard } from './StatCard';
+import { DetailBody, DetailHeader, DetailImage, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass } from './DetailPanel';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { SidebarBackdrop, SidebarToggle, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import { INITIAL_ASSESSMENTS, PracticalAssessment, scoreToCompetency, avgScore } from './InstructorDashboard';
@@ -140,6 +141,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [editPhone, setEditPhone] = useState(STUDENT_DATA.phone);
   const [editEmail, setEditEmail] = useState(STUDENT_DATA.email);
   const [uploadedReceipt, setUploadedReceipt] = useState<File | null>(null);
+  // Row whose details are open in the right-side panel.
+  const [detail, setDetail] = useState<{ kind: 'assessment' | 'payment'; id: string } | null>(null);
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
   const [receiptUploadSuccess, setReceiptUploadSuccess] = useState(false);
   const [isUploadingReceipt, setIsUploadingReceipt] = useState(false);
@@ -884,9 +887,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                             const barColor = pct >= 90 ? 'bg-emerald-400' : pct >= 75 ? 'bg-gold' : 'bg-red-400';
                             const textColor = pct >= 90 ? 'text-success' : pct >= 75 ? 'text-gold-ink' : 'text-danger';
                             return (
-                              <tr key={a.id} className="hover:bg-[var(--bg-glass)] transition-colors">
+                              <tr key={a.id} {...rowProps(() => setDetail({ kind: 'assessment', id: a.id }), { selected: detail?.kind === 'assessment' && detail.id === a.id, label: `${a.unit} assessment, view details` })}>
                                 <td className="py-3 px-3 font-semibold text-[var(--text-primary)] max-w-[200px]">
-                                  <div className="truncate">{a.unit}</div>
+                                  <div className="truncate"><span className={rowTitleClass}>{a.unit}</span></div>
                                 </td>
                                 <td className="py-3 px-3 font-mono text-[var(--text-secondary)] whitespace-nowrap">{a.date}</td>
                                 <td className="py-3 px-3 text-center">
@@ -1095,8 +1098,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {PAYMENT_HISTORY.map(p => (
-                      <tr key={p.id}>
-                        <td className="py-3 font-mono font-bold text-gold-ink">{p.id}</td>
+                      <tr key={p.id} {...rowProps(() => setDetail({ kind: 'payment', id: p.id }), { selected: detail?.kind === 'payment' && detail.id === p.id, label: `Receipt ${p.id}, view details` })}>
+                        <td className="py-3 font-mono font-bold text-gold-ink"><span className={rowTitleClass}>{p.id}</span></td>
                         <td className="py-3 text-[var(--text-secondary)] font-mono">{p.date}</td>
                         <td className="py-3 font-mono font-bold text-[var(--text-primary)]">{p.amount}</td>
                         <td className="py-3 text-[var(--text-secondary)]">{p.method}</td>
@@ -1115,6 +1118,84 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
         </main>
       </div>
+
+      {/* ── Row details (right side) ─────────────────────────────────────────── */}
+      {(() => {
+        const close = () => setDetail(null);
+        const as = detail?.kind === 'assessment' ? INITIAL_ASSESSMENTS.find(x => x.id === detail.id) : undefined;
+        const pay = detail?.kind === 'payment' ? PAYMENT_HISTORY.find(x => x.id === detail.id) : undefined;
+        const pct = as ? Math.round((as.score / as.maxScore) * 100) : 0;
+        const tone = pct >= 90 ? 'text-success' : pct >= 75 ? 'text-gold-ink' : 'text-danger';
+        return (
+          <>
+            <DetailPanel open={!!as} onClose={close} label={as ? `${as.unit} assessment` : 'Assessment'}>
+              {as && (
+                <>
+                  <DetailHeader icon={<Award />} eyebrow={as.date} title={as.unit} onClose={close} />
+                  <DetailBody>
+                    <div className="p-4 rounded-2xl bg-inset space-y-2">
+                      <div className="flex items-end justify-between">
+                        <div>
+                          <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Your score</div>
+                          <div className={`text-2xl font-mono font-bold mt-1 ${tone}`}>
+                            {as.score}<span className="text-sm text-[var(--text-muted)]">/{as.maxScore}</span>
+                          </div>
+                        </div>
+                        <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold ${
+                          pct >= 90 ? 'bg-emerald-500/10 text-success border-emerald-500/30'
+                            : pct >= 75 ? 'bg-gold/10 text-gold-ink border-gold/30'
+                            : 'bg-red-500/10 text-danger border-red-500/30'
+                        }`}>
+                          {scoreToCompetency(pct)}
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-hover overflow-hidden">
+                        <div className={`h-full rounded-full ${pct >= 90 ? 'bg-emerald-400' : pct >= 75 ? 'bg-gold' : 'bg-red-400'}`} style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                    <DetailSection title="Details" rows={[
+                      ['Date', as.date],
+                      ['Graded by', as.gradedBy],
+                    ]} />
+                    <DetailSection title="Instructor notes"><DetailText>{as.notes || 'No notes from your instructor.'}</DetailText></DetailSection>
+                  </DetailBody>
+                </>
+              )}
+            </DetailPanel>
+
+            <DetailPanel open={!!pay} onClose={close} label={pay ? `Receipt ${pay.id}` : 'Payment'}>
+              {pay && (
+                <>
+                  <DetailHeader
+                    icon={<CreditCard />}
+                    eyebrow={pay.id}
+                    title="Payment receipt"
+                    badge={<span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">{pay.status}</span>}
+                    onClose={close}
+                  />
+                  <DetailBody>
+                    <div className="p-4 rounded-2xl bg-inset">
+                      <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Amount paid</div>
+                      <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">{pay.amount}</div>
+                    </div>
+                    <DetailSection title="Payment" rows={[
+                      ['Receipt no', <span className="font-mono">{pay.id}</span>],
+                      ['Date', pay.date],
+                      ['Method', pay.method],
+                      ['Program', STUDENT_DATA.program],
+                      ['Student', `${STUDENT_DATA.fullName} · ${STUDENT_DATA.id}`],
+                    ]} />
+                    {pay.receiptUrl && pay.receiptUrl !== '#' && (
+                      <DetailSection title="Receipt"><DetailImage src={pay.receiptUrl} alt={`Receipt ${pay.id}`} /></DetailSection>
+                    )}
+                  </DetailBody>
+                </>
+              )}
+            </DetailPanel>
+          </>
+        );
+      })()}
+
     </div>
   );
 };

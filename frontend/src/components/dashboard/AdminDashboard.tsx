@@ -21,6 +21,7 @@ import {
   CheckCircle,
   XCircle,
   Eye,
+  ExternalLink,
   Edit,
   Trash2,
   Printer,
@@ -229,7 +230,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }, []);
 
   // Modal / Action states
-  const [selectedReceiptUrl, setSelectedReceiptUrl] = useState<string | null>(null);
+  // Application whose receipt is open in the right-side panel.
+  const [receiptAppId, setReceiptAppId] = useState<string | null>(null);
+  // Student whose details are open in the right-side panel.
+  const [detailStudentId, setDetailStudentId] = useState<string | null>(null);
+  // Instructor whose details are open in the right-side panel.
+  const [detailInstructorId, setDetailInstructorId] = useState<string | null>(null);
+  // Certificate whose details are open in the right-side panel.
+  const [detailCertNo, setDetailCertNo] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+  // Applications whose payment receipt the admin has opened. Approve/Reject unlock only after that,
+  // so nobody is admitted (or turned away) without checking the payment.
+  const [viewedReceipts, setViewedReceipts] = useState<Set<string>>(() => new Set());
+  const openReceipt = (app: { id: string; paymentReceipt: string }) => {
+    setReceiptAppId(app.id);
+    setViewedReceipts(prev => (prev.has(app.id) ? prev : new Set(prev).add(app.id)));
+  };
   const [addStudentModalOpen, setAddStudentModalOpen] = useState(false);
   const [addInstructorModalOpen, setAddInstructorModalOpen] = useState(false);
   const [selectedTranscriptStudent, setSelectedTranscriptStudent] = useState<typeof INITIAL_STUDENTS[0] | null>(null);
@@ -475,6 +491,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Handlers
   const handleApproveApplication = (id: string) => {
+    if (!viewedReceipts.has(id)) return; // receipt must be checked first
     setApproveApplicationId(id);
   };
 
@@ -515,6 +532,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handleRejectApplication = (id: string) => {
+    if (!viewedReceipts.has(id)) return; // receipt must be checked first
     setRejectApplicationId(id);
     setRejectionReason('');
   };
@@ -1418,9 +1436,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {filteredStudents.map(s => (
-                      <tr key={s.id} className="hover:bg-hover transition-colors">
+                      <tr
+                        key={s.id}
+                        onClick={() => setDetailStudentId(s.id)}
+                        onKeyDown={e => {
+                          if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            setDetailStudentId(s.id);
+                          }
+                        }}
+                        tabIndex={0}
+                        title="Click to view student details"
+                        aria-label={`${s.name}, view details`}
+                        className={`group cursor-pointer hover:bg-hover transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${detailStudentId === s.id ? 'bg-gold/10' : ''}`}
+                      >
                         <td className="p-3.5 font-mono text-gold-ink font-bold">{s.id}</td>
-                        <td className="p-3.5 font-semibold text-[var(--text-primary)]">{s.name}</td>
+                        <td className="p-3.5">
+                          <span className="font-semibold text-[var(--text-primary)] group-hover:text-gold-ink underline decoration-dotted decoration-[var(--border-strong)] underline-offset-4 group-hover:decoration-gold transition-colors">
+                            {s.name}
+                          </span>
+                        </td>
                         <td className="p-3.5 text-[var(--text-secondary)]">{s.course}</td>
                         <td className="p-3.5 text-[var(--text-secondary)] font-mono">{s.duration}</td>
                         <td className="p-3.5 font-mono">
@@ -1433,7 +1468,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             {s.status}
                           </span>
                         </td>
-                        <td className="p-3.5 text-right space-x-2">
+                        <td className="p-3.5 text-right space-x-2 cursor-default" onClick={e => e.stopPropagation()}>
                           <button
                             onClick={() => openTranscript(s)}
                             className="px-2.5 py-1 rounded-lg bg-hover text-xs font-semibold hover:bg-hover-strong text-gold-ink"
@@ -1507,10 +1542,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
                       {applications.map(app => (
-                        <tr key={app.id} className="hover:bg-hover transition-colors align-top">
+                        <tr
+                          key={app.id}
+                          onClick={() => openReceipt(app)}
+                          onKeyDown={e => {
+                            if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                              e.preventDefault();
+                              openReceipt(app);
+                            }
+                          }}
+                          tabIndex={0}
+                          title="Click to view the payment receipt"
+                          aria-label={`${app.name}, view payment receipt`}
+                          className={`group cursor-pointer hover:bg-hover transition-colors align-top focus-visible:outline-2 focus-visible:-outline-offset-2 ${receiptAppId === app.id ? 'bg-gold/10' : ''}`}
+                        >
                           <td className="p-3.5 font-mono text-gold-ink font-bold whitespace-nowrap">{app.id}</td>
                           <td className="p-3.5">
-                            <div className="font-semibold text-[var(--text-primary)]">{app.name}</div>
+                            <span className="font-semibold text-[var(--text-primary)] group-hover:text-gold-ink underline decoration-dotted decoration-[var(--border-strong)] underline-offset-4 group-hover:decoration-gold transition-colors">
+                              {app.name}
+                            </span>
                             <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{app.phone}</div>
                             <div className="text-[11px] text-[var(--text-muted)]">{app.email}</div>
                           </td>
@@ -1535,28 +1585,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               </div>
                             )}
                           </td>
-                          <td className="p-3.5">
+                          <td className="p-3.5 cursor-default" onClick={e => e.stopPropagation()}>
                             <div className="flex items-center justify-end gap-1.5">
                               <button
-                                onClick={() => setSelectedReceiptUrl(app.paymentReceipt)}
-                                title="View payment screenshot"
-                                className="px-2.5 py-1.5 rounded-lg bg-[var(--bg-glass)] hover:bg-hover border border-[var(--border-default)] text-gold-ink font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                                onClick={() => openReceipt(app)}
+                                title={viewedReceipts.has(app.id) ? 'Receipt checked. View again' : 'View payment screenshot'}
+                                className={`px-2.5 py-1.5 rounded-lg hover:bg-hover border font-semibold inline-flex items-center gap-1 whitespace-nowrap ${
+                                  viewedReceipts.has(app.id)
+                                    ? 'bg-[var(--bg-glass)] border-emerald-500/30 text-success'
+                                    : app.status === 'Pending Approval'
+                                    ? 'bg-gold/10 border-gold/50 text-gold-ink ring-2 ring-gold/25'
+                                    : 'bg-[var(--bg-glass)] border-[var(--border-default)] text-gold-ink'
+                                }`}
                               >
-                                <Eye className="w-3.5 h-3.5" />
+                                {viewedReceipts.has(app.id) ? <CheckCircle className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                                 Receipt
                               </button>
                               {app.status === 'Pending Approval' && (
                                 <>
                                   <button
                                     onClick={() => handleApproveApplication(app.id)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap"
+                                    disabled={!viewedReceipts.has(app.id)}
+                                    title={viewedReceipts.has(app.id) ? 'Approve application' : 'View the receipt first'}
+                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600 enabled:hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
                                   >
                                     <CheckCircle className="w-3.5 h-3.5" />
                                     Approve
                                   </button>
                                   <button
                                     onClick={() => handleRejectApplication(app.id)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap"
+                                    disabled={!viewedReceipts.has(app.id)}
+                                    title={viewedReceipts.has(app.id) ? 'Reject application' : 'View the receipt first'}
+                                    className="px-2.5 py-1.5 rounded-lg bg-red-600/80 enabled:hover:bg-red-600 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed"
                                   >
                                     <XCircle className="w-3.5 h-3.5" />
                                     Reject
@@ -1608,7 +1668,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </span>
                       </div>
 
-                      <h3 className="text-base font-bold text-[var(--text-primary)]">{app.name}</h3>
+                      <h3 className="text-base font-bold">
+                        <button
+                          onClick={() => openReceipt(app)}
+                          title="View payment receipt"
+                          className="text-[var(--text-primary)] hover:text-gold-ink underline decoration-dotted decoration-[var(--border-strong)] underline-offset-4 hover:decoration-gold text-left transition-colors"
+                        >
+                          {app.name}
+                        </button>
+                      </h3>
                       <p className="text-xs text-[var(--text-secondary)] mt-0.5">{app.phone} • {app.email}</p>
 
                       <div className="mt-3 p-3 rounded-2xl bg-inset text-xs space-y-1 font-mono">
@@ -1627,25 +1695,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                     <div className="space-y-2">
                       <button
-                        onClick={() => setSelectedReceiptUrl(app.paymentReceipt)}
-                        className="w-full py-2 rounded-xl bg-[var(--bg-glass)] hover:bg-hover text-xs text-gold-ink font-semibold flex items-center justify-center space-x-1 border border-[var(--border-default)]"
+                        onClick={() => openReceipt(app)}
+                        className={`w-full py-2 rounded-xl hover:bg-hover text-xs font-semibold flex items-center justify-center space-x-1 border ${
+                          viewedReceipts.has(app.id)
+                            ? 'bg-[var(--bg-glass)] border-emerald-500/30 text-success'
+                            : app.status === 'Pending Approval'
+                            ? 'bg-gold/10 border-gold/50 text-gold-ink ring-2 ring-gold/25'
+                            : 'bg-[var(--bg-glass)] border-[var(--border-default)] text-gold-ink'
+                        }`}
                       >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>View Payment Screenshot</span>
+                        {viewedReceipts.has(app.id) ? <CheckCircle className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        <span>{viewedReceipts.has(app.id) ? 'Payment Screenshot Checked' : 'View Payment Screenshot'}</span>
                       </button>
+
+                      {app.status === 'Pending Approval' && !viewedReceipts.has(app.id) && (
+                        <p className="text-[11px] text-[var(--text-muted)] text-center">View the payment screenshot to approve or reject.</p>
+                      )}
 
                       {app.status === 'Pending Approval' && (
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleApproveApplication(app.id)}
-                            className="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1"
+                            disabled={!viewedReceipts.has(app.id)}
+                            title={viewedReceipts.has(app.id) ? 'Approve application' : 'View the receipt first'}
+                            className="flex-1 py-2 rounded-xl bg-emerald-600 enabled:hover:bg-emerald-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <CheckCircle className="w-3.5 h-3.5" />
                             Approve
                           </button>
                           <button
                             onClick={() => handleRejectApplication(app.id)}
-                            className="flex-1 py-2 rounded-xl bg-red-600/80 hover:bg-red-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-1"
+                            disabled={!viewedReceipts.has(app.id)}
+                            title={viewedReceipts.has(app.id) ? 'Reject application' : 'View the receipt first'}
+                            className="flex-1 py-2 rounded-xl bg-red-600/80 enabled:hover:bg-red-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <XCircle className="w-3.5 h-3.5" />
                             Reject
@@ -1736,14 +1818,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
                       {instructors.map(ins => (
-                        <tr key={ins.id} className="hover:bg-hover transition-colors">
+                        <tr
+                          key={ins.id}
+                          onClick={() => setDetailInstructorId(ins.id)}
+                          onKeyDown={e => {
+                            if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                              e.preventDefault();
+                              setDetailInstructorId(ins.id);
+                            }
+                          }}
+                          tabIndex={0}
+                          title="Click to view instructor details"
+                          aria-label={`${ins.name}, view details`}
+                          className={`group cursor-pointer hover:bg-hover transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${detailInstructorId === ins.id ? 'bg-gold/10' : ''}`}
+                        >
                           <td className="p-3.5">
                             <div className="flex items-center gap-3">
                               <div className="w-8 h-8 rounded-xl bg-gold text-black font-bold flex items-center justify-center text-sm font-serif shrink-0">
                                 {ins.name.charAt(0)}
                               </div>
                               <div className="min-w-0">
-                                <div className="font-semibold text-[var(--text-primary)] whitespace-nowrap">{ins.name}</div>
+                                <div className="font-semibold text-[var(--text-primary)] whitespace-nowrap">
+                                  <span className="group-hover:text-gold-ink underline decoration-dotted decoration-[var(--border-strong)] underline-offset-4 group-hover:decoration-gold transition-colors">{ins.name}</span>
+                                </div>
                                 <div className="text-[10px] font-mono text-[var(--text-muted)]">{ins.id}</div>
                               </div>
                             </div>
@@ -1769,7 +1866,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               {ins.status}
                             </span>
                           </td>
-                          <td className="p-3.5">
+                          <td className="p-3.5 cursor-default" onClick={e => e.stopPropagation()}>
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={() => startEditInstructor(ins)}
@@ -1949,9 +2046,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
                       {students.map(s => (
-                        <tr key={s.id} className="hover:bg-hover transition-colors">
+                        <tr
+                          key={s.id}
+                          onClick={() => setDetailStudentId(s.id)}
+                          onKeyDown={e => {
+                            if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                              e.preventDefault();
+                              setDetailStudentId(s.id);
+                            }
+                          }}
+                          tabIndex={0}
+                          title="Click to view student details"
+                          aria-label={`${s.name}, view details`}
+                          className={`group cursor-pointer hover:bg-hover transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${detailStudentId === s.id ? 'bg-gold/10' : ''}`}
+                        >
                           <td className="p-3.5 font-mono text-gold-ink font-bold">{s.id}</td>
-                          <td className="p-3.5 font-semibold text-[var(--text-primary)]">{s.name}</td>
+                          <td className="p-3.5 font-semibold text-[var(--text-primary)]"><span className="group-hover:text-gold-ink underline decoration-dotted decoration-[var(--border-strong)] underline-offset-4 group-hover:decoration-gold transition-colors">{s.name}</span></td>
                           <td className="p-3.5 text-[var(--text-secondary)]">{s.course}</td>
                           <td className="p-3.5 text-[var(--text-secondary)] font-mono">{s.duration}</td>
                           <td className="p-3.5 font-mono">
@@ -1962,7 +2072,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <td className="p-3.5">
                             <span className="px-2 py-0.5 rounded-full bg-gold/15 text-gold-ink text-[10px] font-bold whitespace-nowrap">{s.competency}</span>
                           </td>
-                          <td className="p-3.5 text-right">
+                          <td className="p-3.5 text-right cursor-default" onClick={e => e.stopPropagation()}>
                             <button
                               onClick={() => openTranscript(s)}
                               className="px-3 py-1.5 rounded-lg bg-gold text-black text-xs font-bold hover:bg-gold-light inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -2028,16 +2138,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
                       {certificates.map(c => (
-                        <tr key={c.certNo} className="hover:bg-hover transition-colors">
+                        <tr
+                          key={c.certNo}
+                          onClick={() => setDetailCertNo(c.certNo)}
+                          onKeyDown={e => {
+                            if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                              e.preventDefault();
+                              setDetailCertNo(c.certNo);
+                            }
+                          }}
+                          tabIndex={0}
+                          title="Click to view certificate details"
+                          aria-label={`Certificate ${c.certNo} for ${c.studentName}, view details`}
+                          className={`group cursor-pointer hover:bg-hover transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${detailCertNo === c.certNo ? 'bg-gold/10' : ''}`}
+                        >
                           <td className="p-3.5 font-mono text-gold-ink font-bold whitespace-nowrap">{c.certNo}</td>
-                          <td className="p-3.5 font-semibold text-[var(--text-primary)]">{c.studentName}</td>
+                          <td className="p-3.5 font-semibold text-[var(--text-primary)]"><span className="group-hover:text-gold-ink underline decoration-dotted decoration-[var(--border-strong)] underline-offset-4 group-hover:decoration-gold transition-colors">{c.studentName}</span></td>
                           <td className="p-3.5 text-[var(--text-secondary)]">{c.program}</td>
                           <td className="p-3.5 text-[var(--text-secondary)] font-mono whitespace-nowrap">{c.issueDate}</td>
                           <td className="p-3.5 font-semibold text-[var(--text-primary)]">{c.grade}</td>
                           <td className="p-3.5">
                             <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">{c.status}</span>
                           </td>
-                          <td className="p-3.5 text-right">
+                          <td className="p-3.5 text-right cursor-default" onClick={e => e.stopPropagation()}>
                             <button
                               onClick={() => setSelectedCertPrint(c)}
                               className="px-3 py-1.5 rounded-lg bg-gold text-black text-xs font-bold hover:bg-gold-light inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -2480,26 +2603,441 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </main>
       </div>
 
-      {/* MODAL 1: Payment Receipt Screenshot Viewer */}
-      {selectedReceiptUrl && (
-        <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[var(--bg-panel)] border border-gold/40 rounded-3xl p-6 max-w-lg w-full text-center space-y-4">
-            <div className="flex items-center justify-between text-[var(--text-primary)] border-b border-[var(--border-default)] pb-3">
-              <h3 className="text-sm font-bold">Payment Telebirr/Bank Receipt</h3>
-              <button onClick={() => setSelectedReceiptUrl(null)} className="p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
-                <X className="w-5 h-5" />
-              </button>
+      {/* PANEL: Certificate details (right side), opened by clicking a row in the Certificates table */}
+      <AnimatePresence>
+        {(() => {
+          const cert = detailCertNo ? certificates.find(c => c.certNo === detailCertNo) : null;
+          if (!cert) return null;
+          const close = () => { setDetailCertNo(null); setCopiedLink(false); };
+          const student = students.find(st => st.name === cert.studentName);
+          const Row = ({ k, children }: { k: string; children: React.ReactNode }) => (
+            <div className="flex justify-between gap-4">
+              <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5">{k}</span>
+              <span className="text-[var(--text-primary)] font-medium text-right">{children}</span>
             </div>
-            <img src={selectedReceiptUrl} alt="Receipt Screenshot" className="max-h-80 mx-auto rounded-2xl border border-[var(--border-default)] object-cover" />
-            <button
-              onClick={() => setSelectedReceiptUrl(null)}
-              className="px-6 py-2 rounded-xl bg-gold text-black font-bold text-xs"
+          );
+          return (
+            <motion.div
+              key="certificate-panel"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm flex justify-end"
+              onClick={close}
             >
-              Close Viewer
-            </button>
-          </div>
-        </div>
-      )}
+              <motion.aside
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+                onClick={e => e.stopPropagation()}
+                role="dialog"
+                aria-label={`Certificate ${cert.certNo}`}
+                className="h-full w-full md:w-1/2 md:min-w-[34rem] max-w-[60rem] bg-[var(--bg-panel)] border-l border-gold/40 shadow-2xl flex flex-col"
+              >
+                <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--border-default)]">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 rounded-2xl bg-gold/15 text-gold-ink flex items-center justify-center shrink-0">
+                      <Award className="w-6 h-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="font-mono text-[10px] text-gold-ink font-bold">{cert.certNo}</span>
+                      <h3 className="text-lg font-bold font-serif text-[var(--text-primary)] truncate">{cert.studentName}</h3>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">{cert.status}</span>
+                    </div>
+                  </div>
+                  <button onClick={close} aria-label="Close" className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                  <section className="space-y-2">
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Certificate</h4>
+                    <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                      <Row k="Program">{cert.program}</Row>
+                      <Row k="Grade">{cert.grade}</Row>
+                      <Row k="Issued">{cert.issueDate}</Row>
+                    </div>
+                  </section>
+
+                  {cert.verificationUrl && (
+                    <section className="space-y-2">
+                      <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)] flex items-center gap-1.5">
+                        <ShieldCheck className="w-3 h-3" /> Verification link
+                      </h4>
+                      <div className="flex items-center gap-2 p-2 pl-3 rounded-2xl bg-inset">
+                        <span className="flex-1 min-w-0 truncate font-mono text-[11px] text-[var(--text-secondary)]" title={cert.verificationUrl}>{cert.verificationUrl}</span>
+                        <button
+                          onClick={() => {
+                            navigator.clipboard?.writeText(cert.verificationUrl).then(() => setCopiedLink(true)).catch(() => {});
+                          }}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all ${copiedLink ? 'bg-emerald-500/15 text-success' : 'bg-hover hover:bg-hover-strong text-[var(--text-primary)]'}`}
+                        >
+                          {copiedLink ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-[var(--text-muted)]">Employers can use this link to check the certificate is genuine.</p>
+                    </section>
+                  )}
+
+                  <section className="space-y-2">
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Student record</h4>
+                    {student ? (
+                      <button
+                        onClick={() => { close(); setDetailStudentId(student.id); }}
+                        className="w-full text-left p-4 rounded-2xl bg-inset hover:bg-hover border border-transparent hover:border-gold/30 text-xs space-y-2 transition-all"
+                      >
+                        <Row k="Student ID"><span className="font-mono text-gold-ink">{student.id}</span></Row>
+                        <Row k="Attendance">
+                          <span className={student.attendance < 75 ? 'text-danger font-bold' : 'text-success font-bold'}>{student.attendance}%</span>
+                        </Row>
+                        <Row k="Competency">{student.competency}</Row>
+                        <span className="block pt-1 text-[11px] font-semibold text-gold-ink">Open student details →</span>
+                      </button>
+                    ) : (
+                      <p className="p-4 rounded-2xl bg-inset text-xs text-[var(--text-muted)]">No matching record in the current student list.</p>
+                    )}
+                  </section>
+                </div>
+
+                <div className="p-5 border-t border-[var(--border-default)] flex gap-2">
+                  <button
+                    onClick={() => { close(); setSelectedCertPrint(cert); }}
+                    className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <Award className="w-4 h-4" /> View & Print Certificate
+                  </button>
+                  {student && (
+                    <button
+                      onClick={() => { close(); openTranscript(student); }}
+                      className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all flex items-center justify-center gap-1.5"
+                    >
+                      <FileText className="w-4 h-4" /> Transcript
+                    </button>
+                  )}
+                </div>
+              </motion.aside>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
+
+      {/* PANEL: Instructor details (right side), opened by clicking a row in the Instructors table */}
+      <AnimatePresence>
+        {(() => {
+          const ins = detailInstructorId ? instructors.find(x => x.id === detailInstructorId) : null;
+          if (!ins) return null;
+          const close = () => setDetailInstructorId(null);
+          const leads = programs.filter(p => (p as Partial<ManagedProgram>).instructor === ins.name);
+          return (
+            <motion.div
+              key="instructor-panel"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm flex justify-end"
+              onClick={close}
+            >
+              <motion.aside
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+                onClick={e => e.stopPropagation()}
+                role="dialog"
+                aria-label={`Details for ${ins.name}`}
+                className="h-full w-full md:w-1/2 md:min-w-[34rem] max-w-[60rem] bg-[var(--bg-panel)] border-l border-gold/40 shadow-2xl flex flex-col"
+              >
+                <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--border-default)]">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 rounded-2xl bg-gold text-black font-bold flex items-center justify-center text-lg font-serif shrink-0">
+                      {ins.name.charAt(0)}
+                    </div>
+                    <div className="min-w-0">
+                      <span className="font-mono text-[10px] text-gold-ink font-bold">{ins.id}</span>
+                      <h3 className="text-lg font-bold font-serif text-[var(--text-primary)] truncate">{ins.name}</h3>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold font-mono ${
+                        ins.status === 'Active'
+                          ? 'bg-emerald-500/15 text-success border border-emerald-500/30'
+                          : 'bg-red-500/15 text-danger border border-red-500/30'
+                      }`}>
+                        {ins.status}
+                      </span>
+                    </div>
+                  </div>
+                  <button onClick={close} aria-label="Close" className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                  <div className="grid grid-cols-3 gap-3">
+                    <StatCard size="sm" label="Students" value={ins.activeStudents} icon={<Users />} tone="info" />
+                    <StatCard size="sm" label="Experience" value={ins.experience} textValue icon={<Clock />} tone="gold" />
+                    <StatCard size="sm" label="Rating" value={ins.rating != null ? ins.rating.toFixed(1) : '-'} icon={<Award />} tone="success" />
+                  </div>
+
+                  <section className="space-y-2">
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Teaches</h4>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(ins.subjects ?? [ins.course]).map((subj: string) => (
+                        <span key={subj} className="px-2.5 py-1 rounded-full bg-gold/15 text-gold-ink text-[11px] font-bold border border-gold/25">{subj}</span>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="space-y-2">
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Lead instructor for</h4>
+                    {leads.length > 0 ? (
+                      <ul className="p-4 rounded-2xl bg-inset text-xs space-y-1.5">
+                        {leads.map(p => (
+                          <li key={p.id} className="flex items-center justify-between gap-3">
+                            <span className="text-[var(--text-primary)] font-medium">{p.name}</span>
+                            <span className="px-2 py-0.5 rounded-full bg-gold/10 text-gold-ink font-mono text-[10px] font-bold uppercase whitespace-nowrap">{p.duration}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="p-4 rounded-2xl bg-inset text-xs text-[var(--text-muted)]">Not the lead instructor of any program on the website.</p>
+                    )}
+                  </section>
+
+                  <section className="space-y-2">
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Contact</h4>
+                    <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                      <div className="flex justify-between gap-4">
+                        <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5">Phone</span>
+                        <a href={`tel:${ins.phone.replace(/\s+/g, '')}`} className="text-[var(--text-primary)] font-medium hover:text-gold-ink">{ins.phone}</a>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5">Main course</span>
+                        <span className="text-[var(--text-primary)] font-medium text-right">{ins.course}</span>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <div className="p-5 border-t border-[var(--border-default)] flex gap-2">
+                  <button
+                    onClick={() => { close(); startEditInstructor(ins); }}
+                    className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <Edit className="w-4 h-4" /> Edit
+                  </button>
+                  <button
+                    onClick={() => { close(); setConfirmTarget({ id: ins.id, type: 'instructor', label: ins.name }); }}
+                    className="py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <Trash2 className="w-4 h-4" /> Remove
+                  </button>
+                </div>
+              </motion.aside>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
+
+      {/* PANEL: Student details (right side), opened by clicking a row in the Students table */}
+      <AnimatePresence>
+        {(() => {
+          const st = detailStudentId ? students.find(x => x.id === detailStudentId) : null;
+          if (!st) return null;
+          const close = () => setDetailStudentId(null);
+          const Row = ({ k, children }: { k: string; children: React.ReactNode }) => (
+            <div className="flex justify-between gap-4">
+              <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5">{k}</span>
+              <span className="text-[var(--text-primary)] font-medium text-right break-all">{children}</span>
+            </div>
+          );
+          return (
+            <motion.div
+              key="student-panel"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm flex justify-end"
+              onClick={close}
+            >
+              <motion.aside
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+                onClick={e => e.stopPropagation()}
+                role="dialog"
+                aria-label={`Details for ${st.name}`}
+                className="h-full w-full md:w-1/2 md:min-w-[34rem] max-w-[60rem] bg-[var(--bg-panel)] border-l border-gold/40 shadow-2xl flex flex-col"
+              >
+                <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--border-default)]">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 rounded-2xl bg-gold text-black font-bold flex items-center justify-center text-lg font-serif shrink-0">
+                      {st.name.charAt(0)}
+                    </div>
+                    <div className="min-w-0">
+                      <span className="font-mono text-[10px] text-gold-ink font-bold">{st.id}</span>
+                      <h3 className="text-lg font-bold font-serif text-[var(--text-primary)] truncate">{st.name}</h3>
+                      <span className="px-2.5 py-0.5 rounded-full bg-hover text-[var(--text-primary)] text-[10px] font-bold">{st.status}</span>
+                    </div>
+                  </div>
+                  <button onClick={close} aria-label="Close" className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                  <div className="grid grid-cols-2 gap-3">
+                    <StatCard
+                      size="sm"
+                      label="Attendance"
+                      value={`${st.attendance}%`}
+                      icon={<CalendarCheck />}
+                      tone={st.attendance < 75 ? 'danger' : 'success'}
+                      valueTone={st.attendance < 75 ? 'danger' : undefined}
+                    />
+                    <StatCard
+                      size="sm"
+                      label="Balance"
+                      value={st.balance}
+                      textValue
+                      icon={<CreditCard />}
+                      tone={st.feeStatus === 'Paid' ? 'success' : 'warning'}
+                      hint={st.feeStatus}
+                    />
+                  </div>
+
+                  <section className="space-y-2">
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Program</h4>
+                    <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                      <Row k="Course">{st.course}</Row>
+                      <Row k="Duration">{st.duration}</Row>
+                      <Row k="Competency">{st.competency}</Row>
+                      <Row k="Registered">{st.regDate}</Row>
+                    </div>
+                  </section>
+
+                  <section className="space-y-2">
+                    <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Contact</h4>
+                    <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                      <Row k="Phone"><a href={`tel:${st.phone.replace(/\s+/g, '')}`} className="hover:text-gold-ink">{st.phone}</a></Row>
+                      <Row k="Email"><a href={`mailto:${st.email}`} className="hover:text-gold-ink">{st.email}</a></Row>
+                      <Row k="Gender">{st.gender}</Row>
+                    </div>
+                  </section>
+                </div>
+
+                <div className="p-5 border-t border-[var(--border-default)] flex gap-2">
+                  <button
+                    onClick={() => { close(); openTranscript(st); }}
+                    className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <FileText className="w-4 h-4" /> Transcript
+                  </button>
+                  <button
+                    onClick={() => { close(); handleDeleteStudent(st.id); }}
+                    className="py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <Trash2 className="w-4 h-4" /> Delete
+                  </button>
+                </div>
+              </motion.aside>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
+
+      {/* PANEL: Payment receipt (right side), opened from the applicant name or the Receipt button */}
+      <AnimatePresence>
+        {(() => {
+          const app = receiptAppId ? applications.find(a => a.id === receiptAppId) : null;
+          if (!app) return null;
+          const pending = app.status === 'Pending Approval';
+          const close = () => setReceiptAppId(null);
+          return (
+            <motion.div
+              key="receipt-panel"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm flex justify-end"
+              onClick={close}
+            >
+              <motion.aside
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+                onClick={e => e.stopPropagation()}
+                role="dialog"
+                aria-label={`Payment receipt for ${app.name}`}
+                className="h-full w-full md:w-1/2 md:min-w-[34rem] max-w-[60rem] bg-[var(--bg-panel)] border-l border-gold/40 shadow-2xl flex flex-col"
+              >
+                <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--border-default)]">
+                  <div className="min-w-0">
+                    <span className="font-mono text-[10px] text-gold-ink font-bold">{app.id}</span>
+                    <h3 className="text-lg font-bold font-serif text-[var(--text-primary)] truncate">{app.name}</h3>
+                    <p className="text-xs text-[var(--text-secondary)]">Payment receipt (Telebirr / bank)</p>
+                  </div>
+                  <button onClick={close} aria-label="Close" className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                  <a
+                    href={app.paymentReceipt}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full size in a new tab"
+                    className="group block relative rounded-2xl overflow-hidden border border-[var(--border-default)] bg-inset"
+                  >
+                    <img src={app.paymentReceipt} alt={`Payment receipt from ${app.name}`} className="w-full max-h-[55vh] object-contain" />
+                    <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-semibold inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <ExternalLink className="w-3 h-3" /> Full size
+                    </span>
+                  </a>
+
+                  <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                    {[
+                      ['Status', app.status],
+                      ['Program', app.program],
+                      ['Shift', `${app.shift} · ${app.duration}`],
+                      ['Applied', app.date],
+                      ['Phone', app.phone],
+                      ['Email', app.email],
+                    ].map(([k, v]) => (
+                      <div key={k} className="flex justify-between gap-4">
+                        <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5">{k}</span>
+                        <span className="text-[var(--text-primary)] font-medium text-right break-all">{v}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {pending && (
+                  <div className="p-5 border-t border-[var(--border-default)] space-y-2">
+                    <p className="text-[11px] text-[var(--text-muted)] text-center">Does the payment look right?</p>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => { close(); handleApproveApplication(app.id); }}
+                        className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <CheckCircle className="w-4 h-4" /> Approve
+                      </button>
+                      <button
+                        onClick={() => { close(); handleRejectApplication(app.id); }}
+                        className="flex-1 py-2.5 rounded-xl bg-red-600/80 hover:bg-red-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <XCircle className="w-4 h-4" /> Reject
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </motion.aside>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
 
       {/* MODAL 2: Add New Student Modal */}
       <AnimatePresence>

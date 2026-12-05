@@ -5,6 +5,7 @@ import {
   CreditCard, Users, BookOpen, FileText, Upload,
   ArrowUpRight, ArrowDownRight, Eye, CheckCircle, XCircle,
 } from 'lucide-react';
+import { DetailBody, DetailHeader, DetailImage, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass, stopRowClick } from './DetailPanel';
 import { StatCard, type StatTone } from './StatCard';
 import { exportToCSV, generatePDFReport } from '../../utils/exportUtils';
 import { Language } from '../../types';
@@ -275,6 +276,14 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
 
   // ── Student payment approve/reject modal ──────────────────────────────────
   const [reviewStudentPayModal, setReviewStudentPayModal] = useState<StudentMonthlyPayment | null>(null);
+  // Row whose details are open in the right-side panel.
+  const [detail, setDetail] = useState<{ kind: 'student-pay' | 'income' | 'expense' | 'instructor-pay'; id: string } | null>(null);
+  const isOpen = (kind: NonNullable<typeof detail>['kind'], id: string) => detail?.kind === kind && detail.id === id;
+  const openReview = (p: StudentMonthlyPayment) => {
+    setReviewStudentPayModal(p);
+    setReviewAction(null);
+    setApproveForm(f => ({ ...f, paymentDate: TODAY() }));
+  };
   const [approveForm, setApproveForm] = useState({
     paymentDate: TODAY(), method: 'Cash', reference: '', notes: '',
   });
@@ -797,8 +806,8 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                                 </thead>
                                 <tbody className="divide-y divide-[var(--border-subtle)]">
                                   {sched.history.map(h => (
-                                    <tr key={h.id} className="hover:bg-[var(--bg-panel)] transition-colors">
-                                      <td className="py-2 px-2 text-[var(--text-secondary)]">{h.periodLabel}</td>
+                                    <tr key={h.id} {...rowProps(() => setDetail({ kind: 'instructor-pay', id: h.id }), { selected: isOpen('instructor-pay', h.id), label: `${h.periodLabel} payment to ${h.instructorName}, view details` })}>
+                                      <td className="py-2 px-2 text-[var(--text-secondary)]"><span className={rowTitleClass}>{h.periodLabel}</span></td>
                                       <td className="py-2 px-2 font-mono font-bold text-success">{fmt(h.amount)}</td>
                                       <td className="py-2 px-2 font-mono text-[var(--text-primary)]">{h.paymentDate}</td>
                                       <td className="py-2 px-2 text-[var(--text-secondary)]">{h.method}</td>
@@ -883,8 +892,8 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                     return matchSearch && matchStatus;
                   })
                   .map(p => (
-                    <tr key={p.id} className="hover:bg-[var(--bg-glass)] transition-colors">
-                      <td className="py-3 px-4 font-semibold text-[var(--text-primary)]">{p.studentName}</td>
+                    <tr key={p.id} {...rowProps(() => setDetail({ kind: 'student-pay', id: p.id }), { selected: isOpen('student-pay', p.id), label: `Payment from ${p.studentName} for ${p.paymentMonth}, view details` })}>
+                      <td className="py-3 px-4 font-semibold text-[var(--text-primary)]"><span className={rowTitleClass}>{p.studentName}</span></td>
                       <td className="py-3 px-4 font-mono text-[var(--text-muted)] text-[10px]">{p.studentId}</td>
                       <td className="py-3 px-4 text-[var(--text-secondary)] max-w-[140px] truncate">{p.program}</td>
                       <td className="py-3 px-4 font-mono font-bold text-[var(--text-primary)]">{fmt(p.monthlyAmount)}</td>
@@ -895,11 +904,11 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                       </td>
                       <td className="py-3 px-4 text-[var(--text-muted)]">{p.method || '—'}</td>
                       <td className="py-3 px-4 font-mono text-[var(--text-muted)]">{p.reference || '—'}</td>
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-4 cursor-default" {...stopRowClick}>
                         <div className="flex items-center gap-1.5">
                           {p.status === 'Pending Verification' && (
                             <button
-                              onClick={() => { setReviewStudentPayModal(p); setReviewAction(null); setApproveForm(f => ({...f, paymentDate: TODAY()})); }}
+                              onClick={() => openReview(p)}
                               className="px-2.5 py-1 rounded-xl bg-blue-500/15 text-info border border-blue-500/25 text-[10px] font-bold hover:bg-blue-500/25 transition-all">
                               Review
                             </button>
@@ -961,10 +970,10 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                   <tr><td colSpan={9} className="py-12 text-center text-[var(--text-muted)] text-xs">No confirmed income yet. Approve student payments or add manual income entries.</td></tr>
                 )}
                 {[...incomeEntries].sort((a, b) => b.date.localeCompare(a.date)).map(e => (
-                  <tr key={e.id} className="hover:bg-[var(--bg-glass)] transition-colors">
+                  <tr key={e.id} {...rowProps(() => setDetail({ kind: 'income', id: e.id }), { selected: isOpen('income', e.id), label: `Income: ${e.description}, view details` })}>
                     <td className="py-3 px-4 font-mono text-[var(--text-primary)]">{e.date}</td>
                     <td className="py-3 px-4"><span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-success border border-emerald-500/25">{e.type}</span></td>
-                    <td className="py-3 px-4 text-[var(--text-secondary)] max-w-[180px] truncate">{e.description}</td>
+                    <td className="py-3 px-4 text-[var(--text-secondary)] max-w-[180px] truncate"><span className={rowTitleClass}>{e.description}</span></td>
                     <td className="py-3 px-4 font-mono font-bold text-success text-right">{fmt(e.amount)}</td>
                     <td className="py-3 px-4 text-[var(--text-muted)]">{e.method}</td>
                     <td className="py-3 px-4 font-mono text-[var(--text-muted)]">{e.reference || '—'}</td>
@@ -1028,10 +1037,10 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
                   <tr><td colSpan={9} className="py-12 text-center text-[var(--text-muted)] text-xs">No confirmed expenses yet. Instructor payments appear here after confirmation.</td></tr>
                 )}
                 {[...expenseEntries].sort((a, b) => b.date.localeCompare(a.date)).map(e => (
-                  <tr key={e.id} className="hover:bg-[var(--bg-glass)] transition-colors">
+                  <tr key={e.id} {...rowProps(() => setDetail({ kind: 'expense', id: e.id }), { selected: isOpen('expense', e.id), label: `Expense: ${e.description}, view details` })}>
                     <td className="py-3 px-4 font-mono text-[var(--text-primary)]">{e.date}</td>
                     <td className="py-3 px-4"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${e.type === 'Instructor Payment' ? 'bg-amber-500/15 text-warning border-amber-500/25' : 'bg-red-500/15 text-danger border-red-500/25'}`}>{e.type}</span></td>
-                    <td className="py-3 px-4 text-[var(--text-secondary)] max-w-[180px] truncate">{e.description}</td>
+                    <td className="py-3 px-4 text-[var(--text-secondary)] max-w-[180px] truncate"><span className={rowTitleClass}>{e.description}</span></td>
                     <td className="py-3 px-4 font-mono font-bold text-danger text-right">{fmt(e.amount)}</td>
                     <td className="py-3 px-4 text-[var(--text-muted)]">{e.method}</td>
                     <td className="py-3 px-4 text-[var(--text-secondary)]">{e.recipient || '—'}</td>
@@ -1496,6 +1505,140 @@ export const FinanceDashboard: React.FC<FinanceDashboardProps> = ({
           </div>
         </div>
       )}
+
+
+      {/* ── Row details (right side) ─────────────────────────────────────────── */}
+      {(() => {
+        const close = () => setDetail(null);
+        const when = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString() : null);
+        const statusBadge = (status: string) => (
+          <span className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold font-mono ${badge(status)}`}>{status}</span>
+        );
+
+        const sp = detail?.kind === 'student-pay' ? studentMonthlyPayments.find(x => x.id === detail.id) : undefined;
+        const inc = detail?.kind === 'income' ? incomeEntries.find(x => x.id === detail.id) : undefined;
+        const exp = detail?.kind === 'expense' ? expenseEntries.find(x => x.id === detail.id) : undefined;
+        const ip = detail?.kind === 'instructor-pay' ? instructorPaymentRecords.find(x => x.id === detail.id) : undefined;
+
+        return (
+          <>
+            <DetailPanel
+              open={!!sp}
+              onClose={close}
+              label={sp ? `Payment from ${sp.studentName}` : 'Student payment'}
+              footer={sp?.status === 'Pending Verification' ? (
+                <button
+                  onClick={() => { const p = sp; close(); openReview(p); }}
+                  className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                >
+                  <CheckCircle className="w-4 h-4" /> Review payment
+                </button>
+              ) : undefined}
+            >
+              {sp && (
+                <>
+                  <DetailHeader icon={<BookOpen />} eyebrow={sp.studentId} title={sp.studentName} badge={statusBadge(sp.status)} onClose={close} />
+                  <DetailBody>
+                    <div className="p-4 rounded-2xl bg-inset">
+                      <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Amount for {sp.paymentMonth}</div>
+                      <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">{fmt(sp.monthlyAmount)}</div>
+                    </div>
+                    {sp.screenshotUrl
+                      ? <DetailSection title="Receipt"><DetailImage src={sp.screenshotUrl} alt={`Receipt from ${sp.studentName}`} /></DetailSection>
+                      : <DetailSection title="Receipt"><DetailText>No receipt uploaded yet.</DetailText></DetailSection>}
+                    <DetailSection title="Payment" rows={[
+                      ['Program', sp.program],
+                      ['Submitted', sp.submittedDate],
+                      ['Paid on', sp.paymentDate],
+                      ['Method', sp.method],
+                      ['Reference', sp.reference && <span className="font-mono">{sp.reference}</span>],
+                      ['Confirmed', when(sp.confirmedAt)],
+                      ['Confirmed by', sp.confirmedBy],
+                    ]} />
+                    {sp.rejectionReason && <DetailSection title="Rejection reason"><DetailText>{sp.rejectionReason}</DetailText></DetailSection>}
+                    {sp.notes && <DetailSection title="Notes"><DetailText>{sp.notes}</DetailText></DetailSection>}
+                  </DetailBody>
+                </>
+              )}
+            </DetailPanel>
+
+            <DetailPanel open={!!inc} onClose={close} label={inc ? `Income: ${inc.description}` : 'Income'}>
+              {inc && (
+                <>
+                  <DetailHeader icon={<TrendingUp />} eyebrow={inc.id} title={inc.type} badge={statusBadge(inc.status)} onClose={close} />
+                  <DetailBody>
+                    <div className="p-4 rounded-2xl bg-inset">
+                      <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Amount received</div>
+                      <div className="text-2xl font-mono font-bold text-success mt-1">{fmt(inc.amount)}</div>
+                    </div>
+                    <DetailSection title="Description"><DetailText>{inc.description}</DetailText></DetailSection>
+                    <DetailSection title="Details" rows={[
+                      ['Date', inc.date],
+                      ['From', inc.relatedPersonName],
+                      ['Person ID', inc.relatedPersonId && <span className="font-mono">{inc.relatedPersonId}</span>],
+                      ['Method', inc.method],
+                      ['Reference', inc.reference && <span className="font-mono">{inc.reference}</span>],
+                      ['Confirmed', when(inc.confirmedAt)],
+                      ['Confirmed by', inc.confirmedBy],
+                      ['Source record', inc.sourceId && <span className="font-mono">{inc.sourceId}</span>],
+                    ]} />
+                    {inc.notes && <DetailSection title="Notes"><DetailText>{inc.notes}</DetailText></DetailSection>}
+                  </DetailBody>
+                </>
+              )}
+            </DetailPanel>
+
+            <DetailPanel open={!!exp} onClose={close} label={exp ? `Expense: ${exp.description}` : 'Expense'}>
+              {exp && (
+                <>
+                  <DetailHeader icon={<TrendingDown />} eyebrow={exp.id} title={exp.type} badge={statusBadge(exp.status)} onClose={close} />
+                  <DetailBody>
+                    <div className="p-4 rounded-2xl bg-inset">
+                      <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Amount paid out</div>
+                      <div className="text-2xl font-mono font-bold text-danger mt-1">{fmt(exp.amount)}</div>
+                    </div>
+                    <DetailSection title="Description"><DetailText>{exp.description}</DetailText></DetailSection>
+                    <DetailSection title="Details" rows={[
+                      ['Date', exp.date],
+                      ['Recipient', exp.recipient],
+                      ['Instructor', exp.relatedInstructorId && (instructors.find(i => i.id === exp.relatedInstructorId)?.name ?? exp.relatedInstructorId)],
+                      ['Method', exp.method],
+                      ['Reference', exp.reference && <span className="font-mono">{exp.reference}</span>],
+                      ['Confirmed', when(exp.confirmedAt)],
+                      ['Confirmed by', exp.confirmedBy],
+                      ['Source record', exp.sourceId && <span className="font-mono">{exp.sourceId}</span>],
+                    ]} />
+                    {exp.notes && <DetailSection title="Notes"><DetailText>{exp.notes}</DetailText></DetailSection>}
+                  </DetailBody>
+                </>
+              )}
+            </DetailPanel>
+
+            <DetailPanel open={!!ip} onClose={close} label={ip ? `Payment to ${ip.instructorName}` : 'Instructor payment'}>
+              {ip && (
+                <>
+                  <DetailHeader icon={<Users />} eyebrow={ip.id} title={ip.instructorName} badge={statusBadge(ip.status)} onClose={close} />
+                  <DetailBody>
+                    <div className="p-4 rounded-2xl bg-inset">
+                      <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Payroll for {ip.periodLabel}</div>
+                      <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">{fmt(ip.amount)}</div>
+                    </div>
+                    <DetailSection title="Payment" rows={[
+                      ['Payment date', ip.paymentDate],
+                      ['Method', ip.method],
+                      ['Reference', ip.reference && <span className="font-mono">{ip.reference}</span>],
+                      ['Created', when(ip.createdAt)],
+                      ['Confirmed', when(ip.confirmedAt)],
+                      ['Confirmed by', ip.confirmedBy],
+                    ]} />
+                    {ip.notes && <DetailSection title="Notes"><DetailText>{ip.notes}</DetailText></DetailSection>}
+                  </DetailBody>
+                </>
+              )}
+            </DetailPanel>
+          </>
+        );
+      })()}
 
     </div>
   );

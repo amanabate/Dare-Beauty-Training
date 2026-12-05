@@ -95,7 +95,16 @@ function authHeaders(): HeadersInit {
   };
 }
 
+function hasToken(): boolean {
+  try { return !!localStorage.getItem('dare_auth_token'); } catch { return false; }
+}
+
 async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!hasToken()) {
+    throw new ProgramApiError(
+      "You're using an offline demo sign-in, which can't save to the server. Sign out and sign in with an admin account (for example admin@darebeauty.edu.et).",
+    );
+  }
   let res: Response;
   try {
     res = await fetch(path, { ...init, headers: authHeaders() });
@@ -104,8 +113,11 @@ async function adminRequest<T>(path: string, init: RequestInit = {}): Promise<T>
   }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 401) throw new ProgramApiError('Your session has expired. Please sign in again.');
+    if (res.status === 401) throw new ProgramApiError('Your session has expired. Please sign out and sign in again.');
     if (res.status === 403) throw new ProgramApiError('Only admins can manage programs.');
+    if (res.status >= 500) {
+      throw new ProgramApiError('The server had a problem loading programs. Its database may be unavailable; check the backend logs.');
+    }
     throw new ProgramApiError(body.error || body.message || `Request failed (${res.status}).`, body.errors || {});
   }
   return body as T;
