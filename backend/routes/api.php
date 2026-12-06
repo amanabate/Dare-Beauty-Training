@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\ApplicationController;
+use App\Http\Controllers\Api\AssessmentController;
 use App\Http\Controllers\Api\AttendanceController;
+use App\Http\Controllers\Api\AttendanceMatrixController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\FeeController;
@@ -102,6 +104,23 @@ Route::prefix('dashboard')->group(function () {
     Route::get('attendance', [AttendanceController::class, 'index'])->middleware('jwt:Admin,Instructor,Student');
 });
 
+// ── Practical assessments: instructors grade their students ─────────────────────
+Route::prefix('instructor')->middleware('jwt:Admin,Instructor')->group(function () {
+    Route::get('students', [AssessmentController::class, 'roster']);
+    Route::get('assessments', [AssessmentController::class, 'index']);
+    Route::post('assessments', [AssessmentController::class, 'store']);
+    Route::patch('assessments/{assessment}', [AssessmentController::class, 'update']);
+    Route::delete('assessments/{assessment}', [AssessmentController::class, 'destroy']);
+});
+Route::get('student/assessments', [AssessmentController::class, 'mine'])->middleware('jwt:Student');
+
+// ── Student: own photo (also the photo on their ID card) ─────────────────────────
+Route::prefix('student/photo')->middleware('jwt:Student')->group(function () {
+    Route::get('/', [StudentIdCardController::class, 'myPhoto']);
+    Route::post('/', [StudentIdCardController::class, 'uploadMyPhoto'])->middleware('throttle:photo-uploads');
+    Route::delete('/', [StudentIdCardController::class, 'deleteMyPhoto']);
+});
+
 // ── Student: own record ──────────────────────────────────────────────────────────
 Route::get('student/me', [StudentController::class, 'mine'])->middleware('jwt:Student');
 
@@ -110,6 +129,10 @@ Route::prefix('student/attendance')->middleware('jwt:Student')->group(function (
     Route::get('today', [QrAttendanceController::class, 'today']);
     Route::post('check-in', [QrAttendanceController::class, 'checkIn'])->middleware('throttle:check-in');
 });
+
+// ── Attendance Activity Matrix: real records (QR check-ins + staff marks) ───────
+Route::get('attendance/matrix', [AttendanceMatrixController::class, 'index'])->middleware('jwt:Admin,Instructor,Student');
+Route::post('attendance/matrix/mark', [AttendanceMatrixController::class, 'mark'])->middleware('jwt:Admin,Instructor');
 
 // ── Student: own monthly fees ────────────────────────────────────────────────────
 Route::prefix('student/fees')->middleware('jwt:Student')->group(function () {
@@ -205,7 +228,18 @@ Route::get('health', fn () => response()->json([
         'GET    /api/dashboard/attendance-check-ins',
         'GET    /api/student/attendance/today',
         'POST   /api/student/attendance/check-in',
+        'GET    /api/attendance/matrix',
+        'POST   /api/attendance/matrix/mark',
         'GET    /api/student/me',
+        'GET    /api/student/assessments',
+        'GET    /api/student/photo',
+        'POST   /api/student/photo',
+        'DELETE /api/student/photo',
+        'GET    /api/instructor/students',
+        'GET    /api/instructor/assessments',
+        'POST   /api/instructor/assessments',
+        'PATCH  /api/instructor/assessments/:id',
+        'DELETE /api/instructor/assessments/:id',
         'GET    /api/student/fees',
         'POST   /api/student/fees',
         'GET    /api/student/fees/:id/receipt',

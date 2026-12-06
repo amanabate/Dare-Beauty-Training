@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckInResult, QrApiError, submitCheckIn } from '../../data/qrAttendanceApi';
+import { announceAttendanceChanged } from '../../data/attendanceMatrixApi';
 
 export type CheckInStep =
   | { kind: 'idle' }
@@ -165,6 +166,7 @@ export function useQrCheckIn(wantAccuracyM = 50, maxLocationAgeS = 60) {
           accuracy: pos.coords.accuracy,
           locationTimestamp: Math.round(pos.timestamp),
         }, TRY_TIMEOUT_MS);
+        announceAttendanceChanged(); // the Activity Matrix fills in at once
         if (live()) setStep({ kind: 'done', result });
         t.stop();
         return;

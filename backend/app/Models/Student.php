@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasPrefixedSequentialId;
 use App\Services\StudentIdCards;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -104,5 +105,25 @@ class Student extends Model
     public function attendanceRecords(): HasMany
     {
         return $this->hasMany(AttendanceRecord::class);
+    }
+
+    /**
+     * The students this user may see and mark: an admin sees everyone; an instructor sees the
+     * students assigned to them and those in the programs they teach; anyone else nobody.
+     */
+    public static function visibleTo(User $user): Builder
+    {
+        if ($user->role === User::ROLE_ADMIN) {
+            return static::query();
+        }
+        $instructor = $user->role === User::ROLE_INSTRUCTOR ? Instructor::where('user_id', $user->id)->first() : null;
+        if (! $instructor) {
+            return static::query()->whereRaw('1 = 0');
+        }
+        $programs = array_values(array_filter($instructor->subjects ?: [$instructor->course]));
+
+        return static::query()->where(fn ($q) => $q
+            ->where('instructor_id', $instructor->id)
+            ->when($programs, fn ($q) => $q->orWhereIn('course', $programs)));
     }
 }

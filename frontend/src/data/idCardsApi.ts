@@ -37,6 +37,8 @@ export interface IdCardStudent {
   phone: string | null;
   regDate: string | null;
   hasPhoto: boolean;
+  /** Changes whenever the photo is replaced (by the admin or by the student in their settings). */
+  photoKey?: string | null;
 }
 
 export interface IdCardRow {
@@ -90,14 +92,17 @@ export const deleteStudentPhoto = (studentId: string) =>
 const photoCache = new Map<string, Promise<string | null>>();
 
 /** Forget a student's cached photo (after it was changed or removed). */
-export const forgetStudentPhoto = (studentId: string) => photoCache.delete(studentId);
+export const forgetStudentPhoto = (studentId: string) => {
+  for (const key of [...photoCache.keys()]) if (key.split('|')[0] === studentId) photoCache.delete(key);
+};
 
 /**
  * The student's photo as a JPEG data URL, centre-cropped to the card's 3:4 portrait and scaled
  * down (small PDFs, and works for PNG / WebP uploads too). Null when they have no photo.
  */
-export function loadStudentPhoto(studentId: string): Promise<string | null> {
-  let cached = photoCache.get(studentId);
+export function loadStudentPhoto(studentId: string, photoKey?: string | null): Promise<string | null> {
+  const cacheKey = `${studentId}|${photoKey ?? ''}`;
+  let cached = photoCache.get(cacheKey);
   if (!cached) {
     cached = (async () => {
       let token: string | null = null;
@@ -105,14 +110,15 @@ export function loadStudentPhoto(studentId: string): Promise<string | null> {
       if (!token) return null;
       const res = await fetch(`/api/dashboard/students/${encodeURIComponent(studentId)}/photo`, {
         headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
       });
       if (res.status === 404) return null;
       if (!res.ok) throw new AdmissionsApiError('The photo could not be loaded.', res.status);
       return toPortraitJpeg(await res.blob());
     })();
     // A failed load is not remembered, so the next try fetches again.
-    cached.catch(() => photoCache.delete(studentId));
-    photoCache.set(studentId, cached);
+    cached.catch(() => photoCache.delete(cacheKey));
+    photoCache.set(cacheKey, cached);
   }
   return cached;
 }

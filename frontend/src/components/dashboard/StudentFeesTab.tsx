@@ -26,20 +26,34 @@ export function StudentFeesTab() {
   const [viewing, setViewing] = useState<Installment | null>(null);
   const [notice, setNotice] = useState('');
 
-  const load = useCallback(async () => {
+  /** quiet: a background refresh — no spinner, and a failure keeps what is already shown. */
+  const load = useCallback(async (quiet = false) => {
     if (!hasServerSession()) { setLoading(false); return; }
-    setLoading(true);
-    setError('');
+    if (!quiet) { setLoading(true); setError(''); }
     try {
       setFees(await getMyFees());
+      if (quiet) setError('');
     } catch (e) {
-      setError(e instanceof AdmissionsApiError ? e.message : 'Could not load your fees.');
+      if (!quiet) setError(e instanceof AdmissionsApiError ? e.message : 'Could not load your fees.');
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  // The admin may change the payment plan at any time: pick it up when the student comes back to the app.
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible') void load(true); };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    const timer = window.setInterval(refresh, 60_000);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+      window.clearInterval(timer);
+    };
+  }, [load]);
 
   if (!live) {
     return (

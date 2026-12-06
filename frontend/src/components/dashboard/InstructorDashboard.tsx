@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   UserCheck,
@@ -50,6 +50,11 @@ import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
 import { DetailBody, DetailHeader, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass, stopRowClick } from './DetailPanel';
 import { AttendanceSuccessModal } from '../modals/AttendanceSuccessModal';
 import { usePublicPrograms } from '../../data/programsStore';
+import { hasServerSession } from '../../data/admissionsApi';
+import {
+  apiErrorText, createAssessments, deleteAssessment, listAssessments, listRoster, updateAssessment,
+  type ApiAssessment, type RosterStudent,
+} from '../../data/assessmentsApi';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { MobileTabBar, SidebarBackdrop, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import {
@@ -106,17 +111,6 @@ export interface PracticalAssessment {
   gradedBy: string;      // instructor name
 }
 
-const ASSESSMENT_UNITS = [
-  'Safety, Sanitation & Hygiene Protocols',
-  'Professional Hair Cutting & Blowdry Techniques',
-  'Chemical Processing, Dyeing & Weaving',
-  'Client Care & Beauty Salon Ethics',
-  'Scalp Treatment & Keratin Infusion',
-  'Advanced Braid Artistry & Extensions',
-  'Bridal & Special Occasion Styling',
-  'Practical Skills Final Assessment',
-];
-
 type CompetencyLevel = 'Highly Competent' | 'Competent' | 'Developing Competence';
 
 export function scoreToCompetency(score: number): CompetencyLevel {
@@ -125,10 +119,47 @@ export function scoreToCompetency(score: number): CompetencyLevel {
   return 'Developing Competence';
 }
 
+/** Average result in percent (each assessment counted against its own max score). */
 export function avgScore(assessments: PracticalAssessment[]): number {
   if (!assessments.length) return 0;
-  return Math.round(assessments.reduce((s, a) => s + a.score, 0) / assessments.length);
+  return Math.round(assessments.reduce((s, a) => s + (a.score / (a.maxScore || 100)) * 100, 0) / assessments.length);
 }
+
+/** Today's date (YYYY-MM-DD) on this device's own calendar, not UTC. */
+function todayLocal(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Highest max score an assessment can have. */
+const MAX_SCORE_LIMIT = 200;
+
+/** The max score as typed: whole number 1–200, or '' while the field is being cleared. */
+function cleanMaxScore(value: string): string {
+  if (value.trim() === '') return '';
+  const n = Math.floor(Number(value));
+  if (!Number.isFinite(n)) return '';
+  return String(Math.min(MAX_SCORE_LIMIT, Math.max(1, n)));
+}
+
+/**
+ * A score as typed, kept between 0 and the max score (a score above the max becomes the max).
+ * Up to one decimal place; '' stays empty (= no score).
+ */
+function cleanScore(value: string, maxScore: string): string {
+  if (value.trim() === '') return '';
+  const n = Number(value);
+  if (!Number.isFinite(n)) return '';
+  const max = Number(maxScore) > 0 ? Number(maxScore) : 100;
+  const kept = Math.min(max, Math.max(0, n));
+  return kept === n ? value.replace(/(\.\d)\d+$/, '$1') : String(kept);
+}
+
+/** Percent of the max score (0–100). */
+const percentOf = (score: number, maxScore: string | number) => {
+  const max = Number(maxScore) > 0 ? Number(maxScore) : 100;
+  return Math.round((score / max) * 100);
+};
 
 // Seed: 2–3 pre-existing assessments per student
 export const INITIAL_ASSESSMENTS: PracticalAssessment[] = [
@@ -190,9 +221,25 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<InstructorTab>('overview');
   const sidebar = useMobileSidebar();
-  const [studentsList, setStudentsList] = useState(INITIAL_ASSIGNED_STUDENTS);
+  // Signed in with a real account: students and assessments come from (and are saved to) the
+  // server, so students see their results. Otherwise the built-in sample data is shown.
+  const [live] = useState(() => hasServerSession() && (currentUser?.role === 'Instructor' || currentUser?.role === 'Admin'));
+  const [studentsList, setStudentsList] = useState<typeof INITIAL_ASSIGNED_STUDENTS>(() => (live ? [] : INITIAL_ASSIGNED_STUDENTS));
+  const [serverState, setServerState] = useState<{ loading: boolean; error?: string }>({ loading: live });
+  const [savingAssessment, setSavingAssessment] = useState(false);
   // Row whose details are open in the right-side panel.
   const [detail, setDetail] = useState<{ kind: 'student' | 'assessment'; id: string } | null>(null);
+  /** A student's name that opens their details in the half-page panel (from any page). */
+  const studentName = (id: string, name: string) => (
+    <button
+      type="button"
+      onClick={e => { e.stopPropagation(); setDetail({ kind: 'student', id }); }}
+      title={`View ${name}'s details`}
+      className="text-left hover:text-gold-ink underline decoration-dotted decoration-[var(--border-strong)] underline-offset-4 hover:decoration-gold transition-colors"
+    >
+      {name}
+    </button>
+  );
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedShiftFilter, setSelectedShiftFilter] = useState('All');
   
@@ -275,7 +322,42 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
   };
   
   // ── Grade management state ────────────────────────────────────────────────────
-  const [assessments, setAssessments] = useState<PracticalAssessment[]>(INITIAL_ASSESSMENTS);
+  const [assessments, setAssessments] = useState<PracticalAssessment[]>(() => (live ? [] : INITIAL_ASSESSMENTS));
+
+  const toAssessment = (a: ApiAssessment): PracticalAssessment => ({
+    id: a.id, studentId: a.studentId, unit: a.unit, date: a.date, score: a.score, maxScore: a.maxScore, notes: a.notes, gradedBy: a.gradedBy,
+  });
+
+  const loadFromServer = React.useCallback(async () => {
+    const toRosterRow = (st: RosterStudent): typeof INITIAL_ASSIGNED_STUDENTS[number] => ({
+      id: st.id,
+      name: st.name,
+      course: st.course,
+      shift: st.shift ? st.shift.charAt(0).toUpperCase() + st.shift.slice(1) : '—',
+      attendanceRate: st.attendance,
+      competency: st.competency ?? '—',
+      todayAttendance: 'Present',
+      lastGrade: st.average ?? 0,
+    });
+    try {
+      const [roster, rows] = await Promise.all([listRoster(), listAssessments()]);
+      setStudentsList(roster.map(toRosterRow));
+      setAssessments(rows.map(a => ({
+        id: a.id, studentId: a.studentId, unit: a.unit, date: a.date, score: a.score, maxScore: a.maxScore, notes: a.notes, gradedBy: a.gradedBy,
+      })));
+      setServerState({ loading: false });
+    } catch (e) {
+      setServerState({ loading: false, error: apiErrorText(e, 'Could not load your students and assessments.') });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!live) return;
+    void loadFromServer();
+    const onFocus = () => { void loadFromServer(); };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [live, loadFromServer]);
   const [gradeTab, setGradeTab] = useState<'roster' | 'detail'>('roster');
   const [gradingStudentId, setGradingStudentId] = useState<string | null>(null);
   const [gradeSearchTerm, setGradeSearchTerm] = useState('');
@@ -292,8 +374,8 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
   };
   const EMPTY_FORM: AssessmentFormState = {
     id: null,
-    unit: ASSESSMENT_UNITS[0],
-    date: new Date().toISOString().slice(0, 10),
+    unit: '',
+    date: todayLocal(),
     score: '',
     maxScore: '100',
     notes: '',
@@ -306,7 +388,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
   // Quick assessment form state (for Add Assessment tab - bulk entry for all students)
   const [quickAssessmentForm, setQuickAssessmentForm] = useState({
     unit: '',
-    date: '',
+    date: todayLocal(),
     maxScore: '100',
     notes: '',
   });
@@ -335,13 +417,30 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
     }));
   };
 
+  /** Grades: add one assessment for one student (the form opens over the page / grades panel). */
   const handleOpenAddAssessment = (studentId: string) => {
-    setAssessmentModal({
-      open: true,
-      form: { ...EMPTY_FORM, id: null },
-    });
+    setAssessmentModal({ open: true, form: { ...EMPTY_FORM, id: null, date: todayLocal() } });
     setGradingStudentId(studentId);
   };
+
+  // The Assessments page (sidebar) adds one assessment for many students at once; other pages'
+  // buttons open it and jump to that student's score box.
+  const [focusScoreFor, setFocusScoreFor] = useState<string | null>(null);
+  const goToAssessments = (studentId?: string) => {
+    setFocusScoreFor(studentId ?? null);
+    setGradeTab('roster'); // close the grades panel
+    setQuickAssessmentForm(prev => (prev.date ? prev : { ...prev, date: todayLocal() }));
+    setActiveTab('addassessment');
+  };
+  useEffect(() => {
+    if (activeTab !== 'addassessment' || !focusScoreFor) return;
+    const t = window.setTimeout(() => {
+      const input = document.getElementById(`assessment-score-${focusScoreFor}`) as HTMLInputElement | null;
+      input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      input?.focus({ preventScroll: true });
+    }, 80);
+    return () => window.clearTimeout(t);
+  }, [activeTab, focusScoreFor]);
 
   const handleOpenEditAssessment = (a: PracticalAssessment) => {
     setAssessmentModal({
@@ -358,11 +457,34 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
     setGradingStudentId(a.studentId);
   };
 
-  const handleSaveAssessment = () => {
-    const { id, unit, date, score, maxScore, notes } = assessmentModal.form;
-    const numScore = Math.min(100, Math.max(0, Number(score)));
+  const handleSaveAssessment = async () => {
+    const { id, date, score, maxScore, notes } = assessmentModal.form;
+    const unit = assessmentModal.form.unit.trim();
     const numMax   = Math.max(1, Number(maxScore) || 100);
+    const numScore = Math.min(numMax, Math.max(0, Number(score)));
     if (!unit || !date || score === '') return;
+
+    if (live) {
+      setSavingAssessment(true);
+      try {
+        let updated: PracticalAssessment[];
+        if (id) {
+          const saved = toAssessment(await updateAssessment(id, { unit, date, score: numScore, maxScore: numMax, notes }));
+          updated = assessments.map(a => (a.id === id ? saved : a));
+        } else {
+          const [saved] = await createAssessments({ unit, date, maxScore: numMax, notes, scores: [{ studentId: gradingStudentId!, score: numScore }] });
+          updated = [toAssessment(saved), ...assessments];
+        }
+        setAssessments(updated);
+        syncStudentGrades(updated);
+        setAssessmentModal({ open: false, form: EMPTY_FORM });
+      } catch (e) {
+        alert(apiErrorText(e, 'Could not save the assessment.'));
+      } finally {
+        setSavingAssessment(false);
+      }
+      return;
+    }
 
     let updated: PracticalAssessment[];
     if (id) {
@@ -392,7 +514,15 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
     setAssessmentModal({ open: false, form: EMPTY_FORM });
   };
 
-  const handleDeleteAssessment = (id: string) => {
+  const handleDeleteAssessment = async (id: string) => {
+    if (live) {
+      try {
+        await deleteAssessment(id);
+      } catch (e) {
+        alert(apiErrorText(e, 'Could not delete the assessment.'));
+        return;
+      }
+    }
     const updated = assessments.filter(a => a.id !== id);
     setAssessments(updated);
     syncStudentGrades(updated);
@@ -400,24 +530,42 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
   };
 
   const handleFormChange = (field: keyof typeof EMPTY_FORM, value: string) => {
-    setAssessmentModal(prev => ({ ...prev, form: { ...prev.form, [field]: value } }));
+    setAssessmentModal(prev => {
+      const form = { ...prev.form, [field]: value };
+      if (field === 'maxScore') {
+        form.maxScore = cleanMaxScore(value);
+        if (form.maxScore) form.score = cleanScore(form.score, form.maxScore);
+      }
+      if (field === 'score') form.score = cleanScore(value, form.maxScore);
+      return { ...prev, form };
+    });
   };
   
   // Quick assessment form handler (bulk entry)
   const handleQuickFormChange = (field: keyof typeof quickAssessmentForm, value: string) => {
+    if (field === 'maxScore') {
+      const max = cleanMaxScore(value);
+      setQuickAssessmentForm(prev => ({ ...prev, maxScore: max }));
+      if (max) {
+        setStudentScores(prev => Object.fromEntries(Object.entries(prev).map(([id, sc]) => [id, cleanScore(sc, max)])));
+      }
+      return;
+    }
     setQuickAssessmentForm(prev => ({ ...prev, [field]: value }));
   };
-  
+
   const handleStudentScoreChange = (studentId: string, score: string) => {
-    setStudentScores(prev => ({ ...prev, [studentId]: score }));
+    setStudentScores(prev => ({ ...prev, [studentId]: cleanScore(score, quickAssessmentForm.maxScore) }));
   };
   
-  const handleSaveQuickAssessment = () => {
-    const { unit, date, maxScore, notes } = quickAssessmentForm;
-    
+  /** Saves the Assessments page; true when it was saved. */
+  const handleSaveQuickAssessment = async (): Promise<boolean> => {
+    const { date, maxScore, notes } = quickAssessmentForm;
+    const unit = quickAssessmentForm.unit.trim();
+
     if (!unit || !date) {
       alert('Please fill in unit and date');
-      return;
+      return false;
     }
     
     const numMax = Math.max(1, Number(maxScore) || 100);
@@ -426,7 +574,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
     // Create assessment for each student who has a score entered
     Object.entries(studentScores).forEach(([studentId, score]) => {
       if (score && score.trim() !== '') {
-        const numScore = Math.min(100, Math.max(0, Number(score)));
+        const numScore = Math.min(numMax, Math.max(0, Number(score)));
         newAssessments.push({
           id: `asmnt-${Date.now()}-${studentId}`,
           studentId,
@@ -442,21 +590,38 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
     
     if (newAssessments.length === 0) {
       alert('Please enter at least one score');
-      return;
+      return false;
     }
-    
-    const updated = [...assessments, ...newAssessments];
+
+    let saved = newAssessments;
+    if (live) {
+      setSavingAssessment(true);
+      try {
+        saved = (await createAssessments({
+          unit, date, maxScore: numMax, notes,
+          scores: newAssessments.map(a => ({ studentId: a.studentId, score: a.score })),
+        })).map(toAssessment);
+      } catch (e) {
+        alert(apiErrorText(e, 'Could not save the assessments.'));
+        return false;
+      } finally {
+        setSavingAssessment(false);
+      }
+    }
+
+    const updated = [...assessments, ...saved];
     setAssessments(updated);
     syncStudentGrades(updated);
     
     // Reset form
     setQuickAssessmentForm({
       unit: '',
-      date: '',
+      date: todayLocal(),
       maxScore: '100',
       notes: '',
     });
     setStudentScores({});
+    return true;
   };
 
   // Search filtered list
@@ -614,7 +779,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
             </button>
 
             <button
-              onClick={() => setActiveTab('addassessment')}
+              onClick={() => goToAssessments()}
               className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'addassessment'
                   ? 'bg-gold text-black shadow-md font-bold'
@@ -677,6 +842,15 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
         {/* Right Main Content Panel */}
         <main className="flex-1 min-w-0 bg-[var(--bg-sidebar)] text-[var(--text-primary)] overflow-y-auto overflow-x-hidden p-3 sm:p-6 pb-24 sm:pb-24">
           {/* TAB 1: OVERVIEW */}
+          {live && serverState.error && (
+            <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 p-3 rounded-md border border-red-500/40 bg-red-500/10 text-xs text-[var(--text-primary)]">
+              <span className="flex-1">{serverState.error}</span>
+              <button onClick={() => { setServerState({ loading: true }); void loadFromServer(); }} className="font-bold text-gold-ink hover:underline">Try again</button>
+            </div>
+          )}
+          {live && serverState.loading && (
+            <p className="mb-4 text-xs text-[var(--text-muted)]">Loading your students and assessments…</p>
+          )}
           {activeTab === 'overview' && (
             <div className="space-y-6">
               {/* Header Banner */}
@@ -904,7 +1078,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                   {studentsList.map(s => (
                     <div key={s.id} className="py-3 flex items-center justify-between text-xs">
                       <div>
-                        <div className="font-bold text-[var(--text-primary)]">{s.name} <span className="font-mono text-gold-ink text-[10px]">({s.id})</span></div>
+                        <div className="font-bold text-[var(--text-primary)]">{studentName(s.id, s.name)} <span className="font-mono text-gold-ink text-[10px]">({s.id})</span></div>
                         <div className="text-[10px] text-[var(--text-secondary)]">{s.course} • {s.shift} Shift</div>
                       </div>
 
@@ -980,7 +1154,8 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               </div>
 
               {/* ── Roster view: one card per student ── */}
-              {gradeTab === 'roster' && (
+              {/* Students' grades; a student's assessment records open in the half-page panel. */}
+              {(
                 <>
                   {/* Search and View Toggle */}
                   <div className="flex items-center justify-between gap-4">
@@ -1019,7 +1194,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                             {/* Student header */}
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <div className="font-bold text-[var(--text-primary)] text-sm leading-tight">{s.name}</div>
+                                <div className="font-bold text-[var(--text-primary)] text-sm leading-tight">{studentName(s.id, s.name)}</div>
                                 <div className="text-[10px] font-mono text-gold-ink mt-0.5">{s.id}</div>
                                 <div className="text-[10px] text-[var(--text-secondary)] mt-0.5">{s.course} · {s.shift} Shift</div>
                               </div>
@@ -1112,7 +1287,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                               return (
                                 <tr key={s.id} {...rowProps(() => { setGradingStudentId(s.id); setGradeTab('detail'); }, { label: `${s.name}, view grades`, className: 'border-b border-[var(--border-subtle)]' })}>
                                   <td className="p-3">
-                                    <div className="font-bold text-[var(--text-primary)] text-sm"><span className={rowTitleClass}>{s.name}</span></div>
+                                    <div className="font-bold text-[var(--text-primary)] text-sm">{studentName(s.id, s.name)}</div>
                                     <div className="text-[10px] text-[var(--text-secondary)]">{s.shift} Shift</div>
                                   </td>
                                   <td className="p-3 text-center hidden xl:table-cell">
@@ -1145,12 +1320,6 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                                       >
                                         <TrendingUp className="w-3 h-3" /> View
                                       </button>
-                                      <button
-                                        onClick={() => handleOpenAddAssessment(s.id)}
-                                        className="px-3 py-1.5 rounded-lg bg-gold text-black text-xs font-bold hover:brightness-110 transition-all flex items-center gap-1"
-                                      >
-                                        <Plus className="w-3 h-3" /> Add
-                                      </button>
                                     </div>
                                   </td>
                                 </tr>
@@ -1164,9 +1333,12 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
               )}
 
               {/* ── Detail view: all assessments for one student ── */}
-              {gradeTab === 'detail' && (() => {
-                const s = studentsList.find(st => st.id === gradingStudentId);
-                if (!s) return null;
+              {(() => {
+                const s = gradeTab === 'detail' ? studentsList.find(st => st.id === gradingStudentId) : undefined;
+                const closeGrades = () => setGradeTab('roster');
+                return (
+                  <DetailPanel open={!!s} onClose={closeGrades} label={s ? `Grades for ${s.name}` : 'Grades'}>
+                    {s && (() => {
                 const mine = assessments
                   .filter(a => a.studentId === s.id)
                   .sort((a, b) => b.date.localeCompare(a.date));
@@ -1174,29 +1346,27 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                 const comp = scoreToCompetency(avg);
 
                 return (
-                  <div className="space-y-5">
-                    {/* Back + student header */}
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => setGradeTab('roster')}
-                        className="p-2 rounded-md border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-gold/50 transition-all"
-                      >
-                        <ChevronRight className="w-4 h-4 rotate-180" />
-                      </button>
-                      <div>
-                        <h3 className="font-bold text-[var(--text-primary)] text-base">{s.name}</h3>
-                        <p className="text-[10px] font-mono text-gold-ink">{s.id} · {s.course}</p>
-                      </div>
-                      <div className="ml-auto flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-gold-ink bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full">
+                  <>
+                  <DetailHeader
+                    icon={s.name.charAt(0)}
+                    eyebrow={`${s.id} · ${s.course}`}
+                    title={s.name}
+                    badge={
+                      <div className="flex flex-wrap items-center gap-2 mt-1">
+                        <span className="text-xs font-mono font-bold text-gold-ink bg-gold/10 border border-gold/30 px-2.5 py-0.5 rounded-full">
                           Avg: {avg}%
                         </span>
-                        <span className="text-[10px] font-bold px-2.5 py-1 rounded-full border
-                          text-success bg-emerald-500/10 border-emerald-500/30">
+                        <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                          avg >= 90 ? 'text-success bg-emerald-500/10 border-emerald-500/30'
+                          : avg >= 75 ? 'text-gold-ink bg-gold/10 border-gold/30'
+                          : 'text-danger bg-red-500/10 border-red-500/30'}`}>
                           {comp}
                         </span>
                       </div>
-                    </div>
+                    }
+                    onClose={closeGrades}
+                  />
+                  <DetailBody>
 
                     {/* Score progress bar */}
                     <div className="p-4 rounded-md bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-2">
@@ -1250,7 +1420,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
 
                       {mine.length === 0 ? (
                         <div className="py-10 text-center text-[var(--text-muted)] text-sm">
-                          No assessments recorded yet. Click <strong className="text-gold-ink">Add Assessment</strong> to start.
+                          No assessments recorded yet. Click <strong className="text-gold-ink">Add Assessment</strong> to add this student's first one.
                         </div>
                       ) : (
                         <div className="overflow-x-auto">
@@ -1323,7 +1493,11 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                         </div>
                       )}
                     </div>
-                  </div>
+                  </DetailBody>
+                  </>
+                );
+                    })()}
+                  </DetailPanel>
                 );
               })()}
             </div>
@@ -1350,17 +1524,13 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     </label>
                     <input
                       type="text"
-                      list="assessment-units-list"
+                      autoComplete="off"
+                      maxLength={150}
                       value={quickAssessmentForm.unit}
                       onChange={e => handleQuickFormChange('unit', e.target.value)}
-                      placeholder="Type custom or select from list..."
+                      placeholder="Write the unit or module, e.g. Bridal Updo Practical"
                       className="w-full px-3 py-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] focus:border-gold text-xs text-[var(--text-primary)] outline-none"
                     />
-                    <datalist id="assessment-units-list">
-                      {ASSESSMENT_UNITS.map(u => (
-                        <option key={u} value={u} />
-                      ))}
-                    </datalist>
                   </div>
 
                   {/* Date */}
@@ -1383,8 +1553,10 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     </label>
                     <input
                       type="number"
-                      min="1" max="200"
+                      inputMode="numeric"
+                      min="1" max={MAX_SCORE_LIMIT}
                       value={quickAssessmentForm.maxScore}
+                      onBlur={() => { if (!quickAssessmentForm.maxScore) handleQuickFormChange('maxScore', '100'); }}
                       onChange={e => handleQuickFormChange('maxScore', e.target.value)}
                       className="w-full px-3 py-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] focus:border-gold text-xs text-[var(--text-primary)] outline-none font-mono"
                     />
@@ -1423,16 +1595,17 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                   {studentsList.map(student => {
                     const score = studentScores[student.id] || '';
                     const scoreNum = score ? Number(score) : 0;
+                    const scorePct = percentOf(scoreNum, quickAssessmentForm.maxScore);
                     const hasScore = score && score.trim() !== '';
                     return (
-                      <div key={student.id} className="p-3 rounded-md bg-[var(--bg-glass)] border border-[var(--border-subtle)] space-y-2">
+                      <div key={student.id} className={`p-3 rounded-md bg-[var(--bg-glass)] border space-y-2 transition-colors ${focusScoreFor === student.id ? 'border-gold ring-1 ring-gold/40' : 'border-[var(--border-subtle)]'}`}>
                         {/* Student Info */}
                         <div className="flex items-start gap-2">
                           <div className="w-8 h-8 rounded-lg bg-gold/10 flex items-center justify-center text-gold-ink font-bold text-xs shrink-0">
                             {student.name.charAt(0)}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="font-bold text-[var(--text-primary)] text-xs truncate">{student.name}</div>
+                            <div className="font-bold text-[var(--text-primary)] text-xs truncate">{studentName(student.id, student.name)}</div>
                             <div className="text-[9px] text-[var(--text-muted)] font-mono">{student.id}</div>
                             <div className="text-[9px] text-[var(--text-secondary)]">{student.course}</div>
                           </div>
@@ -1441,25 +1614,29 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                         {/* Score Input */}
                         <div className="relative">
                           <input
+                            id={`assessment-score-${student.id}`}
+                            aria-label={`Score for ${student.name}`}
                             type="number"
+                            inputMode="decimal"
                             min="0"
-                            max={quickAssessmentForm.maxScore}
+                            max={quickAssessmentForm.maxScore || 100}
+                            step="0.5"
                             value={score}
                             onChange={e => handleStudentScoreChange(student.id, e.target.value)}
-                            placeholder={`0-${quickAssessmentForm.maxScore}`}
+                            placeholder={`0 – ${quickAssessmentForm.maxScore || 100}`}
                             className="w-full px-3 py-2 rounded-lg bg-[var(--bg-input)] border border-[var(--border-default)] focus:border-gold text-sm text-[var(--text-primary)] font-mono outline-none"
                           />
                           {hasScore && (
                             <div className="mt-1.5 flex items-center justify-between text-[9px]">
                               <span className={`font-bold font-mono ${
-                                scoreNum >= 90 ? 'text-success' :
-                                scoreNum >= 75 ? 'text-gold-ink' :
+                                scorePct >= 90 ? 'text-success' :
+                                scorePct >= 75 ? 'text-gold-ink' :
                                 'text-danger'
                               }`}>
-                                {scoreNum >= 90 ? '🥇 Highly' : scoreNum >= 75 ? '🥈 Competent' : '🥉 Developing'}
+                                {scorePct >= 90 ? '🥇 Highly' : scorePct >= 75 ? '🥈 Competent' : '🥉 Developing'}
                               </span>
                               <span className="text-[var(--text-muted)]">
-                                {Math.round((scoreNum / Number(quickAssessmentForm.maxScore)) * 100)}%
+                                {scoreNum}/{quickAssessmentForm.maxScore || 100} · {scorePct}%
                               </span>
                             </div>
                           )}
@@ -1477,7 +1654,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     setActiveTab('grades');
                     setQuickAssessmentForm({
                       unit: '',
-                      date: '',
+                      date: todayLocal(),
                       maxScore: '100',
                       notes: '',
                     });
@@ -1488,11 +1665,8 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                   Cancel
                 </button>
                 <button
-                  onClick={() => {
-                    handleSaveQuickAssessment();
-                    setActiveTab('grades');
-                  }}
-                  disabled={!quickAssessmentForm.unit || !quickAssessmentForm.date || Object.values(studentScores).filter(s => s && s.trim() !== '').length === 0}
+                  onClick={() => { void handleSaveQuickAssessment().then(ok => { if (ok) setActiveTab('grades'); }); }}
+                  disabled={savingAssessment || !quickAssessmentForm.unit.trim() || !quickAssessmentForm.date || Object.values(studentScores).filter(s => s && s.trim() !== '').length === 0}
                   className="flex-1 py-3 rounded-md bg-gold text-black font-bold text-sm hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
                 >
                   <Star className="w-4 h-4" />
@@ -1742,7 +1916,8 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
           const isEdit = !!assessmentModal.form.id;
           const f = assessmentModal.form;
           const scoreNum = Number(f.score);
-          const isValid = f.unit && f.date && f.score !== '' && scoreNum >= 0 && scoreNum <= Number(f.maxScore);
+          const scorePct = percentOf(scoreNum, f.maxScore);
+          const isValid = f.unit.trim() && f.date && f.score !== '' && Number(f.maxScore) >= 1 && scoreNum >= 0 && scoreNum <= Number(f.maxScore);
           return (
             <div className="fixed inset-0 z-[60] bg-overlay backdrop-blur-sm flex items-center justify-center p-4">
               <motion.div
@@ -1778,15 +1953,15 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     <label className="block text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-widest mb-1.5">
                       Practical Unit / Module *
                     </label>
-                    <select
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      maxLength={150}
                       value={f.unit}
                       onChange={e => handleFormChange('unit', e.target.value)}
+                      placeholder="Write the unit or module, e.g. Bridal Updo Practical"
                       className="w-full px-3 py-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] focus:border-gold text-xs text-[var(--text-primary)] outline-none"
-                    >
-                      {ASSESSMENT_UNITS.map(u => (
-                        <option key={u} value={u}>{u}</option>
-                      ))}
-                    </select>
+                    />
                   </div>
 
                   {/* Date + Max Score row */}
@@ -1808,8 +1983,10 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                       </label>
                       <input
                         type="number"
-                        min="1" max="200"
+                        inputMode="numeric"
+                        min="1" max={MAX_SCORE_LIMIT}
                         value={f.maxScore}
+                        onBlur={() => { if (!f.maxScore) handleFormChange('maxScore', '100'); }}
                         onChange={e => handleFormChange('maxScore', e.target.value)}
                         className="w-full px-3 py-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] focus:border-gold text-xs text-[var(--text-primary)] outline-none font-mono"
                       />
@@ -1824,20 +2001,22 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     <div className="flex items-center gap-3">
                       <input
                         type="number"
+                        inputMode="decimal"
                         min="0"
-                        max={f.maxScore}
+                        max={f.maxScore || 100}
+                        step="0.5"
                         value={f.score}
                         onChange={e => handleFormChange('score', e.target.value)}
-                        placeholder="0 – 100"
+                        placeholder={`0 – ${f.maxScore || 100}`}
                         className="flex-1 px-3 py-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] focus:border-gold text-sm text-[var(--text-primary)] font-mono outline-none"
                       />
                       {f.score !== '' && (
                         <span className={`shrink-0 px-3 py-1.5 rounded-md border text-xs font-bold font-mono ${
-                          scoreNum >= 90 ? 'bg-emerald-500/10 text-success border-emerald-500/30' :
-                          scoreNum >= 75 ? 'bg-gold/10 text-gold-ink border-gold/30' :
+                          scorePct >= 90 ? 'bg-emerald-500/10 text-success border-emerald-500/30' :
+                          scorePct >= 75 ? 'bg-gold/10 text-gold-ink border-gold/30' :
                                           'bg-red-500/10 text-danger border-red-500/30'
                         }`}>
-                          {scoreNum >= 90 ? '🥇 Highly Competent' : scoreNum >= 75 ? '🥈 Competent' : '🥉 Developing'}
+                          {scorePct >= 90 ? '🥇 Highly Competent' : scorePct >= 75 ? '🥈 Competent' : '🥉 Developing'}
                         </span>
                       )}
                     </div>
@@ -1845,8 +2024,8 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     {f.score !== '' && (
                       <div className="mt-2 w-full h-1.5 rounded-full bg-[var(--bg-glass)] overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all ${scoreNum >= 90 ? 'bg-emerald-400' : scoreNum >= 75 ? 'bg-gold' : 'bg-red-400'}`}
-                          style={{ width: `${Math.min(100, (scoreNum / Number(f.maxScore)) * 100)}%` }}
+                          className={`h-full rounded-full transition-all ${scorePct >= 90 ? 'bg-emerald-400' : scorePct >= 75 ? 'bg-gold' : 'bg-red-400'}`}
+                          style={{ width: `${Math.min(100, scorePct)}%` }}
                         />
                       </div>
                     )}
@@ -1876,8 +2055,8 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     Cancel
                   </button>
                   <button
-                    onClick={handleSaveAssessment}
-                    disabled={!isValid}
+                    onClick={() => void handleSaveAssessment()}
+                    disabled={!isValid || savingAssessment}
                     className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-1.5"
                   >
                     <Star className="w-3.5 h-3.5" />
@@ -1929,7 +2108,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     Cancel
                   </button>
                   <button
-                    onClick={() => handleDeleteAssessment(deleteConfirmId)}
+                    onClick={() => void handleDeleteAssessment(deleteConfirmId)}
                     className="flex-1 py-2.5 rounded-md bg-red-500 hover:bg-red-400 text-white font-bold text-xs transition-all"
                   >
                     Yes, Delete
@@ -1979,7 +2158,7 @@ export const InstructorDashboard: React.FC<InstructorDashboardProps> = ({
                     <TrendingUp className="w-4 h-4" /> View Grades
                   </button>
                   <button
-                    onClick={() => { const id = st.id; close(); setActiveTab('grades'); handleOpenAddAssessment(id); }}
+                    onClick={() => { const id = st.id; close(); goToAssessments(id); }}
                     className="py-2.5 px-4 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all flex items-center justify-center gap-1.5"
                   >
                     <Plus className="w-4 h-4" /> Add Assessment

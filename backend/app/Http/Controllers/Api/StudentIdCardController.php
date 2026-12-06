@@ -102,6 +102,44 @@ class StudentIdCardController extends Controller
     /** POST /api/dashboard/students/{student}/photo — multipart "photo" (JPG/PNG/WebP, ≤ 3 MB). */
     public function uploadPhoto(Request $request, Student $student): JsonResponse
     {
+        $this->storePhoto($request, $student);
+
+        return response()->json(['message' => 'Photo saved. It now shows on the ID card.', 'hasPhoto' => true]);
+    }
+
+    /** POST /api/student/photo — the student's own profile photo, which is also the photo on their ID card. */
+    public function uploadMyPhoto(Request $request): JsonResponse
+    {
+        $this->storePhoto($request, $student = $this->ownStudent($request));
+
+        return response()->json(['message' => 'Your photo is saved. It is also the photo on your student ID card.', 'hasPhoto' => (bool) $student->photo_path]);
+    }
+
+    /** GET /api/student/photo */
+    public function myPhoto(Request $request): StreamedResponse|JsonResponse
+    {
+        return $this->photo($this->ownStudent($request));
+    }
+
+    /** DELETE /api/student/photo */
+    public function deleteMyPhoto(Request $request): JsonResponse
+    {
+        return $this->deletePhoto($this->ownStudent($request));
+    }
+
+    private function ownStudent(Request $request): Student
+    {
+        $student = Student::where('user_id', $request->user()->id)->first();
+        if (! $student) {
+            abort(response()->json(['error' => 'Your account is not linked to a student record yet. Please contact the office.'], 404));
+        }
+
+        return $student;
+    }
+
+    /** Validates and saves the uploaded "photo", replacing the student's previous one. */
+    private function storePhoto(Request $request, Student $student): void
+    {
         $request->validate([
             'photo' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ], [
@@ -118,8 +156,6 @@ class StudentIdCardController extends Controller
         if ($old && $old !== $path) {
             Storage::disk('local')->delete($old);
         }
-
-        return response()->json(['message' => 'Photo saved. It now shows on the ID card.', 'hasPhoto' => true]);
     }
 
     /** DELETE /api/dashboard/students/{student}/photo */
@@ -161,6 +197,8 @@ class StudentIdCardController extends Controller
                 'phone' => $s->phone,
                 'regDate' => $s->reg_date?->toDateString(),
                 'hasPhoto' => (bool) $s->photo_path,
+                // Changes whenever the photo is replaced, so the admin's screen fetches the new one.
+                'photoKey' => $s->photo_path ? substr(sha1($s->photo_path), 0, 12) : null,
             ],
             'card' => $card?->toApi($s),
             'cardsIssued' => (int) ($s->id_cards_count ?? 0),

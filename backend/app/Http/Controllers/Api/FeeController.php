@@ -113,6 +113,10 @@ class FeeController extends Controller
 
         $program->unsetRelation('customFees');
 
+        // Every student of the program: their balance and fee status follow the new plan at once.
+        Student::where('program_id', $program->id)->orWhere('course', $program->name)->get()
+            ->each(fn (Student $s) => FeeSchedule::syncStudent($s));
+
         return response()->json([
             'message' => $program->hasAnyFees() ? 'Payments saved.' : 'Payments removed.',
             'data' => FeeSchedule::plan($program),

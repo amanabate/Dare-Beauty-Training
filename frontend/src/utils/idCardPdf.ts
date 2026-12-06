@@ -1,9 +1,12 @@
 /**
  * Draws student ID cards as PDFs: the standard ID-1 / CR80 card size (85.6 × 53.98 mm, the size
- * of a bank card), front and back. Two layouts:
- *  - 'card': one card per page (front, then back): for ID card printers, and the file to keep;
- *  - 'a4':   8 cards per A4 sheet with cut guides; each sheet of fronts is followed by its backs,
- *            mirrored, so double-sided (long-edge) printing lines them up.
+ * of a bank card), front and back, always printed at that real size. Three layouts:
+ *  - 'a4':        A4 paper, each card's front and back side by side, 4 cards per sheet: any office
+ *                 printer, single-sided; cut out both sides and laminate them together (default);
+ *  - 'a4-duplex': A4, 8 cards per sheet with cut guides; each sheet of fronts is followed by its
+ *                 backs, mirrored, so double-sided (long-edge) printing lines them up;
+ *  - 'card':      one card per page (front, then back): only for plastic ID card printers.
+ * Every PDF asks the viewer not to scale it, so the card comes out at 85.6 × 54 mm.
  * The PDF libraries load only when a card is made.
  */
 import type { IdCard, IdCardStudent } from '../data/idCardsApi';
@@ -12,7 +15,7 @@ import { instituteInfo } from '../data/instituteData';
 export const CARD_W = 85.6;
 export const CARD_H = 53.98;
 
-export type CardLayout = 'card' | 'a4';
+export type CardLayout = 'a4' | 'a4-duplex' | 'card';
 
 export interface CardData {
   student: IdCardStudent;
@@ -205,6 +208,7 @@ export async function buildIdCardsPdf(cards: CardData[], layout: CardLayout): Pr
 
   if (layout === 'card') {
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [CARD_W, CARD_H], compress: true });
+    doc.viewerPreferences({ PrintScaling: 'None' });
     cards.forEach((c, i) => {
       if (i > 0) doc.addPage([CARD_W, CARD_H], 'landscape');
       drawFront(doc, c, 0, 0, logo);
@@ -214,14 +218,38 @@ export async function buildIdCardsPdf(cards: CardData[], layout: CardLayout): Pr
     return doc;
   }
 
-  // A4 sheets: 2 × 4 cards, fronts then (mirrored) backs.
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+  // Ask the print dialog for "Actual size" rather than "Fit to page".
+  doc.viewerPreferences({ PrintScaling: 'None' });
+  const guide = (x: number, y: number) => doc.setDrawColor(205, 205, 205).setLineWidth(0.1).rect(x - 0.4, y - 0.4, CARD_W + 0.8, CARD_H + 0.8, 'S');
+  const note = (text: string, y: number) => doc.setFont('helvetica', 'normal').setFontSize(7).setTextColor(...MUTED).text(text, 105, y, { align: 'center' });
+
+  if (layout === 'a4') {
+    // Front | back on each row, 4 cards per sheet, real size.
+    const gapX = 6, gapY = 12, perSheet = 4;
+    const left = (210 - 2 * CARD_W - gapX) / 2;
+    const top = 22;
+    for (let start = 0; start < cards.length; start += perSheet) {
+      if (start > 0) doc.addPage('a4', 'portrait');
+      note('Student ID cards - real size 85.6 x 54 mm. Print at 100% ("Actual size"), cut along the grey lines,', top - 10);
+      note('then place each front and back together and laminate.', top - 6.5);
+      cards.slice(start, start + perSheet).forEach((c, i) => {
+        const y = top + i * (CARD_H + gapY);
+        guide(left, y);
+        drawFront(doc, c, left, y, logo);
+        guide(left + CARD_W + gapX, y);
+        drawBack(doc, c, left + CARD_W + gapX, y, qrs[start + i]);
+      });
+    }
+    return doc;
+  }
+
+  // A4 double-sided: 2 × 4 cards, fronts then (mirrored) backs.
   const cols = 2, rows = 4, gap = 8;
   const left = (210 - cols * CARD_W - (cols - 1) * gap) / 2;
   const top = (297 - rows * CARD_H - (rows - 1) * gap) / 2;
   const per = cols * rows;
   const at = (col: number, row: number) => [left + col * (CARD_W + gap), top + row * (CARD_H + gap)] as const;
-  const guide = (x: number, y: number) => doc.setDrawColor(205, 205, 205).setLineWidth(0.1).rect(x - 0.4, y - 0.4, CARD_W + 0.8, CARD_H + 0.8, 'S');
 
   for (let start = 0; start < cards.length; start += per) {
     const sheet = cards.slice(start, start + per);
@@ -231,8 +259,7 @@ export async function buildIdCardsPdf(cards: CardData[], layout: CardLayout): Pr
       guide(x, y);
       drawFront(doc, c, x, y, logo);
     });
-    doc.setFont('helvetica', 'normal').setFontSize(7).setTextColor(...MUTED)
-      .text('Student ID cards - fronts. Print double-sided (flip on long edge), then cut along the grey lines.', 105, top - 6, { align: 'center' });
+    note('Student ID cards - fronts. Print double-sided at 100% (flip on long edge), then cut along the grey lines.', top - 6);
     doc.addPage('a4', 'portrait');
     sheet.forEach((c, i) => {
       // Mirrored left↔right so each back lands behind its front when printed double-sided.

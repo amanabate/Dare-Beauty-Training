@@ -550,7 +550,8 @@ function PlanPanel({ plan, onClose, onSaved }: { plan: FeePlan | null; onClose: 
                     </div>
                   </div>
                   <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
-                    A student whose duration is set (for example "6 Months") pays for that many months; others use the number above.
+                    Every student of this program pays for the number of months above. Saving updates their payments and balance at once
+                    (a month a student has already paid or submitted keeps its amount).
                     Days stop at 28 so the date exists in every month.
                   </p>
                   <div className="p-3 rounded-md bg-inset text-xs space-y-2">

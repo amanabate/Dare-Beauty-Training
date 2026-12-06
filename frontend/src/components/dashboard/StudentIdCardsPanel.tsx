@@ -13,7 +13,8 @@ import {
   type CardData, type CardLayout,
 } from '../../utils/idCardPdf';
 
-const LAYOUT_KEY = 'dare_id_card_layout';
+// v2: the default became real-size cards on A4 (a card-size page was stretched to fill the paper).
+const LAYOUT_KEY = 'dare_id_card_layout_v2';
 const BULK_LIMIT = 200;
 
 const rgb = (c: readonly number[]) => `rgb(${c.join(',')})`;
@@ -25,7 +26,7 @@ async function withPhotos(rows: IdCardRow[]): Promise<CardData[]> {
   return Promise.all(rows.filter(r => r.card).map(async r => ({
     student: r.student,
     card: r.card!,
-    photo: r.student.hasPhoto ? await loadStudentPhoto(r.student.id).catch(() => null) : null,
+    photo: r.student.hasPhoto ? await loadStudentPhoto(r.student.id, r.student.photoKey).catch(() => null) : null,
   })));
 }
 
@@ -154,11 +155,11 @@ function CardDialog({ row, layout, onClose, onChanged }: {
     let live = true;
     if (!row.student.hasPhoto) { setPhoto(null); setPhotoState('ready'); return; }
     setPhotoState('loading');
-    loadStudentPhoto(row.student.id)
+    loadStudentPhoto(row.student.id, row.student.photoKey)
       .then(p => { if (live) { setPhoto(p); setPhotoState('ready'); } })
       .catch(() => { if (live) setPhotoState('error'); });
     return () => { live = false; };
-  }, [row.student.id, row.student.hasPhoto]);
+  }, [row.student.id, row.student.hasPhoto, row.student.photoKey]);
 
   useEffect(() => {
     let live = true;
@@ -390,7 +391,10 @@ export function StudentIdCardsPanel({ refreshKey }: { refreshKey?: unknown }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [bulk, setBulk] = useState<{ busy: '' | 'print' | 'download' | 'missing'; message?: string; ok?: boolean }>({ busy: '' });
   const [layout, setLayout] = useState<CardLayout>(() => {
-    try { return localStorage.getItem(LAYOUT_KEY) === 'a4' ? 'a4' : 'card'; } catch { return 'card'; }
+    try {
+      const saved = localStorage.getItem(LAYOUT_KEY);
+      return saved === 'card' || saved === 'a4-duplex' ? saved : 'a4';
+    } catch { return 'a4'; }
   });
 
   const load = useCallback(async (quiet = false) => {
@@ -490,8 +494,9 @@ export function StudentIdCardsPanel({ refreshKey }: { refreshKey?: unknown }) {
           Print / PDF format
           <select value={layout} onChange={e => chooseLayout(e.target.value as CardLayout)}
             className="px-2.5 py-2 rounded-md bg-inset border border-[var(--border-default)] text-[var(--text-primary)] text-xs">
-            <option value="card">Card size (85.6 × 54 mm) — ID card printer</option>
-            <option value="a4">A4 sheet, 8 cards — print &amp; cut</option>
+            <option value="a4">A4 paper, real card size — front &amp; back side by side</option>
+            <option value="a4-duplex">A4 double-sided, 8 cards per sheet</option>
+            <option value="card">Plastic ID card printer (CR80)</option>
           </select>
         </label>
       </div>

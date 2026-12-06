@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\AttendanceMatrix;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,14 @@ class AttendanceRecord extends Model
     protected function casts(): array
     {
         return ['checked_in_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        // The attendance % shown in the Students list follows every check-in and every mark.
+        $refresh = fn (AttendanceRecord $r) => AttendanceMatrix::refreshRate($r->student_id);
+        static::saved($refresh);
+        static::deleted($refresh);
     }
 
     public function student(): BelongsTo

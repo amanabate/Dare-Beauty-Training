@@ -11,10 +11,10 @@ use Illuminate\Support\Carbon;
 /**
  * Everything a student has to pay, worked out from their program's setup — nothing to type:
  *
- *  - monthly tuition (if the program has a monthly plan): how many months is the student's own
- *    duration ("6 Months"), else the plan's default; the first due date is the plan's due day in
- *    the month they registered, or the next month if they registered after that day; then the
- *    same day every following month;
+ *  - monthly tuition (if the program has a monthly plan): the plan's number of months, for every
+ *    student of the program (so when the admin changes the plan, every student's months change);
+ *    the first due date is the plan's due day in the month they registered, or the next month if
+ *    they registered after that day; then the same day every following month;
  *  - custom payments the admin named ("Registration fee", "Kit & materials"…): each due a set
  *    number of days after registration, or on a fixed date;
  *  - each item's status: Confirmed / Pending Verification / Rejected from what they submitted,
@@ -37,13 +37,10 @@ class FeeSchedule
         return $student->program ?? Program::matchCourse($student->course);
     }
 
+    /** How many monthly payments: the number of months set in the program's plan. */
     public static function monthCount(Student $student, Program $program): int
     {
-        if (preg_match('/(\d{1,2})\s*month/i', (string) $student->duration, $m) && (int) $m[1] > 0) {
-            return min((int) $m[1], 36);
-        }
-
-        return max(1, $program->fee_months);
+        return min(36, max(1, (int) $program->fee_months));
     }
 
     /**

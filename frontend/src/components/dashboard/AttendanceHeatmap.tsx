@@ -8,6 +8,11 @@ import {
 import { Language, ThemeMode } from '../../types';
 import { AttendanceSuccessModal } from '../modals/AttendanceSuccessModal';
 import { usePublicPrograms } from '../../data/programsStore';
+import { AdmissionsApiError, hasServerSession } from '../../data/admissionsApi';
+import {
+  ATTENDANCE_CHANGED_EVENT, AttendanceMatrix, MatrixStatus, MatrixStudent,
+  getAttendanceMatrix, markAttendance,
+} from '../../data/attendanceMatrixApi';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -231,6 +236,84 @@ const MONTH_NAMES = [
 // Week-row labels (Mon first, like GitHub)
 const DOW_LABELS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 
+// ─── Live data (real check-ins and marks from the server) ──────────────────────
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** How often an open matrix asks the server for new check-ins. */
+const LIVE_REFRESH_MS = 15_000;
+
+function timeIn(iso: string | null, timeZone: string): string | undefined {
+  if (!iso) return undefined;
+  try {
+    return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone });
+  } catch {
+    return new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  }
+}
+
+/**
+ * One student's year, painted by the same rules the server counts by: a recorded day shows its
+ * record; a passed class day (since tracking began and since registration) with no record is
+ * absent; today stays open until the student checks in; everything else is not a class day.
+ */
+function toLiveProfile(m: AttendanceMatrix, s: MatrixStudent): StudentAttendanceProfile {
+  const records: Record<string, AttendanceRecord> = {};
+  const starts = [m.trackingFrom, s.regDate].filter((d): d is string => !!d).sort();
+  const start = m.trackingFrom ? starts[starts.length - 1] : null;
+
+  for (let month = 0; month < 12; month++) {
+    const daysInMonth = new Date(m.year, month + 1, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+      const d = new Date(m.year, month, day);
+      const date = `${m.year}-${pad2(month + 1)}-${pad2(day)}`;
+      const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+      const isoDow = ((d.getDay() + 6) % 7) + 1;
+      const cell = s.records[date];
+      if (cell) {
+        records[date] = {
+          date, dayName, status: cell.status,
+          checkIn: cell.status === 'absent' ? undefined : timeIn(cell.checkedInAt, m.timezone),
+          program: s.program,
+          instructor: cell.method === 'qr' ? 'QR check-in' : cell.markedBy ? `Marked by ${cell.markedBy}` : 'Marked by staff',
+          notes: cell.method === 'qr' ? 'Checked in by scanning the institute QR code.' : 'Marked by staff.',
+        };
+        continue;
+      }
+      const classDay = m.classDays.includes(isoDow);
+      if (classDay && start && date >= start && date < m.today) {
+        records[date] = { date, dayName, status: 'absent', program: s.program, instructor: '—', notes: 'No check-in recorded on this class day.' };
+        continue;
+      }
+      records[date] = {
+        date, dayName, status: 'no_class', program: s.program, instructor: '—',
+        notes: date > m.today ? 'Upcoming day.'
+          : !classDay ? 'No classes on this day.'
+          : date === m.today ? 'Not checked in yet today.'
+          : 'Before attendance tracking began.',
+      };
+    }
+  }
+  return {
+    studentId: s.id, studentName: s.name, program: s.program,
+    shift: s.shift ?? '', avatar: '', attendanceRate: s.totals.rate ?? undefined, records,
+  };
+}
+
+const EMPTY_PROFILE: StudentAttendanceProfile = {
+  studentId: '', studentName: 'No students yet', program: '', shift: '', avatar: '', records: {},
+};
+
+function Avatar({ src, name, className }: { src: string; name: string; className: string }) {
+  if (src) return <img src={src} alt={name} className={`${className} object-cover`} />;
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join('') || '?';
+  return (
+    <div className={`${className} flex items-center justify-center bg-gold/15 text-gold-ink font-bold text-xs`} aria-hidden>
+      {initials}
+    </div>
+  );
+}
+
 // ─── Status helpers ───────────────────────────────────────────────────────────
 
 const STATUS_CELL_CLASS: Record<AttendanceRecord['status'], string> = {
@@ -332,9 +415,12 @@ interface CellPopoverProps {
   anchorRef: React.RefObject<HTMLDivElement | null>;
   onClose: () => void;
   onSave: (dateStr: string, newStatus: AttendanceRecord['status']) => void;
+  statuses?: AttendanceRecord['status'][];
+  /** Remove the day's record (live mode). */
+  onClear?: (dateStr: string) => void;
 }
 
-function CellEditPopover({ dateStr, record, anchorRef, onClose, onSave }: CellPopoverProps) {
+function CellEditPopover({ dateStr, record, anchorRef, onClose, onSave, statuses = ALL_EDITABLE_STATUSES, onClear }: CellPopoverProps) {
   const [chosen, setChosen] = useState<AttendanceRecord['status']>(record.status);
   const popRef = useRef<HTMLDivElement>(null);
 
@@ -359,7 +445,7 @@ function CellEditPopover({ dateStr, record, anchorRef, onClose, onSave }: CellPo
         {dateStr}
       </div>
       <div className="space-y-1">
-        {ALL_EDITABLE_STATUSES.map(s => (
+        {statuses.map(s => (
           <button
             key={s}
             onClick={() => setChosen(s)}
@@ -385,6 +471,14 @@ function CellEditPopover({ dateStr, record, anchorRef, onClose, onSave }: CellPo
           Cancel
         </button>
       </div>
+      {onClear && (
+        <button
+          onClick={() => { onClear(dateStr); onClose(); }}
+          className="w-full py-1 rounded-md text-[10px] font-semibold text-[var(--text-muted)] hover:text-danger"
+        >
+          Clear this day
+        </button>
+      )}
     </div>
   );
 }
@@ -425,8 +519,8 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
   const showRoster = canEdit && !selectedStudentId;
 
   // ── State ────────────────────────────────────────────────────────────────────
-  const [activeYear, setActiveYear]         = useState(2026);
-  const [activeMonth, setActiveMonth]       = useState(7); // 0-indexed; -1 = full year
+  const [activeYear, setActiveYear]         = useState(() => new Date().getFullYear());
+  const [activeMonth, setActiveMonth]       = useState(() => new Date().getMonth()); // 0-indexed; -1 = full year
   const [activeStudentId, setActiveStudentId] =
     useState(selectedStudentId || (showRoster ? MOCK_STUDENTS[0].studentId : 'ST-2026-005'));
   const [searchQuery, setSearchQuery]       = useState('');
@@ -445,6 +539,95 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
   const [overrides, setOverrides] =
     useState<Record<string, Record<string, AttendanceRecord['status']>>>({}); // { studentId: { dateStr: status } }
 
+  // ── Live mode: real check-ins and marks, refreshed while the page is open ──
+  const live = hasServerSession();
+  const [matrix, setMatrix] = useState<AttendanceMatrix | null>(null);
+  const [matrixLoading, setMatrixLoading] = useState(live);
+  const [matrixError, setMatrixError] = useState('');
+  const [lastSync, setLastSync] = useState<Date | null>(null);
+  const yearRef = useRef(activeYear);
+  yearRef.current = activeYear;
+
+  const loadMatrix = useCallback(async (quiet = false) => {
+    if (!live) return;
+    const year = yearRef.current;
+    if (!quiet) setMatrixLoading(true);
+    try {
+      const m = await getAttendanceMatrix(year);
+      if (year !== yearRef.current) return; // the year changed while loading
+      setMatrix(m);
+      setLastSync(new Date());
+      setMatrixError('');
+    } catch (e) {
+      // A background refresh that fails keeps what is shown and tries again later.
+      if (!quiet) setMatrixError(e instanceof AdmissionsApiError ? e.message : 'Attendance could not be loaded.');
+    } finally {
+      if (!quiet) setMatrixLoading(false);
+    }
+  }, [live]);
+
+  useEffect(() => { void loadMatrix(); }, [loadMatrix, activeYear]);
+
+  // A student's scan shows up on its own: refresh every few seconds, on return to the tab, and
+  // at once when this browser records a check-in.
+  useEffect(() => {
+    if (!live) return;
+    const refresh = () => { if (document.visibilityState === 'visible') void loadMatrix(true); };
+    window.addEventListener('focus', refresh);
+    window.addEventListener(ATTENDANCE_CHANGED_EVENT, refresh);
+    document.addEventListener('visibilitychange', refresh);
+    const timer = window.setInterval(refresh, LIVE_REFRESH_MS);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener(ATTENDANCE_CHANGED_EVENT, refresh);
+      document.removeEventListener('visibilitychange', refresh);
+      window.clearInterval(timer);
+    };
+  }, [live, loadMatrix]);
+
+  const liveProfiles = useMemo(
+    () => (matrix ? matrix.students.map(st => toLiveProfile(matrix, st)) : []),
+    [matrix],
+  );
+  const students = live ? liveProfiles : MOCK_STUDENTS;
+  const todayStr = live && matrix ? matrix.today : new Date().toISOString().slice(0, 10);
+  const liveCanMark = !live || !!matrix?.canMark;
+
+  // In live mode the selected student must be one of the real ones.
+  useEffect(() => {
+    if (live && liveProfiles.length && !liveProfiles.some(p => p.studentId === activeStudentId)) {
+      setActiveStudentId(liveProfiles[0].studentId);
+    }
+  }, [live, liveProfiles, activeStudentId]);
+
+  /** Save one day for one student: on the server in live mode, in memory in demo mode. */
+  const markDay = useCallback(async (studentId: string, dateStr: string, status: AttendanceRecord['status'] | 'clear') => {
+    if (!live) {
+      if (status === 'clear') return;
+      setOverrides(prev => ({ ...prev, [studentId]: { ...(prev[studentId] || {}), [dateStr]: status } }));
+      return;
+    }
+    if (status !== 'present' && status !== 'late' && status !== 'absent' && status !== 'clear') return;
+    try {
+      const res = await markAttendance(studentId, dateStr, status as MatrixStatus | 'clear');
+      setMatrix(prev => prev && {
+        ...prev,
+        students: prev.students.map(st => {
+          if (st.id !== studentId) return st;
+          const records = { ...st.records };
+          if (res.data.record) records[dateStr] = res.data.record;
+          else delete records[dateStr];
+          return { ...st, records, totals: res.data.totals };
+        }),
+      });
+      setMatrixError('');
+      // The first record ever starts tracking for everyone: reload the rules.
+      if (!matrix?.trackingFrom) void loadMatrix(true);
+    } catch (e) {
+      setMatrixError(e instanceof AdmissionsApiError ? e.message : 'The attendance could not be saved.');
+    }
+  }, [live, matrix?.trackingFrom, loadMatrix]);
+
   // Attendance Submission Modal State
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [submittedStats, setSubmittedStats] = useState({
@@ -456,23 +639,24 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
   });
 
   const handleSubmitRollCall = () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayStr;
     let present = 0;
     let late = 0;
     let absent = 0;
     let excused = 0;
 
-    MOCK_STUDENTS.forEach(s => {
+    students.forEach(s => {
       const cur = overrides[s.studentId]?.[today] || s.records[today]?.status;
       if (cur === 'present' || cur === 'excellent') present++;
       else if (cur === 'late') late++;
       else if (cur === 'excused') excused++;
       else if (cur === 'absent') absent++;
+      else if (live) absent++; // not checked in (yet)
       else present++;
     });
 
     setSubmittedStats({
-      total: MOCK_STUDENTS.length,
+      total: students.length,
       present,
       late,
       absent,
@@ -487,23 +671,24 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
   }, [selectedStudentId]);
 
   // ── Derived data ─────────────────────────────────────────────────────────────
-  const filteredRoster = useMemo(() =>
-    MOCK_STUDENTS.filter(s =>
-      s.studentName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.studentId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (selectedProgram === 'all' || s.program === selectedProgram)
-    ),
-  [searchQuery, selectedProgram]);
+  const filteredRoster = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return students.filter(s =>
+      (!q || s.studentName.toLowerCase().includes(q) || s.studentId.toLowerCase().includes(q)) &&
+      (selectedProgram === 'all' || s.program === selectedProgram),
+    );
+  }, [students, searchQuery, selectedProgram]);
 
   const currentStudent = useMemo(() =>
-    MOCK_STUDENTS.find(s => s.studentId === activeStudentId) || MOCK_STUDENTS[0],
-  [activeStudentId]);
+    students.find(s => s.studentId === activeStudentId) || students[0] || EMPTY_PROFILE,
+  [students, activeStudentId]);
 
   // Auto-extend records if the user navigates to a year not yet generated.
   // This means navigating to 2028, 2029, etc. always produces data.
   const [extendedRecords, setExtendedRecords] = useState<Record<string, Record<string, AttendanceRecord>>>({});
 
   useEffect(() => {
+    if (live) return; // live years come from the server
     const yearStr = String(activeYear);
     // Check if any date from this year exists in base records
     const hasYear = Object.keys(currentStudent.records).some(dk => dk.startsWith(yearStr));
@@ -516,7 +701,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
         [activeStudentId]: { ...(prev[activeStudentId] || {}), ...newYear },
       }));
     }
-  }, [activeYear, activeStudentId, currentStudent]);
+  }, [live, activeYear, activeStudentId, currentStudent]);
 
   // Merge mock records + per-year extensions + user overrides
   const mergedRecords = useMemo((): Record<string, AttendanceRecord> => {
@@ -573,11 +758,16 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
   }, [onSelectStudent]);
 
   const handleStatusOverride = useCallback((dateStr: string, newStatus: AttendanceRecord['status']) => {
-    setOverrides(prev => ({
-      ...prev,
-      [activeStudentId]: { ...(prev[activeStudentId] || {}), [dateStr]: newStatus },
-    }));
-  }, [activeStudentId]);
+    void markDay(activeStudentId, dateStr, newStatus);
+  }, [activeStudentId, markDay]);
+  const handleClearDay = useCallback((dateStr: string) => {
+    void markDay(activeStudentId, dateStr, 'clear');
+  }, [activeStudentId, markDay]);
+  const editStatuses: AttendanceRecord['status'][] = live ? ['present', 'late', 'absent'] : ALL_EDITABLE_STATUSES;
+  const yearOptions = useMemo(() => {
+    const y = new Date().getFullYear();
+    return [...new Set([y - 2, y - 1, y, y + 1, activeYear])].sort();
+  }, [activeYear]);
 
   const handlePrevMonth = () => {
     if (activeMonth === 0) { setActiveMonth(11); setActiveYear(y => y - 1); }
@@ -612,9 +802,9 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
     { label: t.lateDays,     value: String(metrics.late),         color: 'text-warning',              border: 'border-amber-500/30' },
     { label: t.absentDays,   value: String(metrics.absent),       color: 'text-danger',                border: 'border-red-500/30' },
     { label: t.excusedDays,  value: String(metrics.excused),      color: 'text-info',               border: 'border-blue-500/30' },
-    { label: t.attendanceRate, value: `${metrics.rate}%`,         color: 'text-gold-ink',              border: 'border-gold/40' },
+    { label: t.attendanceRate, value: metrics.totalClasses ? `${metrics.rate}%` : '—', color: 'text-gold-ink', border: 'border-gold/40' },
     { label: t.currentStreak, value: `🔥 ${metrics.streak}`,      color: 'text-warning',              border: 'border-amber-500/30' },
-  ];
+  ].filter(mc => !(live && mc.label === t.excusedDays));
 
   const viewLabel = activeMonth === -1
     ? `Full Year ${activeYear}`
@@ -625,7 +815,23 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
     <div className={`w-full font-sans transition-colors ${isEmbedded ? '' : 'p-4 sm:p-6 lg:p-8 min-h-screen bg-[var(--bg-sidebar)] text-[var(--text-primary)]'}`}>
 
       {/* ── Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3 pb-5 border-b border-[var(--border-default)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[var(--border-default)]">
+        <div className="text-[11px] text-[var(--text-muted)] flex items-center gap-2 min-h-[28px]">
+          {live && (
+            <>
+              <span className={`w-2 h-2 rounded-full ${matrixError ? 'bg-red-500' : 'bg-emerald-500 animate-pulse'}`} aria-hidden />
+              <span>
+                {matrixLoading && !matrix ? 'Loading attendance…'
+                  : matrixError ? matrixError
+                  : `Live · fills in as students scan${lastSync ? ` · updated ${lastSync.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : ''}`}
+              </span>
+              <button onClick={() => void loadMatrix()} disabled={matrixLoading} aria-label="Refresh attendance"
+                className="p-1 rounded-md hover:bg-[var(--bg-glass)] text-[var(--text-secondary)] disabled:opacity-50">
+                <RefreshCw className={`w-3.5 h-3.5 ${matrixLoading ? 'animate-spin' : ''}`} />
+              </button>
+            </>
+          )}
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {/* View toggle */}
           <div className="flex rounded-md overflow-hidden border border-[var(--border-default)] text-xs">
@@ -657,17 +863,19 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
       {/* ── Student info bar (roster toggle for instructor/admin) ── */}
       <div className="mt-5 p-4 rounded-md bg-[var(--bg-panel)] border border-[var(--border-default)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <img src={currentStudent.avatar} alt={currentStudent.studentName}
-            className="w-12 h-12 rounded-md object-cover border-2 border-gold shrink-0" />
+          <Avatar src={currentStudent.avatar} name={currentStudent.studentName}
+            className="w-12 h-12 rounded-md border-2 border-gold shrink-0" />
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-bold text-[var(--text-primary)] text-sm">{currentStudent.studentName}</span>
               {currentStudent.amharicName && (
                 <span className="text-xs text-gold-ink font-serif">({currentStudent.amharicName})</span>
               )}
-              <span className="px-2 py-0.5 rounded-full bg-[var(--bg-glass)] border border-[var(--border-default)] text-[10px] font-mono text-[var(--text-muted)]">
-                {currentStudent.studentId}
-              </span>
+              {currentStudent.studentId && (
+                <span className="px-2 py-0.5 rounded-full bg-[var(--bg-glass)] border border-[var(--border-default)] text-[10px] font-mono text-[var(--text-muted)]">
+                  {currentStudent.studentId}
+                </span>
+              )}
             </div>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5">{currentStudent.program}</p>
             <p className="text-[11px] text-gold-ink font-mono">{currentStudent.shift}</p>
@@ -711,31 +919,37 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
             </select>
           </div>
           {/* Roster rows */}
-          <div className="divide-y divide-[var(--border-subtle)]">
+          <div className="divide-y divide-[var(--border-subtle)] max-h-96 overflow-y-auto">
+            {filteredRoster.length === 0 && (
+              <p className="py-4 text-center text-xs text-[var(--text-muted)]">{live && matrixLoading ? 'Loading…' : 'No students match.'}</p>
+            )}
             {filteredRoster.map(s => {
               const isActive = s.studentId === activeStudentId;
-              const sMetrics = calcMetrics(
-                { ...(s.records), ...(Object.fromEntries(Object.entries(overrides[s.studentId] || {}).map(([dk, st]) => [dk, { ...(s.records[dk] || { date: dk, dayName: '', program: '', instructor: '' }), status: st }]))) },
-                Object.keys(s.records),
-              );
+              const sMetrics = live
+                ? { rate: s.attendanceRate === undefined ? '—' : String(s.attendanceRate) }
+                : calcMetrics(
+                  { ...(s.records), ...(Object.fromEntries(Object.entries(overrides[s.studentId] || {}).map(([dk, st]) => [dk, { ...(s.records[dk] || { date: dk, dayName: '', program: '', instructor: '' }), status: st }]))) },
+                  Object.keys(s.records),
+                );
+              const hasRate = sMetrics.rate !== '—';
               return (
                 <div key={s.studentId}
                   onClick={() => { handleSelectStudent(s.studentId); setRosterOpen(false); }}
                   className={`py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-[var(--bg-glass)] px-2 rounded-md transition-all ${isActive ? 'bg-gold/10 border-l-2 border-gold' : ''}`}
                 >
                   <div className="flex items-center gap-3">
-                    <img src={s.avatar} alt={s.studentName} className="w-9 h-9 rounded-md object-cover border border-[var(--border-default)]" />
+                    <Avatar src={s.avatar} name={s.studentName} className="w-9 h-9 rounded-md border border-[var(--border-default)]" />
                     <div>
                       <div className="text-xs font-bold text-[var(--text-primary)]">{s.studentName}</div>
                       <div className="text-[10px] text-[var(--text-secondary)] font-mono">{s.studentId}</div>
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className={`text-sm font-mono font-bold ${Number(sMetrics.rate) >= 75 ? 'text-success' : 'text-danger'}`}>
-                      {sMetrics.rate}%
+                    <div className={`text-sm font-mono font-bold ${!hasRate ? 'text-[var(--text-muted)]' : Number(sMetrics.rate) >= 75 ? 'text-success' : 'text-danger'}`}>
+                      {sMetrics.rate}{hasRate ? '%' : ''}
                     </div>
                     <div className="text-[10px] text-[var(--text-muted)]">
-                      {Number(sMetrics.rate) >= 75 ? '✔ Good Standing' : '⚠ Below 75%'}
+                      {!hasRate ? 'No class days yet' : Number(sMetrics.rate) >= 75 ? '✔ Good Standing' : '⚠ Below 75%'}
                     </div>
                   </div>
                 </div>
@@ -771,7 +985,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
         <div className="flex flex-wrap gap-2 text-xs">
           <select value={activeYear} onChange={e => setActiveYear(Number(e.target.value))}
             className="px-2.5 py-1.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-xs outline-none">
-            {[2025,2026,2027].map(y => <option key={y} value={y}>{y}</option>)}
+            {yearOptions.map(y => <option key={y} value={y}>{y}</option>)}
           </select>
           <select value={activeMonth} onChange={e => setActiveMonth(Number(e.target.value))}
             className="px-2.5 py-1.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-xs outline-none">
@@ -790,7 +1004,10 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
             <div>
               <h3 className="font-serif font-bold text-[var(--text-primary)] text-sm">{viewLabel} · Activity Matrix</h3>
               <p className="text-[11px] text-[var(--text-muted)]">
-                {canEdit ? 'Click any class day to edit attendance status.' : 'Hover a cell for details.'}
+                {live && matrix && !matrix.trackingFrom
+                  ? 'Fills in from the first QR check-in or attendance mark.'
+                  : canEdit && liveCanMark ? 'Click a day to set or correct attendance. QR check-ins appear on their own.'
+                  : 'Hover a cell for details. Your QR check-ins appear here as soon as you scan.'}
               </p>
             </div>
             <span className="text-[10px] font-mono text-[var(--text-muted)] hidden sm:block shrink-0">
@@ -860,8 +1077,8 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                             onMouseEnter={() => setHoveredDate(dateStr)}
                             onMouseLeave={() => { if (!isEditing) setHoveredDate(null); }}
                             onClick={() => {
-                              if (!canEdit) return;
-                              if (rec.status === 'no_class' || rec.status === 'holiday') return;
+                              if (!canEdit || !liveCanMark || !currentStudent.studentId) return;
+                              if (live ? dateStr > todayStr : (rec.status === 'no_class' || rec.status === 'holiday')) return;
                               setEditDate(prev => prev === dateStr ? null : dateStr);
                               setHoveredDate(null);
                             }}
@@ -880,10 +1097,15 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                                       <span>{t.checkIn}:</span>
                                       <span className="font-mono text-success font-bold">{rec.checkIn || 'N/A'}</span>
                                     </div>
-                                    <div className="flex justify-between">
-                                      <span>{t.checkOut}:</span>
-                                      <span className="font-mono text-info font-bold">{rec.checkOut || 'N/A'}</span>
-                                    </div>
+                                    {rec.checkOut && (
+                                      <div className="flex justify-between">
+                                        <span>{t.checkOut}:</span>
+                                        <span className="font-mono text-info font-bold">{rec.checkOut}</span>
+                                      </div>
+                                    )}
+                                    {live && (
+                                      <div className="text-[10px] text-[var(--text-muted)]">{rec.instructor}</div>
+                                    )}
                                     {rec.topic && (
                                       <div className="text-gold-ink font-serif font-semibold text-[10px] pt-0.5 truncate">
                                         {rec.topic}
@@ -896,7 +1118,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                                     "{rec.notes}"
                                   </div>
                                 )}
-                                {canEdit && rec.status !== 'no_class' && rec.status !== 'holiday' && (
+                                {canEdit && liveCanMark && (live ? dateStr <= todayStr : rec.status !== 'no_class' && rec.status !== 'holiday') && (
                                   <div className="text-[9px] text-gold-ink font-mono text-center pt-0.5">
                                     Click to edit status
                                   </div>
@@ -912,6 +1134,8 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                                 anchorRef={editAnchorRef as React.RefObject<HTMLDivElement>}
                                 onClose={() => setEditDate(null)}
                                 onSave={handleStatusOverride}
+                                statuses={editStatuses}
+                                onClear={live && matrix?.students.find(st => st.id === currentStudent.studentId)?.records[dateStr] ? handleClearDay : undefined}
                               />
                             )}
                           </div>
@@ -935,7 +1159,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
               ['absent',   t.absent],
               ['excused',  t.excused],
               ['holiday',  t.holiday],
-            ] as [AttendanceRecord['status'], string][]).map(([s, lbl]) => (
+            ] as [AttendanceRecord['status'], string][]).filter(([s]) => !live || ['no_class', 'present', 'late', 'absent'].includes(s)).map(([s, lbl]) => (
               <div key={s} className="flex items-center gap-1.5">
                 <span className={`w-3.5 h-3.5 rounded-sm inline-block shrink-0 ${STATUS_CELL_CLASS[s]}`} />
                 <span>{lbl}</span>
@@ -964,7 +1188,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                   <th className="py-2.5 px-3">{t.checkOut}</th>
                   <th className="py-2.5 px-3 hidden md:table-cell">{t.topicLabel}</th>
                   <th className="py-2.5 px-3 hidden lg:table-cell">{t.instructorLabel}</th>
-                  {canEdit && <th className="py-2.5 px-3 text-right">Edit</th>}
+                  {canEdit && liveCanMark && <th className="py-2.5 px-3 text-right">Edit</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -976,11 +1200,11 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                     <tr key={dk} className="hover:bg-[var(--bg-glass)] transition-colors">
                       <td className="py-2.5 px-3 font-mono text-[var(--text-primary)] font-bold whitespace-nowrap">{dk}</td>
                       <td className="py-2.5 px-3"><StatusBadge status={r.status} /></td>
-                      <td className="py-2.5 px-3 font-mono text-success">{r.checkIn || 'N/A'}</td>
-                      <td className="py-2.5 px-3 font-mono text-info">{r.checkOut || 'N/A'}</td>
+                      <td className="py-2.5 px-3 font-mono text-success">{r.checkIn || '—'}</td>
+                      <td className="py-2.5 px-3 font-mono text-info">{r.checkOut || '—'}</td>
                       <td className="py-2.5 px-3 text-[var(--text-secondary)] hidden md:table-cell max-w-[200px] truncate">{r.topic || '—'}</td>
                       <td className="py-2.5 px-3 text-[var(--text-muted)] hidden lg:table-cell max-w-[180px] truncate">{r.instructor}</td>
-                      {canEdit && (
+                      {canEdit && liveCanMark && (
                         <td className="py-2.5 px-3 text-right relative">
                           <button
                             onClick={() => setEditDate(prev => prev === dk ? null : dk)}
@@ -997,6 +1221,8 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                                 anchorRef={editAnchorRef as React.RefObject<HTMLDivElement>}
                                 onClose={() => setEditDate(null)}
                                 onSave={handleStatusOverride}
+                                statuses={editStatuses}
+                                onClear={live && matrix?.students.find(st => st.id === currentStudent.studentId)?.records[dk] ? handleClearDay : undefined}
                               />
                             </div>
                           )}
@@ -1012,12 +1238,15 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
       )}
 
       {/* ── Instructor bulk mark today ── */}
-      {canEdit && (
+      {canEdit && liveCanMark && students.length > 0 && (
         <div className="mt-5 p-5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h3 className="font-serif font-bold text-[var(--text-primary)] text-sm">{t.markToday}</h3>
-              <p className="text-xs text-[var(--text-secondary)]">{new Date().toDateString()}</p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {new Date(`${todayStr}T12:00:00`).toDateString()}
+                {live && ' · students who scan the QR code are marked automatically'}
+              </p>
             </div>
             <button
               onClick={handleSubmitRollCall}
@@ -1026,24 +1255,27 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
               <UserCheck className="w-4 h-4" /> {t.submitRoll}
             </button>
           </div>
-          <div className="divide-y divide-[var(--border-subtle)]">
-            {MOCK_STUDENTS.map(s => {
-              const today = new Date().toISOString().slice(0,10);
+          <div className="divide-y divide-[var(--border-subtle)] max-h-[32rem] overflow-y-auto">
+            {students.map(s => {
+              const today = todayStr;
               const cur = (overrides[s.studentId]?.[today]) || s.records[today]?.status || 'no_class';
-              const statusToPick: AttendanceRecord['status'][] = ['present','late','absent','excused'];
+              const statusToPick: AttendanceRecord['status'][] = live ? ['present', 'late', 'absent'] : ['present', 'late', 'absent', 'excused'];
+              const viaQr = live && matrix?.students.find(st => st.id === s.studentId)?.records[today]?.method === 'qr';
               return (
                 <div key={s.studentId} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <img src={s.avatar} alt={s.studentName} className="w-8 h-8 rounded-lg object-cover border border-[var(--border-default)]" />
+                    <Avatar src={s.avatar} name={s.studentName} className="w-8 h-8 rounded-lg border border-[var(--border-default)]" />
                     <div>
                       <div className="text-xs font-bold text-[var(--text-primary)]">{s.studentName}</div>
-                      <div className="text-[10px] text-[var(--text-muted)] font-mono">{s.studentId}</div>
+                      <div className="text-[10px] text-[var(--text-muted)] font-mono">
+                        {s.studentId}{viaQr && <span className="ml-1.5 text-success font-sans font-semibold">· scanned QR</span>}
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {statusToPick.map(st => (
                       <button key={st}
-                        onClick={() => handleStatusOverride(today, st)}
+                        onClick={() => void markDay(s.studentId, today, st)}
                         className={`px-3 py-1 rounded-lg text-xs font-bold transition-all capitalize ${
                           cur === st
                             ? st === 'present' ? 'bg-emerald-500 text-black'
@@ -1068,7 +1300,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
       <AttendanceSuccessModal
         open={isSuccessModalOpen}
         onClose={() => setIsSuccessModalOpen(false)}
-        dateStr={new Date().toDateString()}
+        dateStr={new Date(`${todayStr}T12:00:00`).toDateString()}
         totalStudents={submittedStats.total}
         presentCount={submittedStats.present}
         lateCount={submittedStats.late}

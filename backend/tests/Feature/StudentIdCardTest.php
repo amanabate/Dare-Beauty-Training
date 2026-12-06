@@ -174,6 +174,36 @@ class StudentIdCardTest extends TestCase
         $this->getJson("/api/dashboard/students/{$id}/photo", $this->admin)->assertStatus(404);
     }
 
+    public function test_a_students_own_profile_photo_is_the_photo_on_their_id_card(): void
+    {
+        Storage::fake('local');
+        $student = $this->bearer(User::find('usr-003')) + ['Accept' => 'application/json']; // Bethlehem, REG-2026-005
+
+        $this->getJson('/api/student/photo', $student)->assertStatus(404);
+        $this->post('/api/student/photo', ['photo' => UploadedFile::fake()->image('me.png', 600, 800)], $student)
+            ->assertOk()->assertJsonPath('hasPhoto', true);
+        $path = Student::find('REG-2026-005')->photo_path;
+        Storage::disk('local')->assertExists($path);
+
+        // The student sees it, and so does the admin's ID card for that student.
+        $this->get('/api/student/photo', $student)->assertOk();
+        $this->get('/api/dashboard/students/REG-2026-005/photo', $this->admin)->assertOk();
+        $row = collect($this->getJson('/api/dashboard/id-cards', $this->admin)->json('data'))->firstWhere('student.id', 'REG-2026-005');
+        $this->assertTrue($row['student']['hasPhoto']);
+        $this->getJson('/api/student/me', $student)->assertJsonPath('data.hasPhoto', true);
+
+        // A new photo replaces the old file.
+        $this->post('/api/student/photo', ['photo' => UploadedFile::fake()->image('new.jpg', 600, 800)], $student)->assertOk();
+        Storage::disk('local')->assertMissing($path);
+
+        // Only photos; other people cannot use the student endpoint.
+        $this->post('/api/student/photo', ['photo' => UploadedFile::fake()->create('cv.pdf', 10, 'application/pdf')], $student)->assertStatus(400);
+        $this->post('/api/student/photo', ['photo' => UploadedFile::fake()->image('x.jpg')], $this->bearer(User::find('usr-002')) + ['Accept' => 'application/json'])->assertStatus(403);
+
+        $this->deleteJson('/api/student/photo', [], $student)->assertOk();
+        $this->assertNull(Student::find('REG-2026-005')->photo_path);
+    }
+
     public function test_deleting_a_student_removes_their_cards(): void
     {
         $id = $this->newStudent();

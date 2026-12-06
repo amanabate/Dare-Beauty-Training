@@ -37,7 +37,7 @@ class FeeTest extends TestCase
         parent::tearDown();
     }
 
-    private function setPlan(string $programId = 'hair-dressing', ?int $fee = 2000, int $months = 3, int $dueDay = 5)
+    private function setPlan(string $programId = 'hair-dressing', ?int $fee = 2000, int $months = 6, int $dueDay = 5)
     {
         return $this->putJson("/api/dashboard/fee-plans/{$programId}", ['monthlyFee' => $fee, 'months' => $months, 'dueDay' => $dueDay], $this->admin);
     }
@@ -76,7 +76,7 @@ class FeeTest extends TestCase
         $this->getJson('/api/student/fees', $this->student)->assertOk()->assertJsonPath('data.installments', []);
         $this->setPlan();
 
-        // Registered 10 Jan, after the 5th → first due 5 Feb; 6 months from the student's own duration.
+        // Registered 10 Jan, after the 5th → first due 5 Feb; the plan's 6 months.
         $data = $this->getJson('/api/student/fees', $this->student)->assertOk()->json('data');
         $this->assertSame(6, $data['plan']['months']);
         $this->assertSame(
@@ -86,6 +86,31 @@ class FeeTest extends TestCase
         $this->assertSame(['Overdue', 'Overdue', 'Due', 'Upcoming', 'Upcoming', 'Upcoming'], array_column($data['installments'], 'status'));
         $this->assertSame(12000, $data['summary']['outstanding']);
         $this->assertSame(2, $data['summary']['overdueCount']);
+    }
+
+    public function test_editing_the_plan_updates_every_students_payments_at_once(): void
+    {
+        $this->setPlan(months: 6);
+        $this->pay('2026-02')->assertCreated();
+
+        // The admin adds months and raises the monthly amount.
+        $this->setPlan(fee: 2500, months: 8, dueDay: 5)->assertOk();
+        $data = $this->getJson('/api/student/fees', $this->student)->assertOk()->json('data');
+        $this->assertSame(8, $data['plan']['months']);
+        $this->assertCount(8, $data['installments']);
+        $this->assertSame('2026-09-05', end($data['installments'])['dueDate']);
+        // The month already submitted keeps the amount the student sent; every other month is the new amount.
+        $this->assertSame('Pending Verification', $data['installments'][0]['status']);
+        $this->assertSame(2000, $data['installments'][0]['amount']);
+        $this->assertSame([2500], array_values(array_unique(array_column(array_slice($data['installments'], 1), 'amount'))));
+        // The admin's Students list shows the new balance straight away.
+        $this->assertEquals($data['summary']['outstanding'], Student::find('REG-2026-005')->balance);
+        $this->assertGreaterThanOrEqual(7 * 2500, Student::find('REG-2026-005')->balance);
+
+        // Fewer months: the schedule shrinks the same way.
+        $this->setPlan(fee: 2500, months: 2)->assertOk();
+        $this->assertCount(2, $this->getJson('/api/student/fees', $this->student)->json('data.installments'));
+        $this->assertEquals(2000 + 2500, Student::find('REG-2026-005')->balance); // the submitted month + one new month
     }
 
     public function test_student_pays_a_month_and_the_admin_confirms_or_rejects_it(): void
@@ -188,7 +213,7 @@ class FeeTest extends TestCase
     public function test_custom_payments_sit_among_the_months_by_due_date_and_can_be_edited_or_removed(): void
     {
         $plan = fn (array $custom) => $this->putJson('/api/dashboard/fee-plans/hair-dressing',
-            ['monthlyFee' => 2000, 'months' => 3, 'dueDay' => 5, 'customFees' => $custom], $this->admin);
+            ['monthlyFee' => 2000, 'months' => 6, 'dueDay' => 5, 'customFees' => $custom], $this->admin);
 
         $saved = $plan([['name' => 'Exam fee', 'amount' => 800, 'dueType' => 'days', 'dueDays' => 60]])->assertOk()->json('data');
         $examId = $saved['customFees'][0]['id'];

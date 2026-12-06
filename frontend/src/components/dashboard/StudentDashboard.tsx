@@ -51,6 +51,37 @@ import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { StudentFeesTab } from './StudentFeesTab';
 import { MobileTabBar, SidebarBackdrop, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import { INITIAL_ASSESSMENTS, PracticalAssessment, scoreToCompetency, avgScore } from './InstructorDashboard';
+import { listMyAssessments } from '../../data/assessmentsApi';
+
+/**
+ * The signed-in student's assessments, as their instructors recorded them on the server
+ * (refreshed when the page is opened and when the app comes back to the screen). Without a
+ * server session (the demo), the sample results.
+ */
+function useMyAssessments(studentId: string, active: boolean) {
+  const [live] = useState(() => hasServerSession());
+  const [rows, setRows] = useState<PracticalAssessment[] | null>(() => (live ? null : INITIAL_ASSESSMENTS.filter(a => a.studentId === studentId)));
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!live) { setRows(INITIAL_ASSESSMENTS.filter(a => a.studentId === studentId)); return; }
+    if (!active) return;
+    let cancelled = false;
+    const load = () => listMyAssessments()
+      .then(res => {
+        if (cancelled) return;
+        setRows(res.data.map(a => ({ id: a.id, studentId: a.studentId, unit: a.unit, date: a.date, score: a.score, maxScore: a.maxScore, notes: a.notes, gradedBy: a.gradedBy })));
+        setError('');
+      })
+      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : 'Could not load your assessments.'); });
+    void load();
+    const onFocus = () => { void load(); };
+    window.addEventListener('focus', onFocus);
+    return () => { cancelled = true; window.removeEventListener('focus', onFocus); };
+  }, [live, active, studentId]);
+
+  return { rows, error };
+}
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line
 } from 'recharts';
@@ -147,6 +178,31 @@ interface MyStudentRecord {
   instructorName: string | null;
   instructorPhone: string | null;
   shift: 'morning' | 'afternoon' | 'weekend' | null;
+  hasPhoto?: boolean;
+}
+
+/** Photos a student may upload (the same rules as the server). */
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
+
+/**
+ * The student's own photo from the server (the same photo that is printed on their ID card),
+ * as an object URL; null when they have none. `reload` fetches it again after an upload.
+ */
+function useMyPhoto(enabled: boolean) {
+  const [url, setUrl] = useState<string | null>(null);
+  const reload = React.useCallback(async () => {
+    let token: string | null = null;
+    try { token = localStorage.getItem('dare_auth_token'); } catch { /* ignore */ }
+    if (!token) return;
+    try {
+      const res = await fetch('/api/student/photo', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+      const next = res.ok ? URL.createObjectURL(await res.blob()) : null;
+      setUrl(prev => { if (prev) URL.revokeObjectURL(prev); return next; });
+    } catch { /* offline: keep what is shown */ }
+  }, []);
+  useEffect(() => { if (enabled) void reload(); }, [enabled, reload]);
+  return { url, reload, clear: () => setUrl(prev => { if (prev) URL.revokeObjectURL(prev); return null; }) };
 }
 
 const SHIFT_LABEL: Record<string, string> = {
@@ -165,7 +221,7 @@ const initialsAvatar = (name: string) => {
 const birrText = (n: number) => `${Math.round(n).toLocaleString('en-US')} ETB`;
 
 /** The signed-in student's own details: the account first, then their student record from the server. */
-function useMyStudentProfile(currentUser: UserAccount | null | undefined): { student: StudentProfile; error: string; feeStatus: string | null } {
+function useMyStudentProfile(currentUser: UserAccount | null | undefined): { student: StudentProfile; error: string; feeStatus: string | null; hasPhoto: boolean } {
   const name = currentUser?.fullName?.trim() || '';
   const fromAccount: StudentProfile = {
     ...DEMO_STUDENT,
@@ -204,11 +260,12 @@ function useMyStudentProfile(currentUser: UserAccount | null | undefined): { stu
     return () => { cancelled = true; };
   }, [live, currentUser?.id]);
 
-  if (isDemoStudent) return { student: DEMO_STUDENT, error: '', feeStatus: 'Paid' };
-  if (!record) return { student: fromAccount, error, feeStatus: null };
+  if (isDemoStudent) return { student: DEMO_STUDENT, error: '', feeStatus: 'Paid', hasPhoto: false };
+  if (!record) return { student: fromAccount, error, feeStatus: null, hasPhoto: false };
 
   return {
     error: '',
+    hasPhoto: !!record.hasPhoto,
     feeStatus: record.feeStatus,
     student: {
       ...fromAccount,
@@ -245,9 +302,42 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<StudentTab>('overview');
   const sidebar = useMobileSidebar();
   // Who is signed in: their own student record (never a sample student's).
-  const { student: STUDENT_DATA, error: profileError, feeStatus: currentFeeStatus } = useMyStudentProfile(currentUser);
+  const { student: STUDENT_DATA, error: profileError, feeStatus: currentFeeStatus, hasPhoto } = useMyStudentProfile(currentUser);
+  // Signed in for real: the photo is saved on the server and is also the photo on the ID card.
+  const [livePhoto] = useState(() => hasServerSession());
+  const myPhoto = useMyPhoto(livePhoto && hasPhoto);
   const [uploadedPhoto, setProfilePhoto] = useState<string | null>(null);
-  const profilePhoto = uploadedPhoto ?? STUDENT_DATA.photo;
+  const profilePhoto = myPhoto.url ?? uploadedPhoto ?? STUDENT_DATA.photo;
+  const [photoStatus, setPhotoStatus] = useState<{ busy: boolean; ok?: boolean; message?: string }>({ busy: false });
+
+  const handlePhotoChosen = async (file: File | undefined) => {
+    if (!file) return;
+    if (!PHOTO_TYPES.includes(file.type)) { setPhotoStatus({ busy: false, ok: false, message: 'Choose a photo in JPG, PNG or WebP format.' }); return; }
+    if (file.size > PHOTO_MAX_BYTES) { setPhotoStatus({ busy: false, ok: false, message: 'The photo must be 3 MB or smaller.' }); return; }
+    if (!livePhoto) { setProfilePhoto(URL.createObjectURL(file)); return; } // demo: only on this screen
+    setPhotoStatus({ busy: true });
+    try {
+      const form = new FormData();
+      form.append('photo', file);
+      const res = await request<{ message: string }>('/api/student/photo', { method: 'POST', body: form });
+      await myPhoto.reload();
+      setPhotoStatus({ busy: false, ok: true, message: res.message });
+    } catch (e) {
+      const fields = (e as { fieldErrors?: Record<string, string[]> }).fieldErrors ?? {};
+      setPhotoStatus({ busy: false, ok: false, message: Object.values(fields)[0]?.[0] ?? (e instanceof Error ? e.message : 'The photo could not be saved.') });
+    }
+  };
+
+  const handlePhotoRemove = async () => {
+    setPhotoStatus({ busy: true });
+    try {
+      await request('/api/student/photo', { method: 'DELETE' });
+      myPhoto.clear();
+      setPhotoStatus({ busy: false, ok: true, message: 'Photo removed. Your ID card shows your initials until you add a new one.' });
+    } catch (e) {
+      setPhotoStatus({ busy: false, ok: false, message: e instanceof Error ? e.message : 'The photo could not be removed.' });
+    }
+  };
   const [editPhone, setEditPhone] = useState(STUDENT_DATA.phone);
   const [editEmail, setEditEmail] = useState(STUDENT_DATA.email);
   // Fill the contact fields once the record arrives (unless the student already typed).
@@ -255,6 +345,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   useEffect(() => { setEditEmail(e => e || STUDENT_DATA.email); }, [STUDENT_DATA.email]);
   // Row whose details are open in the right-side panel.
   const [detail, setDetail] = useState<{ kind: 'assessment'; id: string } | null>(null);
+  const myAssessmentData = useMyAssessments(STUDENT_DATA.id, activeTab === 'assessments' || !!detail);
   const [inquiryText, setInquiryText] = useState('');
   const [inquirySent, setInquirySent] = useState(false);
   
@@ -665,21 +756,33 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                 <div className="flex items-center space-x-5">
                   <img src={profilePhoto} alt="Student Avatar" className="w-20 h-20 rounded-md object-cover border-2 border-gold" />
                   <div className="space-y-2">
-                    <label className="cursor-pointer inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-md bg-gold text-black font-bold text-xs hover:brightness-110 transition-all">
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload New Photo</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            setProfilePhoto(URL.createObjectURL(e.target.files[0]));
-                          }
-                        }}
-                      />
-                    </label>
-                    <p className="text-[10px] text-[var(--text-secondary)]">Allowed formats: JPG, PNG. Max 2MB.</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className={`cursor-pointer inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-md bg-gold text-black font-bold text-xs hover:brightness-110 transition-all ${photoStatus.busy ? 'opacity-60 pointer-events-none' : ''}`}>
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{photoStatus.busy ? 'Saving…' : 'Upload New Photo'}</span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="hidden"
+                          disabled={photoStatus.busy}
+                          onChange={(e) => {
+                            void handlePhotoChosen(e.target.files?.[0]);
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                      {livePhoto && myPhoto.url && !photoStatus.busy && (
+                        <button type="button" onClick={() => void handlePhotoRemove()} className="px-3 py-2 rounded-md text-xs font-semibold text-danger hover:bg-red-500/10">
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-[var(--text-secondary)]">
+                      JPG, PNG or WebP, up to 3 MB. {livePhoto ? 'This photo is also printed on your student ID card: use a clear, front-facing photo of your face.' : ''}
+                    </p>
+                    {photoStatus.message && (
+                      <p role="status" className={`text-[11px] font-semibold ${photoStatus.ok ? 'text-success' : 'text-danger'}`}>{photoStatus.message}</p>
+                    )}
                   </div>
                 </div>
 
@@ -900,9 +1003,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
           {/* TAB 5: MY ASSESSMENTS */}
           {activeTab === 'assessments' && (() => {
-            // Find this student's assessments from the instructor's records
-            const myAssessments = INITIAL_ASSESSMENTS
-              .filter(a => a.studentId === STUDENT_DATA.id)
+            // This student's assessments, as their instructors recorded them.
+            const myAssessments = [...(myAssessmentData.rows ?? [])]
               .sort((a, b) => b.date.localeCompare(a.date));
             const avg = myAssessments.length ? avgScore(myAssessments) : 0;
             const comp = scoreToCompetency(avg);
@@ -966,8 +1068,16 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   {myAssessments.length === 0 ? (
                     <div className="py-12 text-center">
                       <div className="text-3xl mb-2">📋</div>
-                      <p className="text-sm text-[var(--text-muted)]">No assessments recorded yet.</p>
-                      <p className="text-xs text-[var(--text-muted)] mt-1">Your instructor will add scores after each practical session.</p>
+                      {myAssessmentData.error ? (
+                        <p className="text-sm text-danger">{myAssessmentData.error}</p>
+                      ) : myAssessmentData.rows === null ? (
+                        <p className="text-sm text-[var(--text-muted)]">Loading your assessments…</p>
+                      ) : (
+                        <>
+                          <p className="text-sm text-[var(--text-muted)]">No assessments recorded yet.</p>
+                          <p className="text-xs text-[var(--text-muted)] mt-1">Your instructor will add scores after each practical session.</p>
+                        </>
+                      )}
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
@@ -1048,7 +1158,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       {/* ── Row details (right side) ─────────────────────────────────────────── */}
       {(() => {
         const close = () => setDetail(null);
-        const as = detail?.kind === 'assessment' ? INITIAL_ASSESSMENTS.find(x => x.id === detail.id) : undefined;
+        const as = detail?.kind === 'assessment' ? myAssessmentData.rows?.find(x => x.id === detail.id) : undefined;
         const pct = as ? Math.round((as.score / as.maxScore) * 100) : 0;
         const tone = pct >= 90 ? 'text-success' : pct >= 75 ? 'text-gold-ink' : 'text-danger';
         return (
