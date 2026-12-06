@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  AlertTriangle, Award, BookOpen, CheckCircle, Edit, ExternalLink, Eye, EyeOff, Globe, ImageIcon, Plus, RefreshCw, Star, Trash2, X,
+  AlertTriangle, Award, BookOpen, CheckCircle, Edit, ExternalLink, Eye, EyeOff, Globe, ImageIcon, Link2, Plus, RefreshCw, Star, Trash2, Upload, X,
 } from 'lucide-react';
 import {
   ManagedProgram, PROGRAM_CATEGORIES, ProgramApiError, ProgramCategory, ProgramInput, ProgramStatus,
-  createProgram, deleteProgram, formatFee, listAdminPrograms, updateProgram,
+  createProgram, deleteProgram, formatFee, listAdminPrograms, updateProgram, uploadProgramImage,
 } from '../../data/programsStore';
 import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
 
@@ -106,6 +106,33 @@ function ProgramForm({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm(f => ({ ...f, [key]: value }));
   const fieldError = (key: string) => fieldErrors[key]?.[0];
+  const [uploading, setUploading] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const [dragOver, setDragOver] = useState(false);
+  const [showLink, setShowLink] = useState(!!program?.image && !program.image.startsWith('/api/program-images/'));
+
+  // Close on Escape, like the other side panels.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  /** Uploads the chosen photo straight away; the program saves its URL. */
+  const pickPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoError('');
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { setPhotoError('Choose a JPG, PNG or WebP photo.'); return; }
+    if (file.size > 5 * 1024 * 1024) { setPhotoError('The photo must be 5 MB or smaller.'); return; }
+    setUploading(true);
+    try {
+      set('image', await uploadProgramImage(file));
+    } catch (err) {
+      setPhotoError(err instanceof ProgramApiError ? err.message : 'Could not upload the photo. Please try again.');
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -132,26 +159,42 @@ function ProgramForm({
     fieldError(k) ? <p className="text-[11px] text-danger mt-1">{fieldError(k)}</p> : null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-end p-4" onClick={onClose}>
+    // Same right-side panel as the program details and the other dashboards' panels.
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm flex justify-end"
+      onClick={onClose}
+    >
       <motion.form
-        initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: 40 }}
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        exit={{ x: '100%' }}
+        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
         onClick={e => e.stopPropagation()}
         onSubmit={submit}
-        className="bg-[var(--bg-panel)] border border-gold/40 rounded-3xl max-w-xl w-full shadow-2xl h-full max-h-screen flex flex-col overflow-hidden"
+        role="dialog"
+        aria-label={program ? `Edit ${program.name}` : 'Add Program'}
+        className="h-full w-full md:w-1/2 md:min-w-[34rem] max-w-[60rem] bg-[var(--bg-panel)] border-l border-gold/40 shadow-2xl flex flex-col"
       >
-        <div className="flex items-center justify-between p-6 pb-4 border-b border-[var(--border-default)]">
-          <div>
-            <h3 className="text-lg font-bold font-serif text-[var(--text-primary)]">{program ? 'Edit Program' : 'Add Program'}</h3>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">Shown on the website's Programs section and in the application form.</p>
+        <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--border-default)]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-gold/15 text-gold-ink flex items-center justify-center shrink-0">
+              {program ? <Edit className="w-6 h-6" /> : <Plus className="w-6 h-6" />}
+            </div>
+            <div className="min-w-0">
+              {program && <span className="font-mono text-[10px] text-gold-ink font-bold">{program.id}</span>}
+              <h3 className="text-lg font-bold font-serif text-[var(--text-primary)] truncate">{program ? 'Edit Program' : 'Add Program'}</h3>
+              <p className="text-xs text-[var(--text-secondary)]">Shown on the website's Programs section and in the application form.</p>
+            </div>
           </div>
           <button type="button" onClick={onClose} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all" aria-label="Close">
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {error && (
             <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-danger flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-px" />
@@ -202,16 +245,66 @@ function ProgramForm({
               <Err k="description" />
             </div>
             <div>
-              <label className={LABEL}>Image URL</label>
-              <div className="flex gap-3 items-start">
-                <div className="flex-1">
-                  <input className={INPUT} type="url" value={form.image} onChange={e => set('image', e.target.value)} placeholder="https://…" />
-                  <Err k="image" />
+              <span className={LABEL}>Program photo</span>
+              <input
+                id="program-photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                onChange={e => { void pickPhoto(e.target.files?.[0]); e.target.value = ''; }}
+              />
+              {form.image ? (
+                <div className="relative h-56 rounded-2xl overflow-hidden bg-inset border border-[var(--border-default)]">
+                  <img src={form.image} alt="Program photo" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                  {uploading && (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center gap-2 text-white text-xs font-semibold">
+                      <RefreshCw className="w-4 h-4 animate-spin" /> Uploading…
+                    </div>
+                  )}
+                  <div className="absolute bottom-3 right-3 flex gap-2">
+                    <label htmlFor="program-photo" className="px-3 py-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-all">
+                      <Upload className="w-3.5 h-3.5" /> Change photo
+                    </label>
+                    <button type="button" onClick={() => set('image', '')} className="px-3 py-1.5 rounded-lg bg-black/60 hover:bg-red-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all">
+                      <Trash2 className="w-3.5 h-3.5" /> Remove
+                    </button>
+                  </div>
                 </div>
-                <div className="w-16 h-11 rounded-xl overflow-hidden bg-inset border border-[var(--border-default)] shrink-0 flex items-center justify-center">
-                  {form.image ? <img src={form.image} alt="" className="w-full h-full object-cover" /> : <ImageIcon className="w-4 h-4 text-[var(--text-muted)]" />}
+              ) : (
+                <label
+                  htmlFor="program-photo"
+                  onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={e => { e.preventDefault(); setDragOver(false); void pickPhoto(e.dataTransfer.files?.[0]); }}
+                  className={`h-56 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-colors ${
+                    dragOver ? 'border-gold bg-gold/10' : photoError ? 'border-red-500/60 bg-red-500/5' : 'border-[var(--border-strong)] bg-inset hover:border-gold/60'
+                  }`}
+                >
+                  {uploading ? (
+                    <><RefreshCw className="w-6 h-6 text-gold-ink animate-spin" /><span className="text-xs font-semibold text-[var(--text-primary)]">Uploading…</span></>
+                  ) : (
+                    <>
+                      <span className="w-12 h-12 rounded-2xl bg-gold/15 text-gold-ink flex items-center justify-center"><Upload className="w-6 h-6" /></span>
+                      <span className="text-sm font-semibold text-[var(--text-primary)]">Upload photo</span>
+                      <span className="text-[11px] text-[var(--text-muted)]">Click or drag a photo here · JPG, PNG or WebP · max 5 MB</span>
+                    </>
+                  )}
+                </label>
+              )}
+              {photoError && <p className="text-[11px] text-danger mt-1">{photoError}</p>}
+              <Err k="image" />
+
+              {showLink ? (
+                <div className="mt-2">
+                  <label className={LABEL}>Or use an image link</label>
+                  <input className={INPUT} type="url" value={form.image.startsWith('/api/') ? '' : form.image} onChange={e => set('image', e.target.value)} placeholder="https://…" />
                 </div>
-              </div>
+              ) : (
+                <button type="button" onClick={() => setShowLink(true)} className="mt-2 text-[11px] text-gold-ink font-semibold inline-flex items-center gap-1 hover:underline">
+                  <Link2 className="w-3.5 h-3.5" /> Use an image link instead
+                </button>
+              )}
             </div>
           </section>
 
@@ -293,10 +386,10 @@ function ProgramForm({
           </section>
         </div>
 
-        <div className="flex gap-2 p-6 pt-4 border-t border-[var(--border-default)]">
+        <div className="flex gap-2 p-5 border-t border-[var(--border-default)]">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || uploading}
             className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-wait"
           >
             {saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
@@ -307,7 +400,7 @@ function ProgramForm({
           </button>
         </div>
       </motion.form>
-    </div>
+    </motion.div>
   );
 }
 

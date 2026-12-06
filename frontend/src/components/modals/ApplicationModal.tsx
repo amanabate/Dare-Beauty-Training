@@ -4,9 +4,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
-  X, CheckCircle2, User, Mail, Phone, AlertCircle, ArrowRight, ArrowLeft, Award,
+  X, CheckCircle2, User, Mail, Phone, AlertCircle, ArrowRight, ArrowLeft, Award, Lock, Eye, EyeOff,
   Upload, ChevronDown, Check, MapPin, GraduationCap, BookOpen, Info, Loader2,
 } from 'lucide-react';
+import { Link } from 'react-router';
 import { usePublicPrograms } from '../../data/programsStore';
 import { instituteInfo } from '../../data/instituteData';
 import { Language } from '../../types';
@@ -23,16 +24,21 @@ interface ApplicationModalProps {
   onSubmitApplication?: (application: any) => void;
 }
 
+// Enrolling also creates the applicant's account: they sign in with this phone number and
+// password once an admin approves the application.
 const applicationSchema = z.object({
   fullName:       z.string().min(3, 'Full name must be at least 3 characters'),
-  email:          z.string().email('Please enter a valid email address'),
+  // Optional: many students have no email; it can be added later in Settings.
+  email:          z.string().trim().email('Please enter a valid email address').or(z.literal('')),
   phone:          z.string().refine(isEthiopianPhone, PHONE_ERROR),
+  password:       z.string().min(6, 'Password must be at least 6 characters'),
+  confirmPassword: z.string(),
   programId:      z.string().min(1, 'Please select a training program'),
   duration:       z.string().min(1, 'Please select program duration'),
   gender:         z.enum(['female', 'male', 'other']),
   educationLevel: z.string().min(1, 'Please select your education level'),
   message:        z.string().optional(),
-});
+}).refine(d => d.password === d.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' });
 
 type FormValues = z.infer<typeof applicationSchema>;
 
@@ -92,6 +98,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<string>('');
+  const [showPw, setShowPw] = useState(false);
   const paymentAccounts = usePaymentAccounts();
 
   const {
@@ -107,6 +114,8 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
       fullName:       '',
       email:          '',
       phone:          '',
+      password:       '',
+      confirmPassword: '',
       programId:      defaultProgramId || 'hair-dressing',
       duration:       '3 Months',
       gender:         'female',
@@ -142,14 +151,22 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
     title:     currentLang === 'am' ? 'የስልጠና ማመልከቻ' : currentLang === 'om' ? 'Unka Iyyannoo Leenjii' : 'Enrollment Application',
     sub:       currentLang === 'am' ? 'ማመልከቻዎን በሁለት ቀላል ደረጃዎች ያጠናቅቁ።' : currentLang === 'om' ? 'Iyyannoo kee tarkaanfii lamaan xumuri.' : 'Complete your application in two short steps.',
     step1:     currentLang === 'am' ? 'የግል መረጃ' : currentLang === 'om' ? 'Odeeffannoo Dhuunfaa' : 'Personal Details',
-    step1Hint: currentLang === 'am' ? 'ስም፣ ስልክ፣ ኢሜይል' : 'Name, phone and email',
+    step1Hint: currentLang === 'am' ? 'ስም፣ ስልክ፣ የይለፍ ቃል' : 'Name, phone and your account password',
     step2:     currentLang === 'am' ? 'ኮርስ እና ክፍያ' : currentLang === 'om' ? 'Koorsii fi Kaffaltii' : 'Program & Payment',
     step2Hint: currentLang === 'am' ? 'ኮርስ፣ ጊዜ፣ ደረሰኝ' : 'Program, duration and receipt',
     stepOf:    (n: number) => currentLang === 'am' ? `ደረጃ ${n} ከ 2` : `Step ${n} of 2`,
     name:      currentLang === 'am' ? 'ሙሉ ስም' : 'Full Name',
     phone:     currentLang === 'am' ? 'ስልክ ቁጥር' : 'Phone Number',
     email:     currentLang === 'am' ? 'ኢሜይል' : 'Email Address',
+    optional:  currentLang === 'am' ? '(አማራጭ)' : currentLang === 'om' ? '(Filannoo)' : '(optional)',
     gender:    currentLang === 'am' ? 'ፆታ' : 'Gender',
+    password:  currentLang === 'am' ? 'የይለፍ ቃል' : currentLang === 'om' ? 'Jecha Darbiinsaa' : 'Create Password',
+    confirmPw: currentLang === 'am' ? 'የይለፍ ቃል ያረጋግጡ' : currentLang === 'om' ? 'Mirkaneessaa' : 'Confirm Password',
+    accountHint: currentLang === 'am'
+      ? 'ይህ ምዝገባ አካውንትዎንም ይፈጥራል። ከጸደቀ በኋላ በስልክ ቁጥርዎ እና በዚህ የይለፍ ቃል ይገባሉ።'
+      : currentLang === 'om'
+      ? "Galmeen kun akkaawuntii kees ni uuma. Erga mirkanaa'ee booda lakkoofsa bilbilaa fi jecha darbii kanaan seentu."
+      : 'This also creates your student account. Once approved, sign in with your phone number and this password.',
     female:    currentLang === 'am' ? 'ሴት' : 'Female',
     male:      currentLang === 'am' ? 'ወንድ' : 'Male',
     next:      currentLang === 'am' ? 'ቀጣይ' : 'Continue',
@@ -180,7 +197,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
   };
 
   const goNext = async () => {
-    const ok = await trigger(['fullName', 'phone', 'email', 'gender']);
+    const ok = await trigger(['fullName', 'phone', 'email', 'gender', 'password', 'confirmPassword']);
     if (ok) setStep(2);
   };
 
@@ -211,6 +228,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
         fullName: data.fullName.trim(),
         phone: data.phone.trim(),
         email: data.email.trim(),
+        password: data.password,
         programId: data.programId,
         duration: data.duration,
         gender: data.gender,
@@ -393,7 +411,7 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                             <FieldError message={errors.phone?.message} />
                           </div>
                           <div>
-                            <label htmlFor="app-email" className={LABEL}>{t.email} *</label>
+                            <label htmlFor="app-email" className={LABEL}>{t.email} <span className="normal-case tracking-normal font-medium text-[var(--text-muted)]">{t.optional}</span></label>
                             <div className="relative">
                               <Mail className={ICON} />
                               <input id="app-email" type="email" autoComplete="email" {...register('email')} placeholder="you@mail.com" className={INPUT} />
@@ -417,6 +435,33 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                             })}
                           </div>
                         </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label htmlFor="app-password" className={LABEL}>{t.password} *</label>
+                            <div className="relative">
+                              <Lock className={ICON} />
+                              <input id="app-password" type={showPw ? 'text' : 'password'} autoComplete="new-password" {...register('password')} placeholder="••••••••" className={`${INPUT} pr-11`} />
+                              <button type="button" onClick={() => setShowPw(v => !v)} aria-label={showPw ? 'Hide password' : 'Show password'}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+                                {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                              </button>
+                            </div>
+                            <FieldError message={errors.password?.message} />
+                          </div>
+                          <div>
+                            <label htmlFor="app-password-confirm" className={LABEL}>{t.confirmPw} *</label>
+                            <div className="relative">
+                              <Lock className={ICON} />
+                              <input id="app-password-confirm" type={showPw ? 'text' : 'password'} autoComplete="new-password" {...register('confirmPassword')} placeholder="••••••••" className={INPUT} />
+                            </div>
+                            <FieldError message={errors.confirmPassword?.message} />
+                          </div>
+                        </div>
+                        <p className="-mt-1 flex items-start gap-2 text-[11px] text-[var(--text-muted)] leading-relaxed">
+                          <Info className="w-3.5 h-3.5 shrink-0 mt-px text-gold-ink" />
+                          {t.accountHint}
+                        </p>
 
                         <button type="button" onClick={goNext} className={`${PRIMARY} w-full mt-2`}>
                           {t.next}
@@ -585,15 +630,15 @@ export const ApplicationModal: React.FC<ApplicationModalProps> = ({
                   <p className="text-[11px] text-[var(--text-muted)] mt-1">Keep this number for your records.</p>
                 </div>
 
-                {/* Next step: an account with the same phone number and name opens the student portal */}
+                {/* Next step: the account was created with the application; it opens once approved */}
                 <p className="w-full max-w-xs text-xs text-[var(--text-secondary)] leading-relaxed p-3 rounded-xl border border-gold/30 bg-gold/5">
                   {currentLang === 'am'
-                    ? 'ከጸደቀ በኋላ የተማሪ ፖርታልዎን ለማየት በዚሁ ስልክ ቁጥር እና ሙሉ ስም መለያ ይፍጠሩ።'
-                    : 'To use the student portal, '}
-                  {currentLang !== 'am' && (
-                    <a href="/auth/signup" className="font-bold text-gold-ink underline underline-offset-2">create an account</a>
-                  )}
-                  {currentLang !== 'am' && ' with the same phone number and full name (or sign in if you already have one). It opens once you are approved.'}
+                    ? 'አካውንትዎ ተፈጥሯል። ማመልከቻዎ ከጸደቀ በኋላ በስልክ ቁጥርዎ እና በይለፍ ቃልዎ '
+                    : 'Your account is created and your application is under review while the admin checks your payment. Once it is approved, '}
+                  <Link to="/auth/signin" onClick={onClose} className="font-bold text-gold-ink underline underline-offset-2">
+                    {currentLang === 'am' ? 'ይግቡ' : 'sign in'}
+                  </Link>
+                  {currentLang === 'am' ? '።' : ' with your phone number and password to open the student portal.'}
                 </p>
 
                 <div className="text-xs text-[var(--text-muted)] space-y-1">

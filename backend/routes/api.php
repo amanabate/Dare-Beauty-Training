@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\ApplicationController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatController;
+use App\Http\Controllers\Api\FeeController;
 use App\Http\Controllers\Api\InstructorController;
 use App\Http\Controllers\Api\PaymentAccountController;
 use App\Http\Controllers\Api\ProgramController;
@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\Route;
 // ── Auth ──────────────────────────────────────────────────────────────────────
 Route::prefix('auth')->group(function () {
     Route::post('signin', [AuthController::class, 'signin'])->middleware('throttle:auth');
-    Route::post('signup', [AuthController::class, 'signup'])->middleware('throttle:auth');
     Route::get('me', [AuthController::class, 'me'])->middleware('jwt');
     Route::patch('me', [AuthController::class, 'updateAccount'])->middleware('jwt');
 });
@@ -45,8 +44,18 @@ Route::prefix('dashboard')->group(function () {
         Route::post('programs', [ProgramController::class, 'store']);
         Route::patch('programs/{program}', [ProgramController::class, 'update']);
         Route::delete('programs/{program}', [ProgramController::class, 'destroy']);
+        Route::post('program-images', [ProgramController::class, 'uploadImage']);
 
-        Route::get('accounts', [AccountController::class, 'applicants']);
+        // Monthly fees
+        Route::get('fee-plans', [FeeController::class, 'plans']);
+        Route::put('fee-plans/{program}', [FeeController::class, 'savePlan']);
+        Route::get('fee-payments', [FeeController::class, 'payments']);
+        Route::patch('fee-payments/{feePayment}/approve', [FeeController::class, 'approve']);
+        Route::patch('fee-payments/{feePayment}/reject', [FeeController::class, 'reject']);
+        Route::patch('fee-payments/{feePayment}/restore', [FeeController::class, 'restore']);
+        Route::get('fee-payments/{feePayment}/receipt', [FeeController::class, 'receipt']);
+        Route::get('fee-students', [FeeController::class, 'students']);
+
 
         Route::get('payment-accounts', [PaymentAccountController::class, 'adminIndex']);
         Route::post('payment-accounts', [PaymentAccountController::class, 'store']);
@@ -58,8 +67,16 @@ Route::prefix('dashboard')->group(function () {
     Route::get('attendance', [AttendanceController::class, 'index'])->middleware('jwt:Admin,Instructor,Student');
 });
 
+// ── Student: own monthly fees ────────────────────────────────────────────────────
+Route::prefix('student/fees')->middleware('jwt:Student')->group(function () {
+    Route::get('/', [FeeController::class, 'mine']);
+    Route::post('/', [FeeController::class, 'submit'])->middleware('throttle:fee-receipts');
+    Route::get('{feePayment}/receipt', [FeeController::class, 'myReceipt']);
+});
+
 // ── Programs (public: the landing page and application form read this) ─────────
 Route::get('programs', [ProgramController::class, 'index']);
+Route::get('program-images/{file}', [ProgramController::class, 'showImage']);
 
 // ── Payment accounts (public: the application form shows where to pay) ─────────
 Route::get('payment-accounts', [PaymentAccountController::class, 'index']);
@@ -90,7 +107,6 @@ Route::get('health', fn () => response()->json([
     'timestamp' => now()->toIso8601ZuluString('millisecond'),
     'routes' => [
         'POST   /api/auth/signin',
-        'POST   /api/auth/signup',
         'GET    /api/auth/me',
         'PATCH  /api/auth/me',
         'GET    /api/dashboard/students',
@@ -106,7 +122,6 @@ Route::get('health', fn () => response()->json([
         'PATCH  /api/applications/:id/reject',
         'PATCH  /api/applications/:id/reopen',
         'GET    /api/applications/:id/receipt',
-        'GET    /api/dashboard/accounts',
         'GET    /api/dashboard/instructors',
         'GET    /api/dashboard/instructors/:id',
         'GET    /api/programs',
@@ -114,6 +129,19 @@ Route::get('health', fn () => response()->json([
         'POST   /api/dashboard/programs',
         'PATCH  /api/dashboard/programs/:id',
         'DELETE /api/dashboard/programs/:id',
+        'POST   /api/dashboard/program-images',
+        'GET    /api/program-images/:file',
+        'GET    /api/dashboard/fee-plans',
+        'PUT    /api/dashboard/fee-plans/:programId',
+        'GET    /api/dashboard/fee-payments',
+        'PATCH  /api/dashboard/fee-payments/:id/approve',
+        'PATCH  /api/dashboard/fee-payments/:id/reject',
+        'PATCH  /api/dashboard/fee-payments/:id/restore',
+        'GET    /api/dashboard/fee-payments/:id/receipt',
+        'GET    /api/dashboard/fee-students',
+        'GET    /api/student/fees',
+        'POST   /api/student/fees',
+        'GET    /api/student/fees/:id/receipt',
         'GET    /api/payment-accounts',
         'GET    /api/dashboard/payment-accounts',
         'POST   /api/dashboard/payment-accounts',

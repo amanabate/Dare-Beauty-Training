@@ -1,5 +1,6 @@
 /**
- * Applications, students and new accounts, from the backend.
+ * Applications and students, from the backend. Submitting an application also creates
+ * the applicant's account.
  *
  * Applicants submit the Enrollment Application from their own phone or computer, so the
  * admin can only see it if it goes to the server: everything here talks to /api.
@@ -21,7 +22,7 @@ function token(): string | null {
   try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
 }
 
-async function request<T>(path: string, init: RequestInit = {}, auth = true): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, auth = true): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (init.body && !(init.body instanceof FormData)) headers['Content-Type'] = 'application/json';
   if (auth) {
@@ -76,6 +77,8 @@ export interface ApplicationSubmission {
   fullName: string;
   phone: string;
   email?: string;
+  /** The applicant's new account password: they sign in with phone + password once approved. */
+  password: string;
   programId: string;
   duration: string;
   gender?: string;
@@ -174,22 +177,6 @@ export async function createStudent(input: StudentInput): Promise<ApiStudent> {
 
 export async function deleteStudent(id: string): Promise<void> {
   await request(`/api/dashboard/students/${encodeURIComponent(id)}`, { method: 'DELETE' });
-}
-
-// ── Accounts made on the Create Account page, not students yet ──────────────────
-
-export interface ApplicantAccount {
-  id: string;
-  fullName: string;
-  phone: string | null;
-  email: string | null;
-  joinedDate: string | null;
-  applicationId: string | null;
-  applicationStatus: ApiApplicationStatus | null;
-}
-
-export async function listApplicantAccounts(): Promise<ApplicantAccount[]> {
-  return (await request<{ data: ApplicantAccount[] }>('/api/dashboard/accounts')).data;
 }
 
 /** "2,500 ETB" → 2500 */

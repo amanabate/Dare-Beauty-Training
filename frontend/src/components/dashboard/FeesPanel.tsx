@@ -1,0 +1,658 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle, CalendarDays, CheckCircle, Clock, CreditCard, Edit, Loader2, Plus, RefreshCw, RotateCcw,
+  Trash2, Users, Wallet, XCircle,
+} from 'lucide-react';
+import { DetailBody, DetailHeader, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass } from './DetailPanel';
+import SavePdfButton from '../shared/SavePdfButton';
+import { AdmissionsApiError, hasServerSession } from '../../data/admissionsApi';
+import {
+  FeePayment, FeePaymentStatus, FeePlan, StudentFeeRow, birr, dateLabel, fetchFeeReceiptUrl, installmentTone,
+  listFeePayments, listFeePlans, listFeeStudents, monthLabel, ordinal, previewDueDates, reviewFeePayment, saveFeePlan,
+} from '../../data/feesApi';
+
+const INPUT =
+  'w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all placeholder:text-[var(--text-muted)]';
+const LABEL = 'block text-[10px] font-bold font-mono uppercase tracking-wider text-[var(--text-secondary)] mb-1';
+const CARD = 'bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)]';
+
+const PAY_TABS: { key: FeePaymentStatus; label: string; icon: React.ReactNode }[] = [
+  { key: 'Pending Verification', label: 'Pending', icon: <Clock className="w-3.5 h-3.5" /> },
+  { key: 'Confirmed', label: 'Confirmed', icon: <CheckCircle className="w-3.5 h-3.5" /> },
+  { key: 'Rejected', label: 'Rejected', icon: <XCircle className="w-3.5 h-3.5" /> },
+];
+
+const errorText = (e: unknown, fallback: string) => (e instanceof AdmissionsApiError ? e.message : fallback);
+
+/** Admin → Fees: monthly tuition plans per program, receipts to check, and every student's months. */
+export function FeesPanel() {
+  const live = hasServerSession();
+  const [plans, setPlans] = useState<FeePlan[]>([]);
+  const [payments, setPayments] = useState<FeePayment[]>([]);
+  const [students, setStudents] = useState<StudentFeeRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [notice, setNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+
+  const [programFilter, setProgramFilter] = useState<string>('all');
+  const [payTab, setPayTab] = useState<FeePaymentStatus>('Pending Verification');
+  const [editingPlan, setEditingPlan] = useState<FeePlan | null>(null);
+  const [openPaymentId, setOpenPaymentId] = useState<string | null>(null);
+  const [openStudentId, setOpenStudentId] = useState<string | null>(null);
+
+  const flash = (tone: 'ok' | 'error', text: string) => {
+    setNotice({ tone, text });
+    window.setTimeout(() => setNotice(n => (n?.text === text ? null : n)), 6000);
+  };
+
+  const load = useCallback(async () => {
+    if (!hasServerSession()) { setLoading(false); return; }
+    setLoading(true);
+    setLoadError('');
+    try {
+      const [p, pay, st] = await Promise.all([listFeePlans(), listFeePayments(), listFeeStudents()]);
+      setPlans(p);
+      setPayments(pay);
+      setStudents(st);
+    } catch (e) {
+      setLoadError(errorText(e, 'Could not load fees.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  // ── Program filter ──
+  const inProgram = <T extends { programId: string | null }>(rows: T[]) =>
+    programFilter === 'all' ? rows : rows.filter(r => r.programId === programFilter);
+  const shownPlans = programFilter === 'all' ? plans : plans.filter(p => p.programId === programFilter);
+  const shownPayments = inProgram(payments);
+  const shownStudents = inProgram(students).filter(s => s.hasPlan || programFilter !== 'all');
+  const tabPayments = shownPayments.filter(p => p.status === payTab);
+
+  const totals = useMemo(() => ({
+    pending: shownPayments.filter(p => p.status === 'Pending Verification').length,
+    collected: shownStudents.reduce((n, s) => n + s.paid, 0),
+    outstanding: shownStudents.reduce((n, s) => n + s.outstanding, 0),
+    overdueStudents: shownStudents.filter(s => s.overdueCount > 0).length,
+  }), [shownPayments, shownStudents]);
+
+  const openPayment = payments.find(p => p.id === openPaymentId) ?? null;
+  const openStudent = students.find(s => s.studentId === openStudentId) ?? null;
+  const filterName = programFilter === 'all' ? 'All programs' : plans.find(p => p.programId === programFilter)?.program ?? programFilter;
+
+  if (!live) {
+    return (
+      <div className="p-8 rounded-3xl border border-dashed border-[var(--border-default)] text-center text-xs text-[var(--text-muted)]">
+        Monthly fees are saved on the server. Sign out and sign in with your admin account to manage them.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Monthly Fees</h2>
+          <p className="text-xs text-[var(--text-secondary)]">Set each program's monthly payment. Due dates are worked out for every student automatically; they submit a receipt each month.</p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <SavePdfButton
+            compact
+            build={() => ({
+              filename: `Monthly_Fees_${filterName.replace(/\W+/g, '_')}`,
+              title: 'Monthly Fees',
+              subtitle: filterName,
+              headers: ['Student ID', 'Student', 'Program', 'Months paid', 'Overdue', 'Next due', 'Paid', 'Outstanding'],
+              rows: shownStudents.map(s => [s.studentId, s.name, s.program, `${s.monthsPaid}/${s.months}`, s.overdueCount, dateLabel(s.nextDueDate), birr(s.paid), birr(s.outstanding)]),
+            })}
+          />
+          <button
+            onClick={() => void load()}
+            disabled={loading}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gold text-black text-xs font-bold hover:brightness-110 transition-all disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {notice && (
+        <div role="status" className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border ${
+          notice.tone === 'ok' ? 'bg-emerald-500/10 border-emerald-500/30 text-success' : 'bg-red-500/10 border-red-500/30 text-danger'
+        }`}>
+          {notice.tone === 'ok' ? <CheckCircle className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
+          {notice.text}
+        </div>
+      )}
+      {loadError && (
+        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-danger flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />{loadError}
+        </div>
+      )}
+
+      {/* Program filter */}
+      <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Filter by program">
+        {[{ programId: 'all', program: 'All programs', hasPlan: true } as Pick<FeePlan, 'programId' | 'program' | 'hasPlan'>, ...plans].map(p => {
+          const active = programFilter === p.programId;
+          return (
+            <button
+              key={p.programId}
+              role="tab"
+              aria-selected={active}
+              onClick={() => setProgramFilter(p.programId)}
+              className={`shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border whitespace-nowrap transition-all ${
+                active ? 'bg-gold text-black border-gold shadow-md shadow-gold/20' : 'bg-[var(--bg-panel)] border-[var(--border-default)] text-[var(--text-secondary)] hover:border-gold/50 hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {p.programId !== 'all' && <span className={`w-1.5 h-1.5 rounded-full ${p.hasPlan ? 'bg-emerald-500' : 'bg-[var(--border-strong)]'}`} title={p.hasPlan ? 'Plan set up' : 'No plan yet'} />}
+              {p.program}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Totals */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: 'Receipts to check', value: String(totals.pending), icon: <Clock />, tone: 'text-warning' },
+          { label: 'Collected', value: birr(totals.collected), icon: <Wallet />, tone: 'text-success' },
+          { label: 'Outstanding', value: birr(totals.outstanding), icon: <CreditCard />, tone: 'text-gold-ink' },
+          { label: 'Students overdue', value: String(totals.overdueStudents), icon: <AlertTriangle />, tone: 'text-danger' },
+        ].map(t => (
+          <div key={t.label} className={`${CARD} p-4`}>
+            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase text-[var(--text-muted)] [&>svg]:w-3.5 [&>svg]:h-3.5">{t.icon}{t.label}</div>
+            <div className={`text-lg font-mono font-bold mt-1 ${t.tone}`}>{t.value}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Plans */}
+      <section className="space-y-3">
+        <h3 className="text-base font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
+          <CalendarDays className="w-4 h-4 text-gold-ink" /> Monthly payment plans
+        </h3>
+        {loading && !plans.length ? (
+          <div className="p-6 text-center text-xs text-[var(--text-muted)] flex items-center justify-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {shownPlans.map(p => (
+              <div key={p.programId} className={`${CARD} p-5 flex flex-col gap-3 ${p.hasPlan ? '' : 'border-dashed'}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm text-[var(--text-primary)] truncate">{p.program}</div>
+                    <div className="text-[11px] text-[var(--text-muted)] flex items-center gap-1 mt-0.5"><Users className="w-3 h-3" />{p.students ?? 0} students</div>
+                  </div>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${p.hasPlan ? 'bg-emerald-500/20 text-success' : 'bg-hover text-[var(--text-muted)]'}`}>
+                    {p.hasPlan ? 'Active' : 'Not set up'}
+                  </span>
+                </div>
+                {p.hasPlan ? (
+                  <div className="p-3 rounded-2xl bg-inset">
+                    <div className="text-xl font-mono font-bold text-[var(--text-primary)]">{birr(p.monthlyFee)}<span className="text-xs text-[var(--text-muted)] font-sans font-normal"> / month</span></div>
+                    <div className="text-[11px] text-[var(--text-secondary)] mt-1">Due on the {ordinal(p.dueDay)} of every month · {p.months} months by default</div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-[var(--text-muted)]">No monthly payment yet. Students of this program have nothing to pay monthly.</p>
+                )}
+                <button
+                  onClick={() => setEditingPlan(p)}
+                  className={`mt-auto w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                    p.hasPlan ? 'bg-hover hover:bg-hover-strong text-[var(--text-primary)]' : 'bg-gold text-black hover:brightness-110'
+                  }`}
+                >
+                  {p.hasPlan ? <><Edit className="w-3.5 h-3.5" /> Edit plan</> : <><Plus className="w-3.5 h-3.5" /> Set up monthly payment</>}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Payments */}
+      <section className="space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 className="text-base font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
+            <CreditCard className="w-4 h-4 text-gold-ink" /> Submitted payments
+          </h3>
+          <div role="tablist" aria-label="Payment status" className="flex gap-1 p-1 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] w-full sm:w-fit">
+            {PAY_TABS.map(t => {
+              const active = payTab === t.key;
+              const n = shownPayments.filter(p => p.status === t.key).length;
+              return (
+                <button
+                  key={t.key}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setPayTab(t.key)}
+                  className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                    active ? 'bg-gold text-black' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-hover'
+                  }`}
+                >
+                  {t.icon}{t.label}
+                  <span className={`px-1.5 rounded-full text-[10px] font-mono ${active ? 'bg-black/15' : 'bg-hover'}`}>{n}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className={`${CARD} overflow-x-auto`}>
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
+                <th className="p-3.5">Payment</th>
+                <th className="p-3.5">Student</th>
+                <th className="p-3.5 hidden md:table-cell">Program</th>
+                <th className="p-3.5">Month</th>
+                <th className="p-3.5">Amount</th>
+                <th className="p-3.5 hidden lg:table-cell">Submitted</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-subtle)]">
+              {tabPayments.map(p => {
+                const late = p.submittedAt && p.submittedAt.slice(0, 10) > p.dueDate;
+                return (
+                  <tr key={p.id} {...rowProps(() => setOpenPaymentId(p.id), { selected: openPaymentId === p.id, label: `${p.studentName}, ${monthLabel(p.month)}` })}>
+                    <td className="p-3.5 font-mono font-bold text-gold-ink whitespace-nowrap">{p.id}</td>
+                    <td className="p-3.5">
+                      <span className={`font-semibold text-[var(--text-primary)] ${rowTitleClass}`}>{p.studentName}</span>
+                      <div className="text-[11px] text-[var(--text-muted)] font-mono">{p.studentId}</div>
+                    </td>
+                    <td className="p-3.5 text-[var(--text-secondary)] hidden md:table-cell">{p.program}</td>
+                    <td className="p-3.5 whitespace-nowrap">
+                      <div className="text-[var(--text-primary)]">{monthLabel(p.month)}</div>
+                      <div className="text-[11px] text-[var(--text-muted)]">Due {dateLabel(p.dueDate)}</div>
+                    </td>
+                    <td className="p-3.5 font-mono font-bold text-[var(--text-primary)] whitespace-nowrap">{birr(p.amount)}</td>
+                    <td className="p-3.5 hidden lg:table-cell whitespace-nowrap">
+                      <span className="font-mono text-[var(--text-secondary)]">{dateLabel(p.submittedAt?.slice(0, 10))}</span>
+                      {late && <span className="ml-1.5 px-1.5 py-px rounded-full bg-red-500/15 text-danger text-[10px] font-bold">Late</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+              {!tabPayments.length && (
+                <tr><td colSpan={6} className="p-8 text-center text-[var(--text-muted)]">
+                  {payTab === 'Pending Verification' ? 'No receipts waiting to be checked.' : payTab === 'Confirmed' ? 'No confirmed payments yet.' : 'No rejected payments.'}
+                </td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Students */}
+      <section className="space-y-3">
+        <h3 className="text-base font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
+          <Users className="w-4 h-4 text-gold-ink" /> Students' monthly payments
+        </h3>
+        <div className={`${CARD} overflow-x-auto`}>
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
+                <th className="p-3.5">Student</th>
+                <th className="p-3.5 hidden md:table-cell">Program</th>
+                <th className="p-3.5">Months paid</th>
+                <th className="p-3.5 hidden sm:table-cell">Next due</th>
+                <th className="p-3.5">Outstanding</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-subtle)]">
+              {shownStudents.map(s => (
+                <tr key={s.studentId} {...rowProps(() => setOpenStudentId(s.studentId), { selected: openStudentId === s.studentId, label: `${s.name}, monthly payments` })}>
+                  <td className="p-3.5">
+                    <span className={`font-semibold text-[var(--text-primary)] ${rowTitleClass}`}>{s.name}</span>
+                    <div className="text-[11px] text-[var(--text-muted)] font-mono">{s.studentId}</div>
+                  </td>
+                  <td className="p-3.5 text-[var(--text-secondary)] hidden md:table-cell">{s.program}</td>
+                  <td className="p-3.5 min-w-[8rem]">
+                    {s.hasPlan ? (
+                      <>
+                        <div className="flex items-center justify-between text-[11px] mb-1">
+                          <span className="font-mono text-[var(--text-primary)]">{s.monthsPaid}/{s.months}</span>
+                          {s.overdueCount > 0 && <span className="text-danger font-bold">{s.overdueCount} overdue</span>}
+                        </div>
+                        <div className="h-1.5 rounded-full bg-hover overflow-hidden">
+                          <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${s.months ? (s.monthsPaid / s.months) * 100 : 0}%` }} />
+                        </div>
+                      </>
+                    ) : <span className="text-[var(--text-muted)]">No plan</span>}
+                  </td>
+                  <td className="p-3.5 hidden sm:table-cell whitespace-nowrap">
+                    <div className="font-mono text-[var(--text-secondary)]">{dateLabel(s.nextDueDate)}</div>
+                    {s.nextAmount != null && <div className="text-[11px] text-[var(--text-muted)]">{birr(s.nextAmount)}</div>}
+                  </td>
+                  <td className={`p-3.5 font-mono font-bold whitespace-nowrap ${s.outstanding === 0 && s.hasPlan ? 'text-success' : 'text-warning'}`}>
+                    {s.hasPlan ? (s.outstanding === 0 ? 'Paid' : birr(s.outstanding)) : '—'}
+                  </td>
+                </tr>
+              ))}
+              {!shownStudents.length && (
+                <tr><td colSpan={5} className="p-8 text-center text-[var(--text-muted)]">
+                  {programFilter === 'all' ? 'Set up a monthly payment for a program to see its students here.' : 'No students in this program.'}
+                </td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Side panels */}
+      <PlanPanel
+        plan={editingPlan}
+        onClose={() => setEditingPlan(null)}
+        onSaved={saved => {
+          setEditingPlan(null);
+          flash('ok', saved.hasPlan ? `Monthly payment for ${saved.program} saved. Due dates were updated for its students.` : `Monthly payment for ${saved.program} removed.`);
+          void load();
+        }}
+      />
+      <PaymentPanel
+        payment={openPayment}
+        onClose={() => setOpenPaymentId(null)}
+        onReviewed={(updated, text) => {
+          setPayments(prev => prev.map(p => (p.id === updated.id ? updated : p)));
+          flash('ok', text);
+          void listFeeStudents().then(setStudents).catch(() => {});
+        }}
+        onError={text => flash('error', text)}
+      />
+      <StudentSchedulePanel student={openStudent} onClose={() => setOpenStudentId(null)} />
+    </div>
+  );
+}
+
+// ── Plan setup ───────────────────────────────────────────────────────────────────
+
+function PlanPanel({ plan, onClose, onSaved }: { plan: FeePlan | null; onClose: () => void; onSaved: (p: FeePlan) => void }) {
+  const [fee, setFee] = useState('');
+  const [months, setMonths] = useState(3);
+  const [dueDay, setDueDay] = useState(5);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!plan) return;
+    setFee(plan.monthlyFee == null ? '' : String(plan.monthlyFee));
+    setMonths(plan.months || 3);
+    setDueDay(plan.dueDay || 5);
+    setError('');
+  }, [plan]);
+
+  const save = async (remove = false) => {
+    if (!plan) return;
+    const amount = Number(fee);
+    if (!remove && (!fee.trim() || !Number.isInteger(amount) || amount < 1)) { setError('Enter the monthly amount in ETB (whole birr).'); return; }
+    setSaving(true);
+    setError('');
+    try {
+      onSaved(await saveFeePlan(plan.programId, { monthlyFee: remove ? null : amount, months, dueDay }));
+    } catch (e) {
+      setError(errorText(e, 'Could not save the plan.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const preview = previewDueDates(dueDay, months);
+  const amount = Number(fee) || 0;
+
+  return (
+    <DetailPanel
+      open={!!plan}
+      onClose={onClose}
+      label={plan ? `Monthly payment for ${plan.program}` : 'Monthly payment'}
+      footer={plan && (
+        <>
+          <button onClick={() => void save()} disabled={saving} className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:brightness-110 transition-all flex items-center justify-center gap-1.5 disabled:opacity-60">
+            {saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
+            {plan.hasPlan ? 'Save changes' : 'Save monthly payment'}
+          </button>
+          {plan.hasPlan && (
+            <button onClick={() => { if (window.confirm(`Remove the monthly payment for ${plan.program}? Its students will have nothing to pay monthly.`)) void save(true); }}
+              disabled={saving} className="py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger font-semibold text-xs transition-all flex items-center gap-1.5">
+              <Trash2 className="w-3.5 h-3.5" /> Remove
+            </button>
+          )}
+          <button onClick={onClose} className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all">Cancel</button>
+        </>
+      )}
+    >
+      {plan && (
+        <>
+          <DetailHeader icon={<CalendarDays />} eyebrow={plan.programId} title={plan.hasPlan ? 'Edit monthly payment' : 'Set up monthly payment'} onClose={onClose}
+            badge={<p className="text-xs text-[var(--text-secondary)]">{plan.program}</p>} />
+          <DetailBody>
+            {error && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-danger flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-px" />{error}
+              </div>
+            )}
+            <section className="space-y-3">
+              <div>
+                <label className={LABEL} htmlFor="plan-fee">Monthly amount (ETB) *</label>
+                <input id="plan-fee" className={INPUT} type="number" min={1} step={50} inputMode="numeric" value={fee} onChange={e => setFee(e.target.value)} placeholder="e.g. 2500" autoFocus />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className={LABEL} htmlFor="plan-day">Due every month on *</label>
+                  <select id="plan-day" className={INPUT} value={dueDay} onChange={e => setDueDay(Number(e.target.value))}>
+                    {Array.from({ length: 28 }, (_, i) => i + 1).map(d => <option key={d} value={d}>the {ordinal(d)}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className={LABEL} htmlFor="plan-months">Number of months *</label>
+                  <select id="plan-months" className={INPUT} value={months} onChange={e => setMonths(Number(e.target.value))}>
+                    {Array.from({ length: 24 }, (_, i) => i + 1).map(m => <option key={m} value={m}>{m} {m === 1 ? 'month' : 'months'}</option>)}
+                  </select>
+                </div>
+              </div>
+              <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                A student whose duration is set (for example "6 Months") pays for that many months; others use the number above.
+                Days stop at 28 so the date exists in every month.
+              </p>
+            </section>
+
+            <DetailSection title={<><CalendarDays className="w-3.5 h-3.5" /> Dates are set automatically</>}>
+              <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                <p className="text-[var(--text-secondary)]">Each student's first payment is due on the {ordinal(dueDay)} after they register, then every month. A student registering today pays:</p>
+                <ol className="space-y-1.5">
+                  {preview.map((d, i) => (
+                    <li key={d} className="flex items-center justify-between gap-3">
+                      <span className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-gold/15 text-gold-ink text-[10px] font-bold flex items-center justify-center">{i + 1}</span>{d}</span>
+                      <span className="font-mono font-semibold text-[var(--text-primary)]">{amount ? birr(amount) : '—'}</span>
+                    </li>
+                  ))}
+                </ol>
+                <div className="pt-2 mt-1 border-t border-[var(--border-default)] flex justify-between font-bold">
+                  <span>Total</span><span className="font-mono">{amount ? birr(amount * months) : '—'}</span>
+                </div>
+              </div>
+            </DetailSection>
+            {plan.hasPlan && (
+              <p className="text-[11px] text-[var(--text-muted)]">Changing the amount applies to months not yet submitted; payments already sent keep their amount.</p>
+            )}
+          </DetailBody>
+        </>
+      )}
+    </DetailPanel>
+  );
+}
+
+// ── Payment review ───────────────────────────────────────────────────────────────
+
+function PaymentPanel({
+  payment, onClose, onReviewed, onError,
+}: {
+  payment: FeePayment | null;
+  onClose: () => void;
+  onReviewed: (p: FeePayment, text: string) => void;
+  onError: (text: string) => void;
+}) {
+  const [receipt, setReceipt] = useState<{ url?: string; isPdf?: boolean; error?: string } | null>(null);
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setRejecting(false);
+    setReason('');
+    setReceipt(null);
+    if (!payment?.hasReceipt) return;
+    let url: string | undefined;
+    let cancelled = false;
+    fetchFeeReceiptUrl(payment.id, 'admin')
+      .then(r => { url = r.url; if (!cancelled) setReceipt(r); })
+      .catch(e => { if (!cancelled) setReceipt({ error: errorText(e, 'Could not load the receipt.') }); });
+    return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
+  }, [payment?.id, payment?.hasReceipt]);
+
+  const act = async (action: 'approve' | 'reject' | 'restore') => {
+    if (!payment) return;
+    setBusy(true);
+    try {
+      const updated = await reviewFeePayment(payment.id, action, action === 'reject' ? reason.trim() : undefined);
+      onReviewed(updated, action === 'approve'
+        ? `${payment.studentName}'s payment for ${monthLabel(payment.month)} is confirmed.`
+        : action === 'reject'
+        ? `${payment.studentName}'s payment was rejected. They can submit a new receipt.`
+        : `${payment.studentName}'s payment was restored to Pending.`);
+      setRejecting(false);
+    } catch (e) {
+      onError(errorText(e, 'Could not update the payment.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const late = payment?.submittedAt && payment.submittedAt.slice(0, 10) > payment.dueDate;
+  const pending = payment?.status === 'Pending Verification';
+
+  return (
+    <DetailPanel
+      open={!!payment}
+      onClose={onClose}
+      label={payment ? `Payment ${payment.id}` : 'Payment'}
+      footer={payment && (pending ? (
+        rejecting ? (
+          <div className="w-full space-y-2">
+            <textarea className={`${INPUT} min-h-16 text-xs`} value={reason} onChange={e => setReason(e.target.value)} placeholder="Why? The student sees this (e.g. receipt is blurry, wrong amount)." autoFocus />
+            <div className="flex gap-2">
+              <button onClick={() => void act('reject')} disabled={busy} className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 disabled:opacity-60">
+                <XCircle className="w-4 h-4" /> Reject payment
+              </button>
+              <button onClick={() => setRejecting(false)} className="py-2.5 px-4 rounded-xl bg-hover text-[var(--text-primary)] font-semibold text-xs">Back</button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <button onClick={() => void act('approve')} disabled={busy} className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 disabled:opacity-60">
+              {busy ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />} Confirm payment
+            </button>
+            <button onClick={() => setRejecting(true)} disabled={busy} className="flex-1 py-2.5 rounded-xl bg-red-600/80 hover:bg-red-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+              <XCircle className="w-4 h-4" /> Reject
+            </button>
+          </>
+        )
+      ) : (
+        <button onClick={() => void act('restore')} disabled={busy} className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 disabled:opacity-60">
+          <RotateCcw className="w-4 h-4" /> Restore to Pending
+        </button>
+      ))}
+    >
+      {payment && (
+        <>
+          <DetailHeader
+            icon={<CreditCard />}
+            eyebrow={payment.id}
+            title={payment.studentName ?? payment.studentId}
+            onClose={onClose}
+            badge={<span className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${installmentTone[payment.status]}`}>{payment.status}</span>}
+          />
+          <DetailBody>
+            <div className="p-4 rounded-2xl bg-inset flex items-end justify-between gap-3">
+              <div>
+                <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">{monthLabel(payment.month)}</div>
+                <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">{birr(payment.amount)}</div>
+              </div>
+              {late && <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-danger text-[10px] font-bold">Paid after due date</span>}
+            </div>
+            <DetailSection title="Payment" rows={[
+              ['Student', `${payment.studentName} · ${payment.studentId}`],
+              ['Phone', payment.studentPhone],
+              ['Program', payment.program],
+              ['Due date', dateLabel(payment.dueDate)],
+              ['Submitted', payment.submittedAt ? new Date(payment.submittedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : null],
+              ['Paid via', payment.paymentMethod],
+              ['Reference', payment.reference],
+            ]} />
+            {payment.note && <DetailSection title="Student's note"><DetailText>{payment.note}</DetailText></DetailSection>}
+            {payment.status === 'Rejected' && payment.rejectionReason && (
+              <DetailSection title="Rejection reason"><DetailText>{payment.rejectionReason}</DetailText></DetailSection>
+            )}
+            <DetailSection title="Receipt">
+              {!payment.hasReceipt ? <p className="text-xs text-[var(--text-muted)]">No receipt uploaded.</p>
+                : !receipt ? <div className="h-40 rounded-2xl bg-inset flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]"><Loader2 className="w-4 h-4 animate-spin" /> Loading receipt…</div>
+                : receipt.error ? <p className="text-xs text-warning">{receipt.error}</p>
+                : receipt.isPdf ? <a href={receipt.url} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-gold-ink underline">Open the PDF receipt</a>
+                : (
+                  <a href={receipt.url} target="_blank" rel="noopener noreferrer" className="block rounded-2xl overflow-hidden border border-[var(--border-default)] bg-inset hover:border-gold/40">
+                    <img src={receipt.url} alt="Payment receipt" className="w-full max-h-[50vh] object-contain" />
+                  </a>
+                )}
+            </DetailSection>
+          </DetailBody>
+        </>
+      )}
+    </DetailPanel>
+  );
+}
+
+// ── One student's months ─────────────────────────────────────────────────────────
+
+function StudentSchedulePanel({ student, onClose }: { student: StudentFeeRow | null; onClose: () => void }) {
+  return (
+    <DetailPanel open={!!student} onClose={onClose} label={student ? `${student.name}, monthly payments` : 'Monthly payments'}>
+      {student && (
+        <>
+          <DetailHeader icon={student.name.charAt(0)} eyebrow={student.studentId} title={student.name} onClose={onClose}
+            badge={<p className="text-xs text-[var(--text-secondary)]">{student.program}</p>} />
+          <DetailBody>
+            <div className="grid grid-cols-3 gap-3">
+              {[['Paid', birr(student.paid), 'text-success'], ['Outstanding', birr(student.outstanding), 'text-warning'], ['Months', `${student.monthsPaid}/${student.months}`, 'text-[var(--text-primary)]']].map(([k, v, tone]) => (
+                <div key={k} className="p-3 rounded-2xl bg-inset">
+                  <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">{k}</div>
+                  <div className={`text-sm font-mono font-bold mt-1 ${tone}`}>{v}</div>
+                </div>
+              ))}
+            </div>
+            <DetailSection title={<><CalendarDays className="w-3.5 h-3.5" /> Month by month</>}>
+              {student.installments.length ? (
+                <ol className="rounded-2xl bg-inset divide-y divide-[var(--border-subtle)]">
+                  {student.installments.map(i => (
+                    <li key={i.month} className="p-3 flex items-center justify-between gap-3 text-xs">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[var(--text-primary)]">{monthLabel(i.month)}</div>
+                        <div className="text-[11px] text-[var(--text-muted)]">Due {dateLabel(i.dueDate)}{i.paymentId ? ` · ${i.paymentId}` : ''}</div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="font-mono font-bold text-[var(--text-primary)]">{birr(i.amount)}</div>
+                        <span className={`inline-block mt-0.5 px-2 py-px rounded-full text-[10px] font-bold ${installmentTone[i.status]}`}>{i.status}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              ) : <p className="text-xs text-[var(--text-muted)]">This student's program has no monthly payment set up.</p>}
+            </DetailSection>
+            <DetailSection title="Student" rows={[['Phone', student.phone], ['Registered', dateLabel(student.regDate)], ['Status', student.status]]} />
+          </DetailBody>
+        </>
+      )}
+    </DetailPanel>
+  );
+}
+
+export default FeesPanel;

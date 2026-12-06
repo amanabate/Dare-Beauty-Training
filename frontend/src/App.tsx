@@ -2,7 +2,6 @@ import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { HomePage } from '@/pages/HomePage';
 import { SignInRoute } from '@/pages/SignInRoute';
-import { SignUpRoute } from '@/pages/SignUpRoute';
 import { DashboardPage } from '@/pages/DashboardPage';
 
 // The dashboards are large; load each one only when its route is opened.
@@ -15,7 +14,8 @@ export function App() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/auth/signin" element={<SignInRoute />} />
-      <Route path="/auth/signup" element={<SignUpRoute />} />
+      {/* Enrolling creates the account: the old Create Account page opens the Enrollment Application. */}
+      <Route path="/auth/signup" element={<Navigate to="/?apply=1" replace />} />
       <Route path="/dashboard/admin" element={<DashboardPage Dashboard={AdminDashboard} />} />
       <Route path="/dashboard/instructor" element={<DashboardPage Dashboard={InstructorDashboard} />} />
       <Route path="/dashboard/student" element={<DashboardPage Dashboard={StudentDashboard} />} />

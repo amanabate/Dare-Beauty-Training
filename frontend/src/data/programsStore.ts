@@ -151,5 +151,30 @@ export async function deleteProgram(id: string): Promise<void> {
   void refreshPublicPrograms();
 }
 
+/** Uploads a program photo (JPG, PNG or WebP, ≤ 5 MB) and returns the URL to save as `image`. */
+export async function uploadProgramImage(file: File): Promise<string> {
+  if (!hasToken()) {
+    throw new ProgramApiError("You're using an offline demo sign-in, which can't upload photos. Sign in with an admin account.");
+  }
+  const form = new FormData();
+  form.append('image', file);
+  const headers = authHeaders() as Record<string, string>;
+  delete headers['Content-Type']; // the browser sets the multipart boundary
+  let res: Response;
+  try {
+    res = await fetch('/api/dashboard/program-images', { method: 'POST', headers, body: form });
+  } catch {
+    throw new ProgramApiError('Cannot reach the server. Check your connection and try again.');
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401) throw new ProgramApiError('Your session has expired. Please sign out and sign in again.');
+    if (res.status === 403) throw new ProgramApiError('Only admins can upload program photos.');
+    if (res.status === 413) throw new ProgramApiError('The photo is too large. Choose one under 5 MB.');
+    throw new ProgramApiError(body.errors?.image?.[0] || body.error || body.message || `Upload failed (${res.status}).`);
+  }
+  return body.url as string;
+}
+
 export const formatFee = (fee: number | null | undefined) =>
   fee == null ? 'Not set' : `${fee.toLocaleString('en-US')} ETB`;

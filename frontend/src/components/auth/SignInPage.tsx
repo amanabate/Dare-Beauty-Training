@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router';
-import { Lock, Mail, Phone, Eye, EyeOff, ArrowRight, ArrowLeft } from 'lucide-react';
-import { useAuthPage, DEMO_CREDENTIALS } from './useAuth';
+import { Lock, Mail, Phone, Eye, EyeOff, ArrowRight, ArrowLeft, Clock, CheckCircle2, XCircle, Info } from 'lucide-react';
+import { useAuthPage, type EnrollmentReview } from './useAuth';
 import { isEthiopianPhone, sanitizePhoneInput } from '../../utils/phone';
 
 export function SignInPage() {
-  const { currentLang, isLoading, t, apiSignIn, handleDemo } = useAuthPage();
+  const { currentLang, isLoading, t, apiSignIn } = useAuthPage();
 
   const [login, setLogin]       = useState('');
   // Phone is the main way in; switch to the email icon once the text looks like an email.
@@ -13,13 +13,15 @@ export function SignInPage() {
   const [password, setPassword] = useState('');
   const [showPw, setShowPw]     = useState(false);
   const [error, setError]       = useState('');
+  const [review, setReview]     = useState<EnrollmentReview | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setReview(null);
     if (!login.trim() || !password) { setError(t.fillAll); return; }
     if (isPhone && !isEthiopianPhone(login)) { setError(t.badPhone); return; }
-    apiSignIn(login, password, setError);
+    apiSignIn(login, password, setError, setReview);
   };
 
   return (
@@ -128,6 +130,9 @@ export function SignInPage() {
                 : "Gara portal leenjii keessanitti seenuuf galmaa'aa."}
             </p>
 
+            {/* Enrollment not approved yet: under review, rejected, or no application */}
+            {review && <ReviewCard review={review} lang={currentLang} />}
+
             {/* Error banner */}
             {error && (
               <div className="mb-5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-danger text-xs flex items-center space-x-2">
@@ -204,46 +209,75 @@ export function SignInPage() {
             {/* Switch */}
             <p className="mt-6 sm:mt-8 text-center text-sm text-[var(--text-muted)]">
               {t.noAcct}{' '}
-              <Link to="/auth/signup" className="text-gold-ink font-semibold hover:brightness-110 underline-offset-2 hover:underline transition-all">
+              <Link to="/?apply=1" className="text-gold-ink font-semibold hover:brightness-110 underline-offset-2 hover:underline transition-all">
                 {t.goSignUp} →
               </Link>
             </p>
 
-            {/* Demo logins */}
-            <div className="mt-6 pt-6 border-t border-[var(--border-subtle)]">
-              <p className="text-center text-[11px] font-mono text-[var(--text-muted)] uppercase tracking-widest mb-3">
-                {t.demo}
-              </p>
-              <div className="grid grid-cols-3 gap-2">
-                {(
-                  [
-                    { role: 'Admin'      as const, color: 'text-warning',   label: currentLang === 'am' ? 'አድሚን'   : currentLang === 'om' ? 'Bulchiinsa' : 'Admin'      },
-                    { role: 'Instructor' as const, color: 'text-success', label: currentLang === 'am' ? 'አስተማሪ' : currentLang === 'om' ? 'Barsiisaa'  : 'Instructor' },
-                    { role: 'Student'   as const,  color: 'text-gold-ink',   label: currentLang === 'am' ? 'ተማሪ'   : currentLang === 'om' ? 'Barataa'    : 'Student'    },
-                  ]
-                ).map(({ role, color, label }) => (
-                  <button
-                    key={role}
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => { setError(''); void handleDemo(role, setError); }}
-                    className="flex flex-col items-center py-2.5 px-2 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-default)] hover:border-gold/60 hover:bg-[var(--bg-card)] transition-all disabled:opacity-50 group"
-                  >
-                    <span className={`text-[11px] font-bold font-mono ${color}`}>{label}</span>
-                    <span className="text-[9px] text-[var(--text-muted)] mt-0.5 truncate w-full text-center leading-tight">
-                      {DEMO_CREDENTIALS[role].email}
-                    </span>
-                    <span className="text-[9px] font-mono text-[var(--text-secondary)] mt-0.5">{DEMO_CREDENTIALS[role].password}</span>
-                  </button>
-                ))}
-              </div>
-              <p className="text-center text-[10px] text-[var(--text-muted)] mt-2 font-mono">
-                {currentLang === 'am' ? 'ለመግባት ይጫኑ፣ ወይም ኢሜይሉን እና የይለፍ ቃሉን ይጻፉ' : currentLang === 'om' ? 'Seenuuf tuqi, ykn imeelii fi jecha darbii barreessi' : 'Tap to sign in, or type the email and password'}
-              </p>
-            </div>
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Shown instead of signing in while the admin has not approved the enrollment yet. */
+function ReviewCard({ review, lang }: { review: EnrollmentReview; lang: string }) {
+  const am = lang === 'am';
+  const om = lang === 'om';
+
+  if (review.status === 'under_review') {
+    const steps = [
+      { done: true,  label: am ? 'ማመልከቻ ደርሷል' : om ? 'Iyyannoon gahe' : 'Application received' },
+      { done: false, current: true, label: am ? 'ክፍያ በመረጋገጥ ላይ' : om ? 'Kaffaltiin mirkanaa\'aa jira' : 'Admin is checking your payment' },
+      { done: false, label: am ? 'ከጸደቀ በኋላ ይግቡ' : om ? 'Erga mirkanaa\'ee booda seenaa' : 'Approved → you can log in' },
+    ];
+    return (
+      <div role="status" className="mb-5 p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10">
+        <div className="flex items-center gap-2.5">
+          <span className="w-9 h-9 rounded-full bg-amber-500/20 text-warning flex items-center justify-center shrink-0">
+            <Clock className="w-4.5 h-4.5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-[var(--text-primary)]">{am ? 'በግምገማ ላይ' : om ? 'Sakatta\'amaa jira' : 'Under review'}</p>
+            {review.applicationId && (
+              <p className="text-[11px] font-mono text-[var(--text-muted)]">{review.applicationId}</p>
+            )}
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-[var(--text-secondary)] leading-relaxed">
+          {am ? 'ማመልከቻዎ በግምገማ ላይ ነው። አስተዳዳሪው ክፍያዎን እያረጋገጠ ነው፤ ከጸደቀ በኋላ መግባት ይችላሉ።'
+            : om ? "Iyyannoon kee sakatta'amaa jira. Bulchaan kaffaltii kee mirkaneessaa jira; erga mirkanaa'ee booda seenuu dandeessa."
+            : 'Your application is under review. The admin is checking your payment. You can log in once it is approved.'}
+        </p>
+        <ol className="mt-3 space-y-2">
+          {steps.map(s => (
+            <li key={s.label} className="flex items-center gap-2 text-xs">
+              {s.done
+                ? <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                : <span className={`w-4 h-4 rounded-full border-2 shrink-0 ${s.current ? 'border-warning animate-pulse' : 'border-[var(--border-strong)]'}`} />}
+              <span className={s.done || s.current ? 'text-[var(--text-primary)] font-semibold' : 'text-[var(--text-muted)]'}>{s.label}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
+
+  const rejected = review.status === 'rejected';
+  return (
+    <div role="status" className={`mb-5 p-4 rounded-2xl border ${rejected ? 'border-red-500/30 bg-red-500/10' : 'border-gold/30 bg-gold/5'}`}>
+      <p className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+        {rejected ? <XCircle className="w-4 h-4 text-danger shrink-0" /> : <Info className="w-4 h-4 text-gold-ink shrink-0" />}
+        {rejected
+          ? (am ? 'ማመልከቻው አልጸደቀም' : om ? "Iyyannoon hin mirkanoofne" : 'Application not approved')
+          : (am ? 'ገና አልተመዘገቡም' : om ? "Hin galmoofne" : 'Not enrolled yet')}
+      </p>
+      <p className="mt-2 text-xs text-[var(--text-secondary)] leading-relaxed">{review.message}</p>
+      <Link to="/?apply=1" className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-gold-ink hover:underline underline-offset-2">
+        {rejected ? (am ? 'እንደገና ያመልክቱ' : om ? "Irra deebi'ii iyyadhu" : 'Apply again') : (am ? 'አሁን ይመዝገቡ' : om ? "Amma galmaa'aa" : 'Enroll now')}
+        <ArrowRight className="w-3.5 h-3.5" />
+      </Link>
     </div>
   );
 }

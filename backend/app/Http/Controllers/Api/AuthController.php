@@ -4,13 +4,12 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
-use App\Models\Student;
+use App\Models\Application;
 use App\Models\User;
 use App\Services\JwtService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -56,88 +55,15 @@ class AuthController extends Controller
             return $invalid;
         }
 
+        // Accounts are made by the Enrollment Application and open once an admin approves it.
+        if ($user->role === User::ROLE_APPLICANT) {
+            return $this->notApprovedYet($user);
+        }
+
         return response()->json([
             'token' => $this->jwt->issue($user),
             'user' => (new UserResource($user))->resolve($request),
         ]);
-    }
-
-    /**
-     * POST /api/auth/signup → 201 { token, user }
-     *
-     * An account is made with a phone number; the email is optional and can be added later
-     * from Settings (PATCH /api/auth/me).
-     */
-    public function signup(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'fullName' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:40'],
-            'email' => ['nullable', 'string', 'email', 'max:255'],
-            'password' => ['required', 'string', 'max:255'],
-            // Admin accounts cannot be self-registered.
-            'role' => ['sometimes', 'string', Rule::in([User::ROLE_APPLICANT, User::ROLE_STUDENT, User::ROLE_INSTRUCTOR])],
-            'programEnrolled' => ['nullable', 'string', 'max:255'],
-        ], [
-            'fullName.required' => 'Full name, phone number and password are required.',
-            'phone.required' => 'Full name, phone number and password are required.',
-            'password.required' => 'Full name, phone number and password are required.',
-            'email.email' => 'Please enter a valid email address.',
-            'role.in' => 'Invalid account role.',
-        ]);
-
-        $phoneKey = User::phoneKey($data['phone']);
-        if (! $phoneKey || ! User::isEthiopianPhone($data['phone'])) {
-            return response()->json(['error' => self::BAD_PHONE], 400);
-        }
-        // Phone numbers sign people in, so each one may belong to one account only.
-        if (User::where('phone_key', $phoneKey)->exists()) {
-            return response()->json(['error' => 'An account with this phone number already exists.'], 409);
-        }
-
-        $email = filled($data['email'] ?? null) ? strtolower(trim($data['email'])) : null;
-        if ($email && User::where('email', $email)->exists()) {
-            return response()->json(['error' => 'An account with this email already exists.'], 409);
-        }
-
-        $user = User::create([
-            'full_name' => trim($data['fullName']),
-            'email' => $email,
-            'password' => $data['password'],
-            'role' => $data['role'] ?? User::ROLE_APPLICANT,
-            'phone' => trim($data['phone']),
-            'program_enrolled' => $data['programEnrolled'] ?? null,
-        ]);
-
-        $this->linkToAdmittedStudent($user);
-
-        return response()->json([
-            'token' => $this->jwt->issue($user),
-            'user' => (new UserResource($user))->resolve($request),
-        ], 201);
-    }
-
-    /**
-     * Someone who applied without an account and was admitted makes their account afterwards:
-     * connect it to their student record so they get the student dashboard. Matches the phone
-     * number AND the full name, so knowing a student's phone number alone is not enough.
-     */
-    private function linkToAdmittedStudent(User $user): void
-    {
-        if ($user->role !== User::ROLE_APPLICANT || ! $user->phone_key) {
-            return;
-        }
-
-        $name = fn (?string $n) => mb_strtolower(preg_replace('/\s+/u', ' ', trim((string) $n)));
-
-        $student = Student::whereNull('user_id')
-            ->get()
-            ->first(fn (Student $s) => User::phoneKey($s->phone) === $user->phone_key && $name($s->name) === $name($user->full_name));
-
-        if ($student) {
-            $student->update(['user_id' => $user->id]);
-            $user->update(['role' => User::ROLE_STUDENT, 'program_enrolled' => $student->course]);
-        }
     }
 
     /**
@@ -191,6 +117,32 @@ class AuthController extends Controller
             'token' => $this->jwt->issue($user),
             'user' => (new UserResource($user))->resolve($request),
         ]);
+    }
+
+    /**
+     * 403 for an applicant who signs in before their enrollment is approved: "under review" while
+     * the admin checks the payment, "rejected" with the reason, or "not_enrolled". No token.
+     */
+    private function notApprovedYet(User $user): JsonResponse
+    {
+        $application = Application::where('user_id', $user->id)
+            ->orWhere(fn ($q) => $q->whereNull('user_id')->where('phone', $user->phone))
+            ->orderByDesc('created_at')->orderByDesc('id')
+            ->first();
+
+        [$status, $message] = match ($application?->status) {
+            Application::STATUS_PENDING => ['under_review', 'Your application ('.$application->id.') is under review. The admin is checking your payment; you can log in once it is approved.'],
+            Application::STATUS_REJECTED => ['rejected', 'Your enrollment application was not approved'
+                .($application->rejection_reason ? ': '.$application->rejection_reason : '.')
+                .' You can apply again from the Enrollment Application with the same phone number and password.'],
+            default => ['not_enrolled', 'This account has no enrollment yet. Fill in the Enrollment Application with this phone number and password.'],
+        };
+
+        return response()->json([
+            'error' => $message,
+            'enrollmentStatus' => $status,
+            'applicationId' => $application?->id,
+        ], 403);
     }
 
     /** GET /api/auth/me → { user: <verified token payload> } */

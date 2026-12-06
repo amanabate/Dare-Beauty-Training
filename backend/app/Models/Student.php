@@ -13,7 +13,7 @@ class Student extends Model
     use HasFactory, HasPrefixedSequentialId;
 
     protected $fillable = [
-        'id', 'user_id', 'instructor_id', 'name', 'gender', 'course', 'duration', 'status',
+        'id', 'user_id', 'instructor_id', 'program_id', 'name', 'gender', 'course', 'duration', 'status',
         'phone', 'email', 'attendance', 'fee_status', 'balance', 'competency', 'reg_date',
     ];
 
@@ -29,6 +29,26 @@ class Student extends Model
     protected function idPrefix(): string
     {
         return 'REG-'.now()->year.'-';
+    }
+
+    protected static function booted(): void
+    {
+        // Keep the program link in step with the course name (the admin types the course).
+        static::saving(function (Student $student) {
+            if ($student->isDirty('course') && ! $student->isDirty('program_id')) {
+                $student->program_id = Program::matchCourse($student->course)?->id;
+            }
+        });
+    }
+
+    public function program(): BelongsTo
+    {
+        return $this->belongsTo(Program::class);
+    }
+
+    public function feePayments(): HasMany
+    {
+        return $this->hasMany(FeePayment::class);
     }
 
     public function user(): BelongsTo

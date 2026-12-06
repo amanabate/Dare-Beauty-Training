@@ -138,7 +138,10 @@ to install and use its service worker; API requests are never served from the ca
   server; when it can't be reached the user sees an error and is never signed in.
 - PWA code: `frontend/vite.config.ts` (manifest, caching) and `frontend/src/components/pwa/`.
 
-Demo accounts: `admin@darebeauty.edu.et` / `admin123`, `selamawit@darebeauty.edu.et` / `instructor123`, `bethlehem.worku@gmail.com` / `student123`.
+Starting accounts (seeded): an admin, an instructor and a student. Their passwords are not in the
+code: set `SEED_ADMIN_PASSWORD`, `SEED_INSTRUCTOR_PASSWORD` and `SEED_STUDENT_PASSWORD` in `backend/.env`,
+or leave them empty and `db:seed` prints random ones once. Change a password any time with
+`php artisan user:password <email or phone>`.
 
 ### Tests
 

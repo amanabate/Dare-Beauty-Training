@@ -42,6 +42,11 @@ export function HomeClient() {
     } catch { /* ignore */ }
   }, []);
 
+  // "/?apply=1" (e.g. "Enroll Now" on the sign-in page) opens the Enrollment Application.
+  useEffect(() => {
+    if (searchParams.get('apply')) setApplyModalOpen(true);
+  }, [searchParams]);
+
   const handleChangeLang = (lang: Language) => {
     setCurrentLang(lang);
     try { localStorage.setItem('hc-lang', lang); } catch { /* ignore */ }

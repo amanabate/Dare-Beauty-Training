@@ -11,9 +11,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             InstructorSeeder::class,
+            // Programs first: students link to theirs (Student::program_id).
+            ProgramSeeder::class,
             StudentSeeder::class,
             ApplicationSeeder::class,
-            ProgramSeeder::class,
         ]);
     }
 }

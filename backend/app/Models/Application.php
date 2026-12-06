@@ -19,7 +19,7 @@ class Application extends Model
 
     protected $fillable = [
         'id', 'full_name', 'email', 'phone', 'program_id', 'duration', 'gender', 'preferred_shift',
-        'education_level', 'message', 'payment_receipt_path', 'payment_method', 'status', 'student_id',
+        'education_level', 'message', 'payment_receipt_path', 'payment_method', 'status', 'student_id', 'user_id',
         'rejection_reason', 'reviewed_by', 'reviewed_at',
     ];
 
@@ -46,6 +46,12 @@ class Application extends Model
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
+    }
+
+    /** The account created with this application. */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function program(): BelongsTo

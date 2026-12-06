@@ -7,7 +7,10 @@ use App\Http\Resources\ProgramResource;
 use App\Models\Program;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProgramController extends Controller
 {
@@ -34,6 +37,11 @@ class ProgramController extends Controller
         'status' => 'status',
         'sortOrder' => 'sort_order',
     ];
+
+    /** Where uploaded program photos are kept (public disk) and the URL they are served from. */
+    private const IMAGE_DIR = 'program-images';
+
+    private const IMAGE_URL = '/api/program-images/';
 
     public const CATEGORIES = ['hair', 'barber', 'makeup', 'nails', 'therapy', 'lashes', 'waxing'];
 
@@ -87,6 +95,36 @@ class ProgramController extends Controller
         return response()->json(['id' => $program->id, 'message' => 'Program deleted.']);
     }
 
+    /** POST /api/dashboard/program-images — admin uploads a program photo (≤ 5 MB) → { url }. */
+    public function uploadImage(Request $request): JsonResponse
+    {
+        $request->validate([
+            'image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'image.required' => 'Choose a photo to upload.',
+            'image.image' => 'The file must be a photo (JPG, PNG or WebP).',
+            'image.mimes' => 'The file must be a photo (JPG, PNG or WebP).',
+            'image.max' => 'The photo must be 5 MB or smaller.',
+        ]);
+
+        $file = $request->file('image');
+        $name = now()->format('Ymd').'-'.Str::lower(Str::random(16)).'.'.$file->extension();
+        $file->storeAs(self::IMAGE_DIR, $name, 'public');
+
+        return response()->json(['url' => self::IMAGE_URL.$name], 201);
+    }
+
+    /** GET /api/program-images/{file} — public: the website shows these photos. */
+    public function showImage(string $file): StreamedResponse|JsonResponse
+    {
+        $path = self::IMAGE_DIR.'/'.$file;
+        if (! preg_match('/^[A-Za-z0-9._-]+$/', $file) || ! Storage::disk('public')->exists($path)) {
+            return response()->json(['error' => 'Image not found.'], 404);
+        }
+
+        return Storage::disk('public')->response($path, null, ['Cache-Control' => 'public, max-age=31536000, immutable']);
+    }
+
     private function rules(?Program $program = null): array
     {
         $required = $program ? 'sometimes' : 'required';
@@ -103,7 +141,15 @@ class ProgramController extends Controller
             'description' => [$required, 'string', 'max:5000'],
             'amharicDescription' => ['nullable', 'string', 'max:5000'],
             'oromoDescription' => ['nullable', 'string', 'max:5000'],
-            'image' => ['nullable', 'url:http,https', 'max:2048'],
+            // A web link, or a photo uploaded with POST /api/dashboard/program-images.
+            'image' => ['nullable', 'string', 'max:2048', function (string $attribute, mixed $value, \Closure $fail) {
+                $value = (string) $value;
+                $uploaded = preg_match('#^'.preg_quote(self::IMAGE_URL, '#').'[A-Za-z0-9._-]+$#', $value) === 1;
+                $webLink = filter_var($value, FILTER_VALIDATE_URL) && preg_match('#^https?://#i', $value);
+                if (! $uploaded && ! $webLink) {
+                    $fail('The image must be an uploaded photo or a web link (http or https).');
+                }
+            }],
             'skills' => $list(),
             'skills.*' => ['string', 'max:255'],
             'amharicSkills' => $list(),

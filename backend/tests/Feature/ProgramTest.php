@@ -6,6 +6,8 @@ use App\Models\Program;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProgramTest extends TestCase
@@ -116,5 +118,34 @@ class ProgramTest extends TestCase
         $this->patchJson('/api/dashboard/programs/barbering', ['fee' => 1], $this->bearer(User::find('usr-003')))->assertStatus(403);
         $this->deleteJson('/api/dashboard/programs/barbering')->assertStatus(401);
         $this->getJson('/api/dashboard/programs', $this->bearer(User::find('usr-002')))->assertStatus(403);
+    }
+
+    public function test_admin_uploads_a_program_photo_and_uses_it(): void
+    {
+        Storage::fake('public');
+        $auth = $this->bearer($this->admin);
+
+        $url = $this->post('/api/dashboard/program-images', ['image' => UploadedFile::fake()->image('bridal.jpg', 800, 600)], $auth + ['Accept' => 'application/json'])
+            ->assertCreated()->json('url');
+        $this->assertMatchesRegularExpression('#^/api/program-images/\d{8}-[a-z0-9]{16}\.jpg$#', $url);
+
+        // Anyone can see it (the website shows it).
+        $this->get($url)->assertOk();
+        $this->get('/api/program-images/missing.jpg')->assertNotFound();
+
+        $this->postJson('/api/dashboard/programs', $this->newProgram(['image' => $url]), $auth)
+            ->assertCreated()->assertJsonPath('data.image', $url);
+        $this->postJson('/api/dashboard/programs', $this->newProgram(['name' => 'Other', 'image' => '/api/other/x.jpg']), $auth)
+            ->assertStatus(400)->assertJsonValidationErrors(['image']);
+    }
+
+    public function test_only_admins_upload_photos_and_only_photos(): void
+    {
+        Storage::fake('public');
+        $file = fn () => UploadedFile::fake()->image('a.png');
+        $this->post('/api/dashboard/program-images', ['image' => $file()], ['Accept' => 'application/json'])->assertStatus(401);
+        $this->post('/api/dashboard/program-images', ['image' => $file()], $this->bearer(User::find('usr-002')) + ['Accept' => 'application/json'])->assertStatus(403);
+        $this->post('/api/dashboard/program-images', ['image' => UploadedFile::fake()->create('doc.pdf', 10, 'application/pdf')], $this->bearer($this->admin) + ['Accept' => 'application/json'])
+            ->assertStatus(400);
     }
 }

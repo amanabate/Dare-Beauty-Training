@@ -50,7 +50,8 @@ import {
   ArrowRight,
   Clock,
   CheckSquare,
-  DollarSign
+  DollarSign,
+  RotateCcw
 } from 'lucide-react';
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { exportToCSV } from '../../utils/exportUtils';
@@ -71,6 +72,7 @@ import { AttendanceHeatmap } from './AttendanceHeatmap';
 import { StatCard } from './StatCard';
 import { SidebarProfile } from './SidebarProfile';
 import { AccountSettingsCard } from './AccountSettingsCard';
+import { FeesPanel } from './FeesPanel';
 import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
 import { ProgramsPanel } from './ProgramsPanel';
 import { ManagedProgram, usePublicPrograms } from '../../data/programsStore';
@@ -79,8 +81,8 @@ import { NotificationsPanel } from './NotificationsPanel';
 import { pushNotification, useNotifications } from '../../data/notificationsStore';
 import { Loader2 as LoaderIcon, AlertCircle as AlertIcon, UserPlus as UserPlusIcon } from 'lucide-react';
 import {
-  ApiApplication, ApiStudent, ApplicantAccount, AdmissionsApiError, approveApplication, createStudent,
-  deleteStudent, fetchReceiptUrl, formatBirr, hasServerSession, listApplicantAccounts, listApplications,
+  ApiApplication, ApiStudent, AdmissionsApiError, approveApplication, createStudent,
+  deleteStudent, fetchReceiptUrl, formatBirr, hasServerSession, listApplications,
   listStudents, parseBirr, rejectApplication, reopenApplication,
 } from '../../data/admissionsApi';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
@@ -248,7 +250,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [liveMode] = useState(() => isAdmin && hasServerSession());
   const [students, setStudents] = useState<AdminStudent[]>(() => (liveMode ? [] : INITIAL_STUDENTS));
   const [applications, setApplications] = useState<AdminApplication[]>(() => (liveMode ? [] : INITIAL_APPLICATIONS));
-  const [applicantAccounts, setApplicantAccounts] = useState<ApplicantAccount[]>([]);
   const [sync, setSync] = useState<{ state: 'idle' | 'loading' | 'error'; message?: string }>({ state: liveMode ? 'loading' : 'idle' });
   const [admissionsNotice, setAdmissionsNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const flashAdmissions = (tone: 'ok' | 'error', text: string) => {
@@ -262,14 +263,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [faqs, setFaqs] = useState(INITIAL_FAQS);
   const [logs] = useState(INITIAL_LOGS);
 
-  /** Loads applications, students and new accounts from the server. */
+  /** Loads applications and students from the server. */
   const loadFromServer = useCallback(async () => {
     setSync(prev => ({ state: prev.state === 'idle' ? 'idle' : 'loading' }));
     try {
-      const [apps, studs, accounts] = await Promise.all([listApplications(), listStudents(), listApplicantAccounts()]);
+      const [apps, studs] = await Promise.all([listApplications(), listStudents()]);
       setApplications(apps.map(toAdminApplication));
       setStudents(studs.map(toAdminStudent));
-      setApplicantAccounts(accounts);
       setSync({ state: 'idle' });
 
       // Notify about applications this browser has not seen yet (not on the very first visit).
@@ -338,6 +338,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Cards or table rows; each list remembers its own choice between visits.
   const [certLayout, setCertLayout] = usePersistedLayout('admin-cert-layout');
   const [admissionsLayout, setAdmissionsLayout] = usePersistedLayout('admin-admissions-layout');
+  // Top tabs on Admissions: show one status at a time, pending first.
+  const [admissionsFilter, setAdmissionsFilter] = useState<'Pending Approval' | 'Approved & Registered' | 'Rejected'>('Pending Approval');
   const [instructorsLayout, setInstructorsLayout] = usePersistedLayout('admin-instructors-layout');
 
   // ── Trash bin ────────────────────────────────────────────────────────────
@@ -671,23 +673,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setRejectionReason('');
   };
 
-  /** Rejected or approved → back to pending. An approved applicant keeps their student record. */
-  const reopen = async (id: string) => {
+  /**
+   * Restore: an approved or rejected application goes back to Pending (under review). An approved
+   * applicant keeps their student record, but cannot log in again until it is approved again.
+   */
+  const handleRestoreApplication = async (id: string) => {
     const app = applications.find(a => a.id === id);
-    if (app?.fromServer) {
+    if (!app) return;
+    if (app.status === 'Approved & Registered' && !window.confirm(
+      `Restore ${app.name}'s application to Pending?\n\nTheir login will show "Under review" until you approve it again. Their student record is kept.`,
+    )) return;
+    if (app.fromServer) {
       try {
         const updated = await reopenApplication(id);
         setApplications(prev => prev.map(a => (a.id === id ? toAdminApplication(updated) : a)));
-        flashAdmissions('ok', `${app.name}'s application is pending again.`);
+        flashAdmissions('ok', `${app.name}'s application was restored to Pending.`);
       } catch (e) {
-        flashAdmissions('error', e instanceof AdmissionsApiError ? e.message : 'Could not update the application.');
+        flashAdmissions('error', e instanceof AdmissionsApiError ? e.message : 'Could not restore the application.');
       }
       return;
     }
     setApplications(prev => prev.map(a => (a.id === id ? { ...a, status: 'Pending Approval', rejectionReason: '' } : a)));
+    flashAdmissions('ok', `${app.name}'s application was restored to Pending.`);
   };
-  const handleRecoverApplication = (id: string) => { void reopen(id); };
-  const handleRevertApprovedApplication = (id: string) => { void reopen(id); };
+  const admissionCounts = {
+    'Pending Approval': applications.filter(a => a.status === 'Pending Approval').length,
+    'Approved & Registered': applications.filter(a => a.status === 'Approved & Registered').length,
+    'Rejected': applications.filter(a => a.status === 'Rejected').length,
+  };
+  const filteredApplications = applications.filter(a => a.status === admissionsFilter);
 
   const [addStudentError, setAddStudentError] = useState('');
   const handleAddStudentSubmit = async (e: React.FormEvent) => {
@@ -1687,11 +1701,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <SavePdfButton
                   compact
                   build={() => ({
-                    filename: 'Admissions_Applications',
-                    title: 'Online Applications',
+                    filename: `Admissions_${admissionsFilter === 'Pending Approval' ? 'Pending' : admissionsFilter === 'Rejected' ? 'Rejected' : 'Approved'}`,
+                    title: `Online Applications · ${admissionsFilter === 'Pending Approval' ? 'Pending' : admissionsFilter === 'Rejected' ? 'Rejected' : 'Approved'}`,
                     subtitle: 'Enrollment applications and payment verification',
                     headers: ['Application', 'Applicant', 'Phone', 'Email', 'Program', 'Duration', 'Paid via', 'Applied', 'Status', 'Student ID'],
-                    rows: applications.map(a => [a.id, a.name, a.phone, a.email, a.program, a.duration, a.paymentMethod, a.date, a.status, a.studentId]),
+                    rows: filteredApplications.map(a => [a.id, a.name, a.phone, a.email, a.program, a.duration, a.paymentMethod, a.date, a.status, a.studentId]),
                   })}
                 />
                 <button
@@ -1721,7 +1735,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               )}
 
-              {admissionsLayout === 'table' && (
+              {/* Status tabs */}
+              <div role="tablist" aria-label="Application status" className="flex gap-1 p-1 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] w-full sm:w-fit overflow-x-auto">
+                {([
+                  { key: 'Pending Approval' as const, label: 'Pending', icon: <Clock className="w-3.5 h-3.5" />, tone: 'bg-amber-500/20 text-warning' },
+                  { key: 'Approved & Registered' as const, label: 'Approved', icon: <CheckCircle className="w-3.5 h-3.5" />, tone: 'bg-emerald-500/20 text-success' },
+                  { key: 'Rejected' as const, label: 'Rejected', icon: <XCircle className="w-3.5 h-3.5" />, tone: 'bg-red-500/20 text-danger' },
+                ]).map(tab => {
+                  const active = admissionsFilter === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setAdmissionsFilter(tab.key)}
+                      className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                        active ? 'bg-gold text-black shadow-md shadow-gold/20' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-hover'
+                      }`}
+                    >
+                      {tab.icon}
+                      {tab.label}
+                      <span className={`px-1.5 py-px rounded-full text-[10px] font-mono ${active ? 'bg-black/15 text-black' : tab.tone}`}>
+                        {admissionCounts[tab.key]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {applications.length > 0 && filteredApplications.length === 0 && (
+                <div className="p-8 rounded-3xl border border-dashed border-[var(--border-default)] text-center text-xs text-[var(--text-muted)]">
+                  {admissionsFilter === 'Pending Approval' ? 'No applications are waiting for review.'
+                    : admissionsFilter === 'Approved & Registered' ? 'No approved applications yet.'
+                    : 'No rejected applications.'}
+                </div>
+              )}
+
+              {admissionsLayout === 'table' && filteredApplications.length > 0 && (
                 <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
@@ -1735,7 +1785,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
-                      {applications.map(app => (
+                      {filteredApplications.map(app => (
                         <tr
                           key={app.id}
                           onClick={() => openReceipt(app)}
@@ -1820,24 +1870,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   </button>
                                 </>
                               )}
-                              {app.status === 'Rejected' && (
+                              {app.status !== 'Pending Approval' && (
                                 <button
-                                  onClick={() => handleRecoverApplication(app.id)}
-                                  title="Move back to pending" aria-label="Recover"
+                                  onClick={() => void handleRestoreApplication(app.id)}
+                                  title="Restore to Pending (under review)" aria-label="Restore"
                                   className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap"
                                 >
-                                  <RefreshCw className="w-3.5 h-3.5" />
-                                  <span className="hidden xl:inline">Recover</span>
-                                </button>
-                              )}
-                              {app.status === 'Approved & Registered' && (
-                                <button
-                                  onClick={() => handleRevertApprovedApplication(app.id)}
-                                  title="Move back to pending" aria-label="Revert"
-                                  className="px-2.5 py-1.5 rounded-lg bg-amber-600/70 hover:bg-amber-600 text-white font-bold inline-flex items-center gap-1 whitespace-nowrap"
-                                >
-                                  <RefreshCw className="w-3.5 h-3.5" />
-                                  <span className="hidden xl:inline">Revert</span>
+                                  <RotateCcw className="w-3.5 h-3.5" />
+                                  <span className="hidden xl:inline">Restore</span>
                                 </button>
                               )}
                             </div>
@@ -1849,9 +1889,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               )}
 
-              {admissionsLayout === 'cards' && (
+              {admissionsLayout === 'cards' && filteredApplications.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {applications.map((app) => (
+                {filteredApplications.map((app) => (
                   <div key={app.id} className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col justify-between space-y-4">
                     <div>
                       <div className="flex items-center justify-between mb-2">
@@ -1936,32 +1976,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </div>
                       )}
 
-                      {app.status === 'Rejected' && (
-                        <button
-                          onClick={() => handleRecoverApplication(app.id)}
-                                  title="Move back to pending" aria-label="Recover"
-                          className="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1"
-                        >
-                          <RefreshCw className="w-3.5 h-3.5" />
-                          Recover to Pending
-                        </button>
+                      {app.status === 'Approved & Registered' && (
+                        <div className="flex items-center justify-center gap-1.5 py-1 text-success text-xs font-semibold">
+                          <CheckCircle className="w-4 h-4" />
+                          <span>Approved & Registered</span>
+                        </div>
                       )}
 
-                      {app.status === 'Approved & Registered' && (
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-center gap-1.5 py-2 text-success text-xs font-semibold">
-                            <CheckCircle className="w-4 h-4" />
-                            <span>Approved & Registered</span>
-                          </div>
-                          <button
-                            onClick={() => handleRevertApprovedApplication(app.id)}
-                                  title="Move back to pending" aria-label="Revert"
-                            className="w-full py-2 rounded-xl bg-amber-600/70 hover:bg-amber-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-1"
-                          >
-                            <RefreshCw className="w-3.5 h-3.5" />
-                            Revert to Pending
-                          </button>
-                        </div>
+                      {app.status !== 'Pending Approval' && (
+                        <button
+                          onClick={() => void handleRestoreApplication(app.id)}
+                          title="Restore to Pending (under review)" aria-label="Restore"
+                          className="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          Restore to Pending
+                        </button>
                       )}
                     </div>
                   </div>
@@ -1969,68 +1999,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
               )}
 
-              {/* People who made an account on the Create Account page but are not students yet */}
-              {liveMode && applicantAccounts.length > 0 && (
-                <section className="space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-base font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
-                      <UserPlusIcon className="w-4 h-4 text-gold-ink" /> New Accounts
-                      <span className="px-2 py-0.5 rounded-full bg-gold/15 text-gold-ink text-[10px] font-mono">{applicantAccounts.length}</span>
-                    </h3>
-                    <p className="text-xs text-[var(--text-secondary)]">
-                      People who created an account but are not students yet. They become students when you approve their application.
-                    </p>
-                  </div>
-                  <SavePdfButton
-                    build={() => ({
-                      filename: 'New_Accounts',
-                      title: 'New Accounts',
-                      subtitle: 'People who created an account but are not students yet',
-                      headers: ['Name', 'Phone', 'Email', 'Joined', 'Application', 'Application Status'],
-                      rows: applicantAccounts.map(a => [a.fullName, a.phone, a.email, a.joinedDate, a.applicationId, a.applicationStatus ?? 'Not applied yet']),
-                    })}
-                  />
-                  </div>
-                  <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
-                    <table className="fits-mobile w-full text-left text-xs">
-                      <thead>
-                        <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
-                          <th className="p-3.5">Name</th>
-                          <th className="p-3.5">Phone</th>
-                          <th className="p-3.5 hidden md:table-cell">Email</th>
-                          <th className="p-3.5 hidden md:table-cell">Joined</th>
-                          <th className="p-3.5">Application</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[var(--border-subtle)]">
-                        {applicantAccounts.map(acc => (
-                          <tr key={acc.id}>
-                            <td className="p-3.5 font-semibold text-[var(--text-primary)]">{acc.fullName}</td>
-                            <td className="p-3.5 font-mono text-[var(--text-secondary)] whitespace-nowrap">
-                              {acc.phone ? <a href={`tel:${acc.phone.replace(/\s+/g, '')}`} className="hover:text-gold-ink">{acc.phone}</a> : '—'}
-                            </td>
-                            <td className="p-3.5 text-[var(--text-secondary)] hidden md:table-cell">{acc.email || '—'}</td>
-                            <td className="p-3.5 font-mono text-[var(--text-muted)] hidden md:table-cell whitespace-nowrap">{acc.joinedDate ?? '—'}</td>
-                            <td className="p-3.5">
-                              {acc.applicationId ? (
-                                <button
-                                  onClick={() => { const a = applications.find(x => x.id === acc.applicationId); if (a) openReceipt(a); }}
-                                  className="font-mono font-bold text-gold-ink hover:underline whitespace-nowrap"
-                                >
-                                  {acc.applicationId} · {acc.applicationStatus === 'Approved' ? 'Approved' : acc.applicationStatus}
-                                </button>
-                              ) : (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-hover text-[var(--text-muted)] whitespace-nowrap">Not applied yet</span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              )}
             </div>
           )}
 
@@ -2504,53 +2472,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           )}
 
-          {/* TAB 9: FEES */}
-          {activeTab === 'fees' && (
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Tuition & Financial Receipts Log</h2>
-                <p className="text-xs text-[var(--text-secondary)]">Track paid installments, outstanding balances, and financial summaries.</p>
-              </div>
-              <SavePdfButton
-                build={() => ({
-                  filename: 'Tuition_Balances',
-                  title: 'Tuition & Outstanding Balances',
-                  subtitle: 'Fee status for every student',
-                  headers: ['Student ID', 'Student', 'Program', 'Phone', 'Outstanding Balance', 'Fee Status'],
-                  rows: students.map(s => [s.id, s.name, s.course, s.phone, s.balance, s.feeStatus]),
-                })}
-              />
-              </div>
-
-              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] p-6 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
-                      <th className="py-3">Student</th>
-                      <th className="py-3">Course</th>
-                      <th className="py-3">Outstanding Balance</th>
-                      <th className="py-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-subtle)]">
-                    {students.map(s => (
-                      <tr key={s.id}>
-                        <td className="py-3 font-semibold text-[var(--text-primary)]">{s.name}</td>
-                        <td className="py-3 text-[var(--text-secondary)]">{s.course}</td>
-                        <td className="py-3 font-mono font-bold text-warning">{s.balance}</td>
-                        <td className="py-3">
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${s.feeStatus === 'Paid' ? 'bg-emerald-500/20 text-success' : 'bg-amber-500/20 text-warning'}`}>
-                            {s.feeStatus}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+          {/* TAB 9: FEES — monthly payment plans per program, receipts, students' months */}
+          {activeTab === 'fees' && <FeesPanel />}
 
           {/* TAB: FINANCE */}
           {activeTab === 'finance' && (
@@ -3305,6 +3228,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
+                {!pending && (
+                  <div className="p-5 border-t border-[var(--border-default)]">
+                    <button
+                      onClick={() => { close(); void handleRestoreApplication(app.id); }}
+                      className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                    >
+                      <RotateCcw className="w-4 h-4" /> Restore to Pending
+                    </button>
+                  </div>
+                )}
                 {pending && (
                   <div className="p-5 border-t border-[var(--border-default)] space-y-2">
                     <p className="text-[11px] text-[var(--text-muted)] text-center">Does the payment look right?</p>

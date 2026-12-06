@@ -46,6 +46,7 @@ import { SidebarProfile } from './SidebarProfile';
 import { AccountSettingsCard } from './AccountSettingsCard';
 import { DetailBody, DetailHeader, DetailImage, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass } from './DetailPanel';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
+import { StudentFeesTab } from './StudentFeesTab';
 import { MobileTabBar, SidebarBackdrop, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import { INITIAL_ASSESSMENTS, PracticalAssessment, scoreToCompetency, avgScore } from './InstructorDashboard';
 import {
@@ -124,11 +125,6 @@ const ATTENDANCE_HISTORY = [
   { month: 'Jul', rate: 95, practical: 96, theory: 94 }
 ];
 
-const PAYMENT_HISTORY = [
-  { id: 'REC-901', date: '2026-01-08', amount: '6,000 ETB', method: 'Telebirr', status: 'Verified & Paid', receiptUrl: '#' },
-  { id: 'REC-902', date: '2026-04-05', amount: '6,000 ETB', method: 'CBO Mobile Banking', status: 'Verified & Paid', receiptUrl: '#' }
-];
-
 export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   currentLang,
   onChangeLang,
@@ -142,12 +138,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const [profilePhoto, setProfilePhoto] = useState<string>(STUDENT_DATA.photo);
   const [editPhone, setEditPhone] = useState(STUDENT_DATA.phone);
   const [editEmail, setEditEmail] = useState(STUDENT_DATA.email);
-  const [uploadedReceipt, setUploadedReceipt] = useState<File | null>(null);
   // Row whose details are open in the right-side panel.
-  const [detail, setDetail] = useState<{ kind: 'assessment' | 'payment'; id: string } | null>(null);
-  const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
-  const [receiptUploadSuccess, setReceiptUploadSuccess] = useState(false);
-  const [isUploadingReceipt, setIsUploadingReceipt] = useState(false);
+  const [detail, setDetail] = useState<{ kind: 'assessment'; id: string } | null>(null);
   const [inquiryText, setInquiryText] = useState('');
   const [inquirySent, setInquirySent] = useState(false);
   
@@ -925,187 +917,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
             );
           })()}
 
-          {/* TAB 8: PAYMENTS */}
-          {activeTab === 'payments' && (
-            <div className="space-y-6">
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-xl font-bold font-serif text-[var(--text-primary)]">Tuition & Payment Receipts</h2>
-                    <p className="text-xs text-[var(--text-secondary)]">Track tuition installments and upload transfer payment receipts.</p>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-xs font-mono text-[var(--text-secondary)] uppercase">Outstanding Balance:</span>
-                    <div className="text-xl font-mono font-bold text-success">{STUDENT_DATA.balance}</div>
-                  </div>
-                </div>
-
-                {/* Upload Receipt Modal Box */}
-                <div className="p-5 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] space-y-3">
-                  <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center space-x-2">
-                    <CreditCard className="w-4 h-4 text-gold-ink" />
-                    <span>Submit Payment Receipt Screenshot</span>
-                  </h3>
-
-                  {!uploadedReceipt && !isUploadingReceipt ? (
-                    // Empty State - Upload Zone
-                    <label className="cursor-pointer block p-8 rounded-xl bg-[var(--bg-glass)] border-2 border-dashed border-gold/50 text-center hover:bg-hover transition-all">
-                      <Upload className="w-8 h-8 mx-auto mb-2 text-gold-ink" />
-                      <p className="text-sm font-semibold text-[var(--text-primary)] mb-1">Click to upload screenshot</p>
-                      <p className="text-xs text-[var(--text-secondary)]">Telebirr, CBE Birr, or Bank Transfer receipt</p>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          if (e.target.files && e.target.files[0]) {
-                            const file = e.target.files[0];
-                            setIsUploadingReceipt(true);
-                            
-                            // Create preview URL
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              // Simulate upload delay for better UX
-                              setTimeout(() => {
-                                setReceiptPreview(reader.result as string);
-                                setUploadedReceipt(file);
-                                setIsUploadingReceipt(false);
-                              }, 1500);
-                            };
-                            reader.readAsDataURL(file);
-                          }
-                        }}
-                      />
-                    </label>
-                  ) : isUploadingReceipt ? (
-                    // Uploading State - Loading Animation
-                    <div className="p-8 rounded-xl bg-[var(--bg-panel)] border-2 border-gold/50 text-center space-y-4">
-                      <div className="relative w-16 h-16 mx-auto">
-                        <div className="absolute inset-0 border-4 border-gold/20 rounded-full"></div>
-                        <div className="absolute inset-0 border-4 border-transparent border-t-gold rounded-full animate-spin"></div>
-                        <Upload className="absolute inset-0 m-auto w-6 h-6 text-gold-ink" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold text-[var(--text-primary)] mb-1">Uploading receipt...</p>
-                        <p className="text-xs text-[var(--text-secondary)]">Processing your payment screenshot</p>
-                      </div>
-                      {/* Progress bar */}
-                      <div className="w-full bg-hover rounded-full h-2 overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-gold to-amber-300 rounded-full animate-pulse" style={{ width: '75%' }}></div>
-                      </div>
-                    </div>
-                  ) : uploadedReceipt ? (
-                    // Uploaded State - Preview & Actions
-                    <div className="space-y-3">
-                      {/* Success Badge */}
-                      <div className="flex items-center justify-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                        <CheckCircle2 className="w-5 h-5 text-success animate-pulse" />
-                        <span className="text-sm font-bold text-success">Receipt Uploaded Successfully</span>
-                      </div>
-
-                      {/* Image Preview */}
-                      <div className="relative rounded-xl overflow-hidden border-2 border-emerald-500/50 bg-black/40 shadow-lg">
-                        <img 
-                          src={receiptPreview || ''} 
-                          alt="Receipt preview" 
-                          className="w-full h-64 object-contain"
-                        />
-                        {/* Remove button overlay */}
-                        <button
-                          onClick={() => {
-                            setUploadedReceipt(null);
-                            setReceiptPreview(null);
-                            setReceiptUploadSuccess(false);
-                          }}
-                          className="absolute top-3 right-3 p-2 rounded-lg bg-red-500 hover:bg-red-600 text-white transition-all shadow-lg flex items-center gap-1.5 text-xs font-bold"
-                          title="Remove receipt"
-                        >
-                          <X className="w-4 h-4" />
-                          Remove
-                        </button>
-                      </div>
-
-                      {/* File Info Card */}
-                      <div className="p-3 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-2 flex-1 min-w-0">
-                            <div className="w-10 h-10 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                              <CheckCircle2 className="w-5 h-5 text-success" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-xs font-bold text-[var(--text-primary)] truncate">{uploadedReceipt.name}</p>
-                              <p className="text-[10px] text-[var(--text-secondary)] font-mono">
-                                {(uploadedReceipt.size / 1024).toFixed(1)} KB • Ready to submit
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Submit Button */}
-                      <button
-                        onClick={() => {
-                          if (uploadedReceipt) {
-                            setReceiptUploadSuccess(true);
-                            setTimeout(() => {
-                              setReceiptUploadSuccess(false);
-                              setUploadedReceipt(null);
-                              setReceiptPreview(null);
-                            }, 3000);
-                          }
-                        }}
-                        className="w-full py-3 rounded-xl bg-gradient-to-r from-gold to-amber-400 text-black font-bold text-sm hover:brightness-110 transition-all flex items-center justify-center gap-2 shadow-lg"
-                      >
-                        <Upload className="w-5 h-5" />
-                        Submit Receipt to Finance Department
-                      </button>
-                    </div>
-                  ) : null}
-
-                  {receiptUploadSuccess && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-success text-sm font-bold flex items-start gap-3"
-                    >
-                      <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-bold mb-1">Receipt Submitted!</p>
-                        <p className="text-xs font-normal">Finance department will review your payment within 24 hours.</p>
-                      </div>
-                    </motion.div>
-                  )}
-                </div>
-
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[var(--border-default)] text-gold-ink font-mono text-[10px] uppercase">
-                      <th className="py-2">Receipt No</th>
-                      <th className="py-2">Date</th>
-                      <th className="py-2">Amount Paid</th>
-                      <th className="py-2">Payment Method</th>
-                      <th className="py-2">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-subtle)]">
-                    {PAYMENT_HISTORY.map(p => (
-                      <tr key={p.id} {...rowProps(() => setDetail({ kind: 'payment', id: p.id }), { selected: detail?.kind === 'payment' && detail.id === p.id, label: `Receipt ${p.id}, view details` })}>
-                        <td className="py-3 font-mono font-bold text-gold-ink"><span className={rowTitleClass}>{p.id}</span></td>
-                        <td className="py-3 text-[var(--text-secondary)] font-mono">{p.date}</td>
-                        <td className="py-3 font-mono font-bold text-[var(--text-primary)]">{p.amount}</td>
-                        <td className="py-3 text-[var(--text-secondary)]">{p.method}</td>
-                        <td className="py-3">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">
-                            {p.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+          {/* TAB 8: FEES — monthly payments from the program's plan, a receipt per month */}
+          {activeTab === 'payments' && <StudentFeesTab />}
 
         </main>
       </div>
@@ -1114,7 +927,6 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
       {(() => {
         const close = () => setDetail(null);
         const as = detail?.kind === 'assessment' ? INITIAL_ASSESSMENTS.find(x => x.id === detail.id) : undefined;
-        const pay = detail?.kind === 'payment' ? PAYMENT_HISTORY.find(x => x.id === detail.id) : undefined;
         const pct = as ? Math.round((as.score / as.maxScore) * 100) : 0;
         const tone = pct >= 90 ? 'text-success' : pct >= 75 ? 'text-gold-ink' : 'text-danger';
         return (
@@ -1154,35 +966,6 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
               )}
             </DetailPanel>
 
-            <DetailPanel open={!!pay} onClose={close} label={pay ? `Receipt ${pay.id}` : 'Payment'}>
-              {pay && (
-                <>
-                  <DetailHeader
-                    icon={<CreditCard />}
-                    eyebrow={pay.id}
-                    title="Payment receipt"
-                    badge={<span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">{pay.status}</span>}
-                    onClose={close}
-                  />
-                  <DetailBody>
-                    <div className="p-4 rounded-2xl bg-inset">
-                      <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Amount paid</div>
-                      <div className="text-2xl font-mono font-bold text-[var(--text-primary)] mt-1">{pay.amount}</div>
-                    </div>
-                    <DetailSection title="Payment" rows={[
-                      ['Receipt no', <span className="font-mono">{pay.id}</span>],
-                      ['Date', pay.date],
-                      ['Method', pay.method],
-                      ['Program', STUDENT_DATA.program],
-                      ['Student', `${STUDENT_DATA.fullName} · ${STUDENT_DATA.id}`],
-                    ]} />
-                    {pay.receiptUrl && pay.receiptUrl !== '#' && (
-                      <DetailSection title="Receipt"><DetailImage src={pay.receiptUrl} alt={`Receipt ${pay.id}`} /></DetailSection>
-                    )}
-                  </DetailBody>
-                </>
-              )}
-            </DetailPanel>
           </>
         );
       })()}
