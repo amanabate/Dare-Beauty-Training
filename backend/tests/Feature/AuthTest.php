@@ -7,6 +7,7 @@ use App\Services\JwtService;
 use Database\Seeders\UserSeeder;
 use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -238,5 +239,43 @@ class AuthTest extends TestCase
             ->assertOk()->assertJsonPath('user.fullName', 'Bethlehem W.');
 
         $this->patchJson('/api/auth/me', ['email' => 'x@example.com'])->assertStatus(401);
+    }
+
+    public function test_a_session_is_kept_alive_by_refreshing_the_token(): void
+    {
+        $user = User::find('usr-003');
+        $jwt = app(JwtService::class);
+        $old = $jwt->issue($user);
+
+        // A valid token is swapped for a fresh one that works.
+        Carbon::setTestNow(now()->addSecond());
+        $new = $this->postJson('/api/auth/refresh', [], ['Authorization' => "Bearer {$old}"])
+            ->assertOk()->assertJsonPath('user.id', 'usr-003')->json('token');
+        $this->assertNotEmpty($new);
+        $this->getJson('/api/auth/me', ['Authorization' => "Bearer {$new}"])->assertOk();
+
+        // Expired 10 days ago: still refreshable (the student did not open the app for a while).
+        $expired = JWT::encode(['sub' => 'usr-003', 'role' => 'Student', 'iat' => time() - 17 * 86400, 'exp' => time() - 10 * 86400], config('jwt.secret'), 'HS256');
+        $this->getJson('/api/auth/me', ['Authorization' => "Bearer {$expired}"])->assertStatus(401);
+        $this->postJson('/api/auth/refresh', [], ['Authorization' => "Bearer {$expired}"])->assertOk();
+
+        // Even a year later: everyone stays signed in until they log out.
+        $yearOld = JWT::encode(['sub' => 'usr-003', 'iat' => time() - 400 * 86400, 'exp' => time() - 393 * 86400], config('jwt.secret'), 'HS256');
+        $this->postJson('/api/auth/refresh', [], ['Authorization' => "Bearer {$yearOld}"])->assertOk();
+
+        // With a refresh window configured, a token expired longer ago than that is refused.
+        config(['jwt.refresh_ttl' => 30 * 86400]);
+        $this->postJson('/api/auth/refresh', [], ['Authorization' => "Bearer {$yearOld}"])->assertStatus(401);
+        config(['jwt.refresh_ttl' => 0]);
+
+        // Forged, missing, or for a deleted account: sign in again.
+        $forged = JWT::encode(['sub' => 'usr-003', 'exp' => time() + 3600], str_repeat('x', 40), 'HS256');
+        $this->postJson('/api/auth/refresh', [], ['Authorization' => "Bearer {$forged}"])->assertStatus(401);
+        $this->postJson('/api/auth/refresh')->assertStatus(401);
+        $gone = User::factory()->create(['role' => User::ROLE_STUDENT]);
+        $goneToken = $jwt->issue($gone);
+        $gone->delete();
+        $this->postJson('/api/auth/refresh', [], ['Authorization' => "Bearer {$goneToken}"])->assertStatus(401);
+        Carbon::setTestNow();
     }
 }

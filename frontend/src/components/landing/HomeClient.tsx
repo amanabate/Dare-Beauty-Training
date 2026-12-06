@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
+import { dashboardPathFor, savedSession } from '../../data/session';
 import { Navbar } from '../shared/Navbar';
 import { Hero } from './Hero';
 import { About } from './About';
@@ -23,6 +24,20 @@ import { pushNotification } from '../../data/notificationsStore';
 import { useTheme } from '../shared/ThemeProvider';
 export function HomeClient() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  // Opening the installed app while signed in goes straight to the dashboard (once per launch,
+  // so the website stays reachable from inside the app).
+  useEffect(() => {
+    const installed = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone;
+    if (!installed || searchParams.get('apply')) return;
+    try {
+      if (sessionStorage.getItem('dare_launch_routed')) return;
+      sessionStorage.setItem('dare_launch_routed', '1');
+    } catch { /* ignore */ }
+    const dest = dashboardPathFor(savedSession()?.role);
+    if (dest) navigate(dest, { replace: true });
+  }, [navigate, searchParams]);
   const { themeMode, setThemeMode } = useTheme();
   const [currentLang, setCurrentLang] = useState<Language>('en');
   const [applyModalOpen, setApplyModalOpen] = useState(false);

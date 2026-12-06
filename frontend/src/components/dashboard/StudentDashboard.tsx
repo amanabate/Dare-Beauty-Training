@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { hasServerSession, request } from '../../data/admissionsApi';
+import { StudentQrCheckIn } from '../attendance/StudentQrCheckIn';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   GraduationCap,
@@ -884,6 +885,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           {/* TAB 4: ATTENDANCE */}
           {activeTab === 'attendance' && (
             <div className="space-y-6">
+              {/* Check in by scanning the institute's QR code (GPS-verified) */}
+              {hasServerSession() && <StudentQrCheckIn />}
               {/* GitHub-Style Attendance Heatmap Component */}
               <AttendanceHeatmap
                 currentLang={currentLang}

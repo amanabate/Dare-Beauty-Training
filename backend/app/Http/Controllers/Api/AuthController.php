@@ -67,6 +67,30 @@ class AuthController extends Controller
     }
 
     /**
+     * POST /api/auth/refresh → { token, user }
+     *
+     * Swaps the current token (still valid, or expired within the refresh window) for a fresh
+     * one, so people stay signed in until they log out. The account must still exist and be
+     * allowed in; the role comes from the database, not the old token.
+     */
+    public function refresh(Request $request): JsonResponse
+    {
+        $payload = ($token = $request->bearerToken()) ? $this->jwt->verifyForRefresh($token) : null;
+        $user = $payload ? User::find($payload['sub'] ?? null) : null;
+        if (! $user) {
+            return response()->json(['error' => 'Please sign in again.'], 401);
+        }
+        if ($user->role === User::ROLE_APPLICANT) {
+            return $this->notApprovedYet($user);
+        }
+
+        return response()->json([
+            'token' => $this->jwt->issue($user),
+            'user' => (new UserResource($user))->resolve($request),
+        ]);
+    }
+
+    /**
      * PATCH /api/auth/me → { token, user }
      *
      * The signed-in user updates their own name, phone number or email (for example, adding an

@@ -69,6 +69,7 @@ import {
   monthLabel,
 } from './FinanceDashboard';
 import { AttendanceHeatmap } from './AttendanceHeatmap';
+import { AdminQrAttendancePanel } from '../attendance/AdminQrAttendancePanel';
 import { StatCard } from './StatCard';
 import { SidebarProfile } from './SidebarProfile';
 import { AccountSettingsCard } from './AccountSettingsCard';
@@ -2225,6 +2226,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* TAB 6: ATTENDANCE */}
           {activeTab === 'attendance' && (
             <div className="space-y-6">
+              {/* Institute-wide QR check-in (one code, GPS-verified) */}
+              {liveMode && <AdminQrAttendancePanel />}
               {/* GitHub-Style Attendance Heatmap Component */}
               <AttendanceHeatmap
                 currentLang={currentLang}

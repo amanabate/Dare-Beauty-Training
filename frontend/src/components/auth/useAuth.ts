@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Language, UserAccount } from '@/types';
+import { dashboardPathFor, savedSession } from '@/data/session';
 
 /** Why an applicant could not sign in yet (the server refuses until the admin approves). */
 export interface EnrollmentReview {
@@ -14,6 +15,14 @@ export function useAuthPage() {
   const [searchParams] = useSearchParams();
   const [currentLang, setCurrentLang] = useState<Language>('en');
   const [isLoading, setIsLoading] = useState(false);
+
+  // Already signed in (the session is kept until logout): go straight to the dashboard.
+  // Not when another page sent the person here to sign in (?redirect=…), e.g. to switch account.
+  useEffect(() => {
+    if (searchParams.get('redirect')) return;
+    const dest = dashboardPathFor(savedSession()?.role);
+    if (dest) navigate(dest, { replace: true });
+  }, [navigate, searchParams]);
 
   // Hydrate lang from localStorage on mount
   useEffect(() => {
@@ -30,8 +39,11 @@ export function useAuthPage() {
       if (token) localStorage.setItem('dare_auth_token', token);
       else localStorage.removeItem('dare_auth_token');
     } catch { /* ignore */ }
+    // Only follow redirects inside this site (e.g. back to /attend?code=… after signing in).
+    const redirect = searchParams.get('redirect');
+    const safeRedirect = redirect && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : null;
     const dest =
-      searchParams.get('redirect') ||
+      safeRedirect ||
       (user.role === 'Admin'
         ? '/dashboard/admin'
         : user.role === 'Instructor'

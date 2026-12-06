@@ -5,6 +5,7 @@ import { useTheme } from '@/components/shared/ThemeProvider';
 import { USER_UPDATED_EVENT } from '@/components/dashboard/AccountSettingsCard';
 import { usePageTitle } from '@/utils/usePageTitle';
 import { LogoutConfirmModal } from '@/components/shared/LogoutConfirmModal';
+import { SESSION_ENDED_EVENT } from '@/data/session';
 
 export interface DashboardProps {
   currentLang: Language;
@@ -33,6 +34,13 @@ export function DashboardPage({ Dashboard }: { Dashboard: ComponentType<Dashboar
       if (savedLang) setCurrentLang(savedLang);
     } catch { /* ignore */ }
   }, []);
+
+  // Only when the server says the account no longer exists: sign in again and come back here.
+  useEffect(() => {
+    const onEnded = () => navigate(`/auth/signin?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`, { replace: true });
+    window.addEventListener(SESSION_ENDED_EVENT, onEnded);
+    return () => window.removeEventListener(SESSION_ENDED_EVENT, onEnded);
+  }, [navigate]);
 
   // Settings → Sign-in Details saves the account; show the new details right away.
   useEffect(() => {

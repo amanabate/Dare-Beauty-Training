@@ -7,9 +7,11 @@ import { AdminChatWidget } from '@/components/dashboard/AdminChatWidget';
 import '@/components/pwa/pwaInstall'; // start listening for the browser's install signal early
 import { OfflineBanner } from '@/components/pwa/OfflineBanner';
 import { PwaUpdatePrompt } from '@/components/pwa/PwaUpdatePrompt';
+import { startSessionKeeper } from '@/data/session';
 import './globals.css';
 
-createRoot(document.getElementById('root')!).render(
+// Stay signed in until logging out: renew the sign-in token (an expired one before the app shows).
+void startSessionKeeper().finally(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
@@ -20,4 +22,4 @@ createRoot(document.getElementById('root')!).render(
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,
-);
+));

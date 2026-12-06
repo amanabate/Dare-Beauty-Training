@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { HomePage } from '@/pages/HomePage';
 import { SignInRoute } from '@/pages/SignInRoute';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { AttendRoute } from '@/pages/AttendRoute';
 
 // The dashboards are large; load each one only when its route is opened.
 const AdminDashboard = lazy(() => import('@/components/dashboard/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
@@ -16,6 +17,8 @@ export function App() {
       <Route path="/auth/signin" element={<SignInRoute />} />
       {/* Enrolling creates the account: the old Create Account page opens the Enrollment Application. */}
       <Route path="/auth/signup" element={<Navigate to="/?apply=1" replace />} />
+      {/* Where the institute's attendance QR code leads (a phone camera opens this link). */}
+      <Route path="/attend" element={<AttendRoute />} />
       <Route path="/dashboard/admin" element={<DashboardPage Dashboard={AdminDashboard} />} />
       <Route path="/dashboard/instructor" element={<DashboardPage Dashboard={InstructorDashboard} />} />
       <Route path="/dashboard/student" element={<DashboardPage Dashboard={StudentDashboard} />} />

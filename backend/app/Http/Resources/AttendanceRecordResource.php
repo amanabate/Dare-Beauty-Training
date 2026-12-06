@@ -16,6 +16,9 @@ class AttendanceRecordResource extends JsonResource
             'sessionId' => $this->session_id === '' ? null : $this->session_id,
             'date' => substr((string) $this->date, 0, 10),
             'status' => $this->status,
+            // 'manual' (marked by staff) or 'qr' (student scanned the institute QR code).
+            'method' => $this->method ?? 'manual',
+            'checkedInAt' => $this->checked_in_at?->toIso8601String(),
         ];
     }
 }

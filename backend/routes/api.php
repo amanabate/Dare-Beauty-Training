@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\FeeController;
 use App\Http\Controllers\Api\InstructorController;
 use App\Http\Controllers\Api\PaymentAccountController;
 use App\Http\Controllers\Api\ProgramController;
+use App\Http\Controllers\Api\QrAttendanceController;
 use App\Http\Controllers\Api\StudentController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,9 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->group(function () {
     Route::post('signin', [AuthController::class, 'signin'])->middleware('throttle:auth');
     Route::get('me', [AuthController::class, 'me'])->middleware('jwt');
+    // Not behind "jwt": it also accepts a recently expired token. Limited per token, not per IP,
+    // because many students share the institute's Wi-Fi.
+    Route::post('refresh', [AuthController::class, 'refresh'])->middleware('throttle:token-refresh');
     Route::patch('me', [AuthController::class, 'updateAccount'])->middleware('jwt');
 });
 
@@ -57,6 +61,13 @@ Route::prefix('dashboard')->group(function () {
         Route::get('fee-students', [FeeController::class, 'students']);
 
 
+        // Institute-wide QR attendance (one code for everyone, GPS-verified)
+        Route::get('attendance-qr', [QrAttendanceController::class, 'show']);
+        Route::post('attendance-qr', [QrAttendanceController::class, 'generate']);
+        Route::post('attendance-qr/deactivate', [QrAttendanceController::class, 'deactivate']);
+        Route::put('attendance-settings', [QrAttendanceController::class, 'updateSettings']);
+        Route::get('attendance-check-ins', [QrAttendanceController::class, 'checkIns']);
+
         Route::get('payment-accounts', [PaymentAccountController::class, 'adminIndex']);
         Route::post('payment-accounts', [PaymentAccountController::class, 'store']);
         Route::patch('payment-accounts/{paymentAccount}', [PaymentAccountController::class, 'update']);
@@ -69,6 +80,12 @@ Route::prefix('dashboard')->group(function () {
 
 // ── Student: own record ──────────────────────────────────────────────────────────
 Route::get('student/me', [StudentController::class, 'mine'])->middleware('jwt:Student');
+
+// ── Student: QR check-in ─────────────────────────────────────────────────────────
+Route::prefix('student/attendance')->middleware('jwt:Student')->group(function () {
+    Route::get('today', [QrAttendanceController::class, 'today']);
+    Route::post('check-in', [QrAttendanceController::class, 'checkIn'])->middleware('throttle:check-in');
+});
 
 // ── Student: own monthly fees ────────────────────────────────────────────────────
 Route::prefix('student/fees')->middleware('jwt:Student')->group(function () {
@@ -111,6 +128,7 @@ Route::get('health', fn () => response()->json([
     'routes' => [
         'POST   /api/auth/signin',
         'GET    /api/auth/me',
+        'POST   /api/auth/refresh',
         'PATCH  /api/auth/me',
         'GET    /api/dashboard/students',
         'GET    /api/dashboard/students/:id',
@@ -142,6 +160,13 @@ Route::get('health', fn () => response()->json([
         'PATCH  /api/dashboard/fee-payments/:id/restore',
         'GET    /api/dashboard/fee-payments/:id/receipt',
         'GET    /api/dashboard/fee-students',
+        'GET    /api/dashboard/attendance-qr',
+        'POST   /api/dashboard/attendance-qr',
+        'POST   /api/dashboard/attendance-qr/deactivate',
+        'PUT    /api/dashboard/attendance-settings',
+        'GET    /api/dashboard/attendance-check-ins',
+        'GET    /api/student/attendance/today',
+        'POST   /api/student/attendance/check-in',
         'GET    /api/student/me',
         'GET    /api/student/fees',
         'POST   /api/student/fees',
