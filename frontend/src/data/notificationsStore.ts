@@ -17,7 +17,7 @@ function seed(): AppNotification[] {
     {
       id: 'notif-101', type: 'application', priority: 'high', isRead: false, tab: 'admissions',
       title: 'New Student Application',
-      message: 'Hawi Girma submitted an application for Professional Hair Dressing & Styling (3 Months duration).',
+      message: 'Hawi Girma submitted an application for Hair Dressing & Styling (3 Months duration).',
       timestamp: '', createdAt: minutesAgo(5),
     },
     {

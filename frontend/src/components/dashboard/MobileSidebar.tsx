@@ -71,7 +71,7 @@ export function MobileTabBar<T extends string>({
 }) {
   const inBar = items.some(i => i.id === active);
   const tab = (selected: boolean) =>
-    `relative flex-1 min-w-0 flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[10px] font-semibold transition-colors ${
+    `relative flex-1 min-w-0 flex flex-col items-center justify-center gap-1 py-2 rounded-md text-[10px] font-semibold transition-colors ${
       selected ? 'text-gold-ink' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
     }`;
   const pill = (selected: boolean) =>

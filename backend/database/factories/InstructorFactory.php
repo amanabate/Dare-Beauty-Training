@@ -15,7 +15,7 @@ class InstructorFactory extends Factory
         return [
             'name' => fake()->name(),
             'course' => 'Hair Dressing & Styling',
-            'subjects' => ['Hair Dressing'],
+            'subjects' => ['Hair Dressing & Styling'],
             'phone' => fake()->phoneNumber(),
             'experience' => fake()->numberBetween(1, 15).' Years',
             'rating' => 4.5,

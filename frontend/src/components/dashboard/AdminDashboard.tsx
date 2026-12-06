@@ -122,19 +122,19 @@ type AdminTab =
 // Comprehensive Initial State Datasets
 const INITIAL_STUDENTS = [
   { id: 'REG-2026-001', name: 'Abebe Kebede', gender: 'Male', course: 'Hair Dressing & Styling', duration: '3 Months', status: 'Active', phone: '+251 91 123 4567', email: 'abebe@gmail.com', attendance: 88, feeStatus: 'Pending', balance: '2,500 ETB', competency: 'Competent', regDate: '2026-05-10' },
-  { id: 'REG-2026-002', name: 'Tigist Haile', gender: 'Female', course: 'Makeup Artistry', duration: '3 Months', status: 'Active', phone: '+251 92 234 5678', email: 'tigist@gmail.com', attendance: 94, feeStatus: 'Pending', balance: '1,800 ETB', competency: 'Highly Competent', regDate: '2026-05-12' },
-  { id: 'REG-2026-003', name: 'Chala Bekele', gender: 'Male', course: 'Barbering & Grooming', duration: '3 Months', status: 'Active', phone: '+251 93 345 6789', email: 'chala@gmail.com', attendance: 68, feeStatus: 'Pending', balance: '3,000 ETB', competency: 'Developing Competence', regDate: '2026-05-15' },
-  { id: 'REG-2026-004', name: 'Selam Alemu', gender: 'Female', course: 'Nail Care Technology', duration: '3 Months', status: 'Active', phone: '+251 94 456 7890', email: 'selam@gmail.com', attendance: 91, feeStatus: 'Pending', balance: '1,200 ETB', competency: 'Competent', regDate: '2026-05-18' },
+  { id: 'REG-2026-002', name: 'Tigist Haile', gender: 'Female', course: 'Professional Makeup Artistry', duration: '3 Months', status: 'Active', phone: '+251 92 234 5678', email: 'tigist@gmail.com', attendance: 94, feeStatus: 'Pending', balance: '1,800 ETB', competency: 'Highly Competent', regDate: '2026-05-12' },
+  { id: 'REG-2026-003', name: 'Chala Bekele', gender: 'Male', course: 'Barbering & Men\'s Grooming', duration: '3 Months', status: 'Active', phone: '+251 93 345 6789', email: 'chala@gmail.com', attendance: 68, feeStatus: 'Pending', balance: '3,000 ETB', competency: 'Developing Competence', regDate: '2026-05-15' },
+  { id: 'REG-2026-004', name: 'Selam Alemu', gender: 'Female', course: 'Nail Technology & Nail Art', duration: '3 Months', status: 'Active', phone: '+251 94 456 7890', email: 'selam@gmail.com', attendance: 91, feeStatus: 'Pending', balance: '1,200 ETB', competency: 'Competent', regDate: '2026-05-18' },
   { id: 'REG-2026-005', name: 'Bethlehem Worku', gender: 'Female', course: 'Hair Dressing & Styling', duration: '6 Months', status: 'Graduated', phone: '+251 91 567 8901', email: 'bethlehem@gmail.com', attendance: 98, feeStatus: 'Paid', balance: '0 ETB', competency: 'Highly Competent', regDate: '2026-01-10' },
-  { id: 'REG-2026-006', name: 'Kaleb Desta', gender: 'Male', course: 'Barbering & Grooming', duration: '3 Months', status: 'Graduated', phone: '+251 92 678 9012', email: 'kaleb@gmail.com', attendance: 96, feeStatus: 'Paid', balance: '0 ETB', competency: 'Highly Competent', regDate: '2026-02-01' },
-  { id: 'REG-2026-007', name: 'Hiwot Tsegaye', gender: 'Female', course: 'Makeup Artistry', duration: '6 Months', status: 'Graduated', phone: '+251 93 789 0123', email: 'hiwot@gmail.com', attendance: 95, feeStatus: 'Paid', balance: '0 ETB', competency: 'Highly Competent', regDate: '2026-01-15' },
-  { id: 'REG-2026-008', name: 'Dawit Tadesse', gender: 'Male', course: 'Barbering & Grooming', duration: '3 Months', status: 'At Risk', phone: '+251 94 890 1234', email: 'dawit@gmail.com', attendance: 64, feeStatus: 'Paid', balance: '0 ETB', competency: 'Developing Competence', regDate: '2026-05-20' }
+  { id: 'REG-2026-006', name: 'Kaleb Desta', gender: 'Male', course: 'Barbering & Men\'s Grooming', duration: '3 Months', status: 'Graduated', phone: '+251 92 678 9012', email: 'kaleb@gmail.com', attendance: 96, feeStatus: 'Paid', balance: '0 ETB', competency: 'Highly Competent', regDate: '2026-02-01' },
+  { id: 'REG-2026-007', name: 'Hiwot Tsegaye', gender: 'Female', course: 'Professional Makeup Artistry', duration: '6 Months', status: 'Graduated', phone: '+251 93 789 0123', email: 'hiwot@gmail.com', attendance: 95, feeStatus: 'Paid', balance: '0 ETB', competency: 'Highly Competent', regDate: '2026-01-15' },
+  { id: 'REG-2026-008', name: 'Dawit Tadesse', gender: 'Male', course: 'Barbering & Men\'s Grooming', duration: '3 Months', status: 'At Risk', phone: '+251 94 890 1234', email: 'dawit@gmail.com', attendance: 64, feeStatus: 'Paid', balance: '0 ETB', competency: 'Developing Competence', regDate: '2026-05-20' }
 ];
 
 const INITIAL_APPLICATIONS = [
   { id: 'APP-8801', name: 'Hawi Girma', phone: '+251 95 111 2233', email: 'hawi@gmail.com', program: 'Hair Dressing & Styling', duration: '3 Months', shift: 'Morning', status: 'Pending Approval', paymentReceipt: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80', date: '2026-08-04' },
-  { id: 'APP-8802', name: 'Birtukan Mamo', phone: '+251 96 222 3344', email: 'birtukan@gmail.com', program: 'Makeup Artistry', duration: '6 Months', shift: 'Afternoon', status: 'Pending Approval', paymentReceipt: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80', date: '2026-08-03' },
-  { id: 'APP-8803', name: 'Sileshi Bekele', phone: '+251 97 333 4455', email: 'sileshi@gmail.com', program: 'Barbering & Grooming', duration: '3 Months', shift: 'Weekend', status: 'Approved', paymentReceipt: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80', date: '2026-08-01' }
+  { id: 'APP-8802', name: 'Birtukan Mamo', phone: '+251 96 222 3344', email: 'birtukan@gmail.com', program: 'Professional Makeup Artistry', duration: '6 Months', shift: 'Afternoon', status: 'Pending Approval', paymentReceipt: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80', date: '2026-08-03' },
+  { id: 'APP-8803', name: 'Sileshi Bekele', phone: '+251 97 333 4455', email: 'sileshi@gmail.com', program: 'Barbering & Men\'s Grooming', duration: '3 Months', shift: 'Weekend', status: 'Approved', paymentReceipt: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=600&auto=format&fit=crop&q=80', date: '2026-08-01' }
 ];
 
 type AdminStudent = typeof INITIAL_STUDENTS[number];
@@ -190,16 +190,16 @@ function toAdminStudent(s: ApiStudent): AdminStudent {
 const SEEN_APPS_KEY = 'dare_seen_application_ids';
 
 const INITIAL_INSTRUCTORS = [
-  { id: 'INS-101', name: 'Selamawit Abera', course: 'Hair Dressing & Styling', subjects: ['Hair Dressing'], phone: '+251 91 777 8899', experience: '8 Years', rating: 4.9, activeStudents: 120, status: 'Active' },
-  { id: 'INS-102', name: 'Tigist Haile', course: 'Barbering & Grooming', subjects: ['Barbering'], phone: '+251 92 888 9900', experience: '6 Years', rating: 4.8, activeStudents: 95, status: 'Active' },
-  { id: 'INS-103', name: 'Marta Assefa', course: 'Makeup Artistry', subjects: ['Makeup Artistry', 'Beauty Therapy'], phone: '+251 93 999 0011', experience: '10 Years', rating: 5.0, activeStudents: 85, status: 'Active' },
-  { id: 'INS-104', name: 'Frehiwot Zewde', course: 'Nail Care Technology', subjects: ['Nail Technology', 'Eyelash Training'], phone: '+251 94 000 1122', experience: '5 Years', rating: 4.7, activeStudents: 60, status: 'Active' }
+  { id: 'INS-101', name: 'Selamawit Abera', course: 'Hair Dressing & Styling', subjects: ['Hair Dressing & Styling'], phone: '+251 91 777 8899', experience: '8 Years', rating: 4.9, activeStudents: 120, status: 'Active' },
+  { id: 'INS-102', name: 'Tigist Haile', course: 'Barbering & Men\'s Grooming', subjects: ['Barbering & Men\'s Grooming'], phone: '+251 92 888 9900', experience: '6 Years', rating: 4.8, activeStudents: 95, status: 'Active' },
+  { id: 'INS-103', name: 'Marta Assefa', course: 'Professional Makeup Artistry', subjects: ['Professional Makeup Artistry', 'Beauty Therapy & Skincare'], phone: '+251 93 999 0011', experience: '10 Years', rating: 5.0, activeStudents: 85, status: 'Active' },
+  { id: 'INS-104', name: 'Frehiwot Zewde', course: 'Nail Technology & Nail Art', subjects: ['Nail Technology & Nail Art', 'Eyelash Extension & Lash Lift'], phone: '+251 94 000 1122', experience: '5 Years', rating: 4.7, activeStudents: 60, status: 'Active' }
 ];
 
 const INITIAL_CERTIFICATES = [
   { certNo: 'DARE-2026-CERT-001', studentName: 'Bethlehem Worku', program: 'Hair Dressing & Styling', issueDate: '2026-07-30', grade: 'Pass with Distinction', status: 'Issued', verificationUrl: 'https://darebeauty.edu.et/verify/DARE-2026-CERT-001' },
-  { certNo: 'DARE-2026-CERT-002', studentName: 'Kaleb Desta', program: 'Barbering & Grooming', issueDate: '2026-07-30', grade: 'Pass with Merit', status: 'Issued', verificationUrl: 'https://darebeauty.edu.et/verify/DARE-2026-CERT-002' },
-  { certNo: 'DARE-2026-CERT-003', studentName: 'Hiwot Tsegaye', program: 'Makeup Artistry', issueDate: '2026-07-31', grade: 'Pass with Distinction', status: 'Issued', verificationUrl: 'https://darebeauty.edu.et/verify/DARE-2026-CERT-003' }
+  { certNo: 'DARE-2026-CERT-002', studentName: 'Kaleb Desta', program: 'Barbering & Men\'s Grooming', issueDate: '2026-07-30', grade: 'Pass with Merit', status: 'Issued', verificationUrl: 'https://darebeauty.edu.et/verify/DARE-2026-CERT-002' },
+  { certNo: 'DARE-2026-CERT-003', studentName: 'Hiwot Tsegaye', program: 'Professional Makeup Artistry', issueDate: '2026-07-31', grade: 'Pass with Distinction', status: 'Issued', verificationUrl: 'https://darebeauty.edu.et/verify/DARE-2026-CERT-003' }
 ];
 
 const INITIAL_FAQS = [
@@ -372,10 +372,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   });
 
   // New Instructor Form State
-  const PROGRAM_OPTIONS = [
-    'Hair Dressing', 'Makeup Artistry', 'Nail Technology',
-    'Beauty Therapy', 'Barbering', 'Eyelash Training', 'Hair Wax Training',
-  ];
+  // The programs in the system (Programs page), so instructors are tied to the same names everywhere.
+  const PROGRAM_OPTIONS = programs.map(p => p.name);
+  const defaultCourse = programs[0]?.name ?? '';
   const [newInstructor, setNewInstructor] = useState({
     name: '',
     phone: '',
@@ -393,7 +392,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [newStudent, setNewStudent] = useState({
     name: '',
     gender: 'Female',
-    course: 'Hair Dressing & Styling',
+    course: '',
     duration: '3 Months',
     phone: '',
     email: '',
@@ -571,7 +570,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const SyncBanner = () => {
     if (!liveMode) {
       return (
-        <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-warning">
+        <div className="flex items-start gap-2 p-3 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs text-warning">
           <AlertIcon className="w-4 h-4 shrink-0 mt-px" />
           <span>You're viewing sample data (offline demo sign-in). Sign out and sign in with your admin account to see real applications and students.</span>
         </div>
@@ -579,7 +578,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
     if (sync.state === 'error') {
       return (
-        <div className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-danger">
+        <div className="flex items-start gap-2 p-3 rounded-md bg-red-500/10 border border-red-500/30 text-xs text-danger">
           <AlertIcon className="w-4 h-4 shrink-0 mt-px" />
           <span className="flex-1">{sync.message}</span>
           <button onClick={() => void loadFromServer()} className="font-bold underline shrink-0">Try again</button>
@@ -707,13 +706,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleAddStudentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStudent.name || !newStudent.phone) return;
+    const course = newStudent.course || defaultCourse;
+    if (!course) { setAddStudentError('Add a program on the Programs page first.'); return; }
     setAddStudentError('');
     if (liveMode) {
       try {
         const created = await createStudent({
           name: newStudent.name.trim(),
           gender: newStudent.gender,
-          course: newStudent.course,
+          course,
           duration: newStudent.duration,
           phone: newStudent.phone.trim(),
           email: newStudent.email.trim() || undefined,
@@ -727,7 +728,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     } else {
       const newId = `REG-2026-0${students.length + 1}`;
       setStudents(prev => [...prev, {
-        id: newId, name: newStudent.name, gender: newStudent.gender as 'Male' | 'Female', course: newStudent.course,
+        id: newId, name: newStudent.name, gender: newStudent.gender as 'Male' | 'Female', course,
         duration: newStudent.duration, status: 'Active', phone: newStudent.phone,
         email: newStudent.email || `${newStudent.name.toLowerCase().replace(/\s+/g, '')}@gmail.com`,
         attendance: 100, feeStatus: 'Pending', balance: newStudent.balance, competency: 'Competent',
@@ -735,7 +736,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }]);
     }
     setAddStudentModalOpen(false);
-    setNewStudent({ name: '', gender: 'Female', course: 'Hair Dressing & Styling', duration: '3 Months', phone: '', email: '', balance: '2,500 ETB' });
+    setNewStudent({ name: '', gender: 'Female', course: '', duration: '3 Months', phone: '', email: '', balance: '2,500 ETB' });
   };
 
   const handleDeleteStudent = (id: string) => {
@@ -1023,7 +1024,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="flex items-center gap-1.5 sm:gap-3 text-xs shrink-0">
           {/* Active Role Status Badge */}
           {currentUser && (
-            <div className={`hidden sm:flex px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold items-center space-x-1 border ${
+            <div className={`hidden sm:flex px-2.5 py-1 rounded-md text-[10px] font-mono font-bold items-center space-x-1 border ${
               isAdmin
                 ? 'bg-amber-500/20 text-warning border-amber-500/40'
                 : isInstructor
@@ -1043,7 +1044,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               placeholder="Search records, students, certs..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="bg-[var(--bg-input)] text-xs pl-8 pr-4 py-1.5 rounded-xl border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-gold w-64"
+              className="bg-[var(--bg-input)] text-xs pl-8 pr-4 py-1.5 rounded-md border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-gold w-64"
             />
           </div>
 
@@ -1053,7 +1054,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* Theme Switcher */}
           <button
             onClick={() => onChangeTheme(themeMode === 'light' ? 'dark' : 'light')}
-            className="p-1.5 rounded-xl bg-[var(--bg-glass)] hover:bg-hover text-[var(--text-secondary)] transition-all border border-[var(--border-default)]"
+            className="p-1.5 rounded-md bg-[var(--bg-glass)] hover:bg-hover text-[var(--text-secondary)] transition-all border border-[var(--border-default)]"
             title="Toggle Light/Dark Theme"
           >
             {themeMode === 'light' ? <Sun className="w-4 h-4 text-warning" /> : <Moon className="w-4 h-4 text-gold-ink" />}
@@ -1068,7 +1069,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={onLogout}
             title="Sign Out"
-            className="p-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger hover:text-danger transition-all border border-red-500/20"
+            className="p-1.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-danger hover:text-danger transition-all border border-red-500/20"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -1100,7 +1101,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 placeholder="Search records, students, certs..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-[var(--bg-input)] text-xs pl-8 pr-4 py-2 rounded-xl border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-gold"
+                className="w-full bg-[var(--bg-input)] text-xs pl-8 pr-4 py-2 rounded-md border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-gold"
               />
             </div>
             <div className="px-3 py-2 text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-widest font-bold flex items-center justify-between">
@@ -1110,7 +1111,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('overview')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'overview'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1125,7 +1126,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('students')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'students'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1138,7 +1139,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('admissions')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'admissions'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1161,7 +1162,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('programs')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'programs'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1173,7 +1174,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('instructors')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'instructors'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1185,7 +1186,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('attendance')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'attendance'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1197,7 +1198,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('certificates')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'certificates'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1209,7 +1210,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('fees')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'fees'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1228,7 +1229,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('finance')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'finance'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1245,7 +1246,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('notifications')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'notifications'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1264,7 +1265,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <button
               onClick={() => setActiveTab('settings')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-3 transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center space-x-3 transition-all ${
                 activeTab === 'settings'
                   ? 'bg-gold text-black shadow-md font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -1277,7 +1278,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* ── Trash ── */}
             <button
               onClick={() => setActiveTab('trash')}
-              className={`w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-all ${
+              className={`w-full px-3 py-2 rounded-md text-xs font-semibold flex items-center justify-between transition-all ${
                 activeTab === 'trash'
                   ? 'bg-red-500/20 text-danger shadow-md font-bold border border-red-500/30'
                   : 'text-[var(--text-secondary)] hover:text-danger hover:bg-red-500/10'
@@ -1310,8 +1311,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {/* GUARD 1: Unauthenticated or Non-Staff Role Guard */}
           {(isUnauthenticated || isStudentOrApplicant) ? (
             <div className="max-w-2xl mx-auto py-16 px-6">
-              <div className="p-8 rounded-3xl bg-[var(--bg-panel)] border border-gold/40 shadow-2xl space-y-6 text-center">
-                <div className="w-16 h-16 rounded-2xl bg-gold/20 text-gold-ink border border-gold/30 flex items-center justify-center mx-auto shadow-inner">
+              <div className="p-8 rounded-lg bg-[var(--bg-panel)] border border-gold/40 shadow-2xl space-y-6 text-center">
+                <div className="w-16 h-16 rounded-md bg-gold/20 text-gold-ink border border-gold/30 flex items-center justify-center mx-auto shadow-inner">
                   <Lock className="w-8 h-8" />
                 </div>
                 <div className="space-y-2">
@@ -1330,7 +1331,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {onOpenSignIn && (
                     <button
                       onClick={onOpenSignIn}
-                      className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light shadow-lg flex items-center justify-center space-x-2"
+                      className="w-full sm:w-auto px-6 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light shadow-lg flex items-center justify-center space-x-2"
                     >
                       <ShieldCheck className="w-4 h-4" />
                       <span>Sign In as Admin</span>
@@ -1338,7 +1339,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   )}
                   <button
                     onClick={() => navigate('/')}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-hover text-[var(--text-primary)] font-semibold text-xs hover:bg-hover-strong border border-[var(--border-default)]"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-md bg-hover text-[var(--text-primary)] font-semibold text-xs hover:bg-hover-strong border border-[var(--border-default)]"
                   >
                     Exit Portal
                   </button>
@@ -1348,8 +1349,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           ) : isInstructor && ADMIN_ONLY_TABS.includes(activeTab) ? (
             /* GUARD 2: Instructor Restricted Management Tab Guard */
             <div className="max-w-3xl mx-auto py-12 px-6">
-              <div className="p-8 rounded-3xl bg-[var(--bg-panel)] border border-amber-500/40 shadow-2xl space-y-6 text-center relative overflow-hidden">
-                <div className="w-16 h-16 rounded-2xl bg-amber-500/20 text-warning border border-amber-500/30 flex items-center justify-center mx-auto shadow-inner">
+              <div className="p-8 rounded-lg bg-[var(--bg-panel)] border border-amber-500/40 shadow-2xl space-y-6 text-center relative overflow-hidden">
+                <div className="w-16 h-16 rounded-md bg-amber-500/20 text-warning border border-amber-500/30 flex items-center justify-center mx-auto shadow-inner">
                   <ShieldAlert className="w-8 h-8" />
                 </div>
 
@@ -1366,7 +1367,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
 
                 {/* Authorized Class Activities Quick Links */}
-                <div className="p-4 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] text-left space-y-3">
+                <div className="p-4 rounded-md bg-[var(--bg-glass)] border border-[var(--border-subtle)] text-left space-y-3">
                   <div className="text-[11px] font-mono text-[var(--text-secondary)] uppercase font-bold flex items-center space-x-1.5">
                     <CheckCircle className="w-3.5 h-3.5 text-success" />
                     <span>Your Authorized Class-Related Activities:</span>
@@ -1374,28 +1375,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                     <button
                       onClick={() => setActiveTab('students')}
-                      className="p-2.5 rounded-xl bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
+                      className="p-2.5 rounded-md bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
                     >
                       <Users className="w-4 h-4 text-gold-ink" />
                       <span>Student Roster</span>
                     </button>
                     <button
                       onClick={() => setActiveTab('attendance')}
-                      className="p-2.5 rounded-xl bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
+                      className="p-2.5 rounded-md bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
                     >
                       <CalendarCheck className="w-4 h-4 text-gold-ink" />
                       <span>Attendance Logs</span>
                     </button>
                     <button
                       onClick={() => setActiveTab('programs')}
-                      className="p-2.5 rounded-xl bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
+                      className="p-2.5 rounded-md bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
                     >
                       <BookOpen className="w-4 h-4 text-gold-ink" />
                       <span>Syllabus Tracks</span>
                     </button>
                     <button
                       onClick={() => setActiveTab('certificates')}
-                      className="p-2.5 rounded-xl bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
+                      className="p-2.5 rounded-md bg-[var(--bg-glass)] hover:bg-gold hover:text-black border border-[var(--border-default)] text-[var(--text-primary)] transition-all font-semibold flex items-center space-x-2"
                     >
                       <Award className="w-4 h-4 text-gold-ink" />
                       <span>Certificates View</span>
@@ -1406,7 +1407,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
                   <button
                     onClick={() => setActiveTab('students')}
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-gold to-gold text-black font-bold text-xs hover:brightness-110 shadow-lg flex items-center justify-center space-x-2"
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-md bg-gradient-to-r from-gold to-gold text-black font-bold text-xs hover:brightness-110 shadow-lg flex items-center justify-center space-x-2"
                   >
                     <span>Go to Class Activities (Student Roster)</span>
                     <ArrowRight className="w-4 h-4" />
@@ -1416,7 +1417,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onClick={() => {
                         onOpenInstructorDashboard();
                       }}
-                      className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-bold text-xs flex items-center justify-center space-x-2 border border-[var(--border-default)]"
+                      className="w-full sm:w-auto px-5 py-2.5 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-bold text-xs flex items-center justify-center space-x-2 border border-[var(--border-default)]"
                     >
                       <UserCheck className="w-4 h-4 text-gold-ink" />
                       <span>Open Dedicated Instructor Portal</span>
@@ -1429,7 +1430,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <>
               {/* Instructor Restricted Mode Informational Banner */}
               {isInstructor && (
-                <div className="p-3 mb-6 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-warning flex items-center justify-between">
+                <div className="p-3 mb-6 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs text-warning flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <ShieldAlert className="w-4 h-4 text-warning shrink-0" />
                     <span>
@@ -1441,7 +1442,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       onClick={() => {
                         onOpenInstructorDashboard();
                       }}
-                      className="px-3 py-1 rounded-xl bg-gold text-black font-bold text-[11px] hover:bg-gold-light shrink-0 ml-2 shadow-sm"
+                      className="px-3 py-1 rounded-md bg-gold text-black font-bold text-[11px] hover:bg-gold-light shrink-0 ml-2 shadow-sm"
                     >
                       Open Instructor Portal
                     </button>
@@ -1453,7 +1454,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {activeTab === 'overview' && (
             <div className="space-y-6">
               {/* Dashboard Banner */}
-              <div className="p-6 rounded-3xl bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-panel)] to-[var(--bg-base)] border border-gold/40 relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="p-6 rounded-lg bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-panel)] to-[var(--bg-base)] border border-gold/40 relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <div className="inline-flex items-center space-x-2 text-gold-ink text-xs font-mono font-bold uppercase tracking-widest mb-1">
                     <span>Live Operational Command Center</span>
@@ -1469,7 +1470,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="flex items-center space-x-3">
                   <button
                     onClick={() => setAddStudentModalOpen(true)}
-                    className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold to-gold text-black font-bold text-xs shadow-lg hover:brightness-110 transition-all flex items-center space-x-1.5"
+                    className="px-4 py-2.5 rounded-md bg-gradient-to-r from-gold to-gold text-black font-bold text-xs shadow-lg hover:brightness-110 transition-all flex items-center space-x-1.5"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Register New Student</span>
@@ -1495,7 +1496,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Recent Activity Logs Preview */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
+                <div className="lg:col-span-2 p-6 rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
                   <h3 className="text-sm font-bold text-[var(--text-primary)] mb-4 flex items-center justify-between">
                     <span>Recent Student Registrations</span>
                     <button onClick={() => setActiveTab('students')} className="text-xs text-gold-ink hover:underline">View All</button>
@@ -1528,14 +1529,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
-                <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
+                <div className="p-6 rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
                   <h3 className="text-sm font-bold text-[var(--text-primary)] mb-4 flex items-center justify-between">
                     <span>Audit Trail Log</span>
                     <Activity className="w-4 h-4 text-gold-ink" />
                   </h3>
                   <div className="space-y-3">
                     {logs.map(log => (
-                      <div key={log.id} className="p-3 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)] text-xs">
+                      <div key={log.id} className="p-3 rounded-md bg-[var(--bg-glass)] border border-[var(--border-subtle)] text-xs">
                         <div className="font-bold text-[var(--text-primary)]">{log.action}</div>
                         <div className="flex items-center justify-between text-[10px] text-[var(--text-secondary)] mt-1">
                           <span>By: {log.user}</span>
@@ -1558,8 +1559,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 const waiting = applications.filter(a => a.status === 'Pending Approval');
                 if (waiting.length === 0) return null;
                 return (
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-2xl border border-gold/40 bg-gold/10">
-                    <div className="w-10 h-10 rounded-xl bg-gold/20 text-gold-ink flex items-center justify-center shrink-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-md border border-gold/40 bg-gold/10">
+                    <div className="w-10 h-10 rounded-md bg-gold/20 text-gold-ink flex items-center justify-center shrink-0">
                       <UserPlusIcon className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0 text-xs">
@@ -1573,7 +1574,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                     <button
                       onClick={() => setActiveTab('admissions')}
-                      className="px-4 py-2.5 rounded-xl bg-gold text-black text-xs font-bold hover:brightness-110 transition-all whitespace-nowrap"
+                      className="px-4 py-2.5 rounded-md bg-gold text-black text-xs font-bold hover:brightness-110 transition-all whitespace-nowrap"
                     >
                       Review in Admissions
                     </button>
@@ -1601,14 +1602,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   />
                   <button
                     onClick={() => exportToCSV('Students_Registry', ['ID', 'Name', 'Gender', 'Course', 'Status', 'Phone', 'Attendance'], filteredStudents.map(s => [s.id, s.name, s.gender, s.course, s.status, s.phone, `${s.attendance}%`]))}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[var(--text-primary)] font-bold text-xs flex items-center space-x-1.5"
+                    className="px-3.5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-[var(--text-primary)] font-bold text-xs flex items-center space-x-1.5"
                   >
                     <Download className="w-4 h-4" />
                     <span>Export CSV</span>
                   </button>
                   <button
                     onClick={() => setAddStudentModalOpen(true)}
-                    className="px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs flex items-center space-x-1.5 hover:bg-gold-light"
+                    className="px-4 py-2 rounded-md bg-gold text-black font-bold text-xs flex items-center space-x-1.5 hover:bg-gold-light"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Student</span>
@@ -1617,7 +1618,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Table */}
-              <div className="bg-[var(--bg-panel)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+              <div className="bg-[var(--bg-panel)] rounded-lg border border-[var(--border-default)] overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
@@ -1712,7 +1713,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onClick={() => { if (liveMode) void loadFromServer(); }}
                   disabled={!liveMode || sync.state === 'loading'}
                   title={liveMode ? 'Load the latest applications' : 'Sign in with your admin account to load real applications'}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gold text-black text-xs font-bold hover:brightness-110 transition-all disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2 rounded-md bg-gold text-black text-xs font-bold hover:brightness-110 transition-all disabled:opacity-50"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${sync.state === 'loading' ? 'animate-spin' : ''}`} />
                   <span className="hidden sm:inline">Refresh Applications</span>
@@ -1722,7 +1723,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <SyncBanner />
               {admissionsNotice && (
-                <div role="status" className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border ${
+                <div role="status" className={`flex items-center gap-2 px-4 py-2.5 rounded-md text-xs font-semibold border ${
                   admissionsNotice.tone === 'ok' ? 'bg-emerald-500/10 border-emerald-500/30 text-success' : 'bg-red-500/10 border-red-500/30 text-danger'
                 }`}>
                   {admissionsNotice.tone === 'ok' ? <CheckCircle className="w-4 h-4 shrink-0" /> : <AlertIcon className="w-4 h-4 shrink-0" />}
@@ -1730,13 +1731,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               )}
               {liveMode && sync.state !== 'error' && applications.length === 0 && (
-                <div className="p-8 rounded-3xl border border-dashed border-[var(--border-default)] text-center text-xs text-[var(--text-muted)]">
+                <div className="p-8 rounded-lg border border-dashed border-[var(--border-default)] text-center text-xs text-[var(--text-muted)]">
                   {sync.state === 'loading' ? 'Loading applications…' : 'No applications yet. New ones from the Enrollment Application appear here.'}
                 </div>
               )}
 
               {/* Status tabs */}
-              <div role="tablist" aria-label="Application status" className="flex gap-1 p-1 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] w-full sm:w-fit overflow-x-auto">
+              <div role="tablist" aria-label="Application status" className="flex gap-1 p-1 rounded-md bg-[var(--bg-panel)] border border-[var(--border-default)] w-full sm:w-fit overflow-x-auto">
                 {([
                   { key: 'Pending Approval' as const, label: 'Pending', icon: <Clock className="w-3.5 h-3.5" />, tone: 'bg-amber-500/20 text-warning' },
                   { key: 'Approved & Registered' as const, label: 'Approved', icon: <CheckCircle className="w-3.5 h-3.5" />, tone: 'bg-emerald-500/20 text-success' },
@@ -1749,7 +1750,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setAdmissionsFilter(tab.key)}
-                      className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                      className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-md text-xs font-bold whitespace-nowrap transition-all ${
                         active ? 'bg-gold text-black shadow-md shadow-gold/20' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-hover'
                       }`}
                     >
@@ -1764,7 +1765,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {applications.length > 0 && filteredApplications.length === 0 && (
-                <div className="p-8 rounded-3xl border border-dashed border-[var(--border-default)] text-center text-xs text-[var(--text-muted)]">
+                <div className="p-8 rounded-lg border border-dashed border-[var(--border-default)] text-center text-xs text-[var(--text-muted)]">
                   {admissionsFilter === 'Pending Approval' ? 'No applications are waiting for review.'
                     : admissionsFilter === 'Approved & Registered' ? 'No approved applications yet.'
                     : 'No rejected applications.'}
@@ -1772,7 +1773,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               )}
 
               {admissionsLayout === 'table' && filteredApplications.length > 0 && (
-                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-lg border border-[var(--border-default)] overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
@@ -1892,7 +1893,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {admissionsLayout === 'cards' && filteredApplications.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredApplications.map((app) => (
-                  <div key={app.id} className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col justify-between space-y-4">
+                  <div key={app.id} className="p-5 rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col justify-between space-y-4">
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-mono text-[10px] text-gold-ink font-bold">{app.id}</span>
@@ -1918,14 +1919,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </h3>
                       <p className="text-xs text-[var(--text-secondary)] mt-0.5">{app.phone} • {app.email}</p>
 
-                      <div className="mt-3 p-3 rounded-2xl bg-inset text-xs space-y-1 font-mono">
+                      <div className="mt-3 p-3 rounded-md bg-inset text-xs space-y-1 font-mono">
                         <div><span className="text-[var(--text-muted)]">Program:</span> {app.program}</div>
                         <div><span className="text-[var(--text-muted)]">Shift:</span> {app.shift} ({app.duration})</div>
                         <div><span className="text-[var(--text-muted)]">Applied:</span> {app.date}</div>
                       </div>
 
                       {app.status === 'Rejected' && (app as any).rejectionReason && (
-                        <div className="mt-2 p-2 rounded-xl bg-red-500/10 border border-red-500/25">
+                        <div className="mt-2 p-2 rounded-md bg-red-500/10 border border-red-500/25">
                           <div className="text-[10px] font-bold text-danger uppercase mb-1">Rejection Reason:</div>
                           <div className="text-xs text-danger">{(app as any).rejectionReason}</div>
                         </div>
@@ -1935,7 +1936,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="space-y-2">
                       <button
                         onClick={() => openReceipt(app)}
-                        className={`w-full py-2 rounded-xl hover:bg-hover text-xs font-semibold flex items-center justify-center space-x-1 border ${
+                        className={`w-full py-2 rounded-md hover:bg-hover text-xs font-semibold flex items-center justify-center space-x-1 border ${
                           viewedReceipts.has(app.id)
                             ? 'bg-[var(--bg-glass)] border-emerald-500/30 text-success'
                             : app.status === 'Pending Approval'
@@ -1958,7 +1959,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             disabled={!viewedReceipts.has(app.id)}
                             title={viewedReceipts.has(app.id) ? 'Approve application' : 'View the receipt first'}
                                     aria-label="Approve"
-                            className="flex-1 py-2 rounded-xl bg-emerald-600 enabled:hover:bg-emerald-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="flex-1 py-2 rounded-md bg-emerald-600 enabled:hover:bg-emerald-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <CheckCircle className="w-3.5 h-3.5" />
                             <span className="hidden xl:inline">Approve</span>
@@ -1968,7 +1969,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             disabled={!viewedReceipts.has(app.id)}
                             title={viewedReceipts.has(app.id) ? 'Reject application' : 'View the receipt first'}
                                     aria-label="Reject"
-                            className="flex-1 py-2 rounded-xl bg-red-600/80 enabled:hover:bg-red-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="flex-1 py-2 rounded-md bg-red-600/80 enabled:hover:bg-red-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                           >
                             <XCircle className="w-3.5 h-3.5" />
                             <span className="hidden xl:inline">Reject</span>
@@ -1987,7 +1988,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <button
                           onClick={() => void handleRestoreApplication(app.id)}
                           title="Restore to Pending (under review)" aria-label="Restore"
-                          className="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                          className="w-full py-2 rounded-md bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           Restore to Pending
@@ -2030,7 +2031,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   />
                   <button
                     onClick={() => setAddInstructorModalOpen(true)}
-                    className="px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs flex items-center space-x-1.5 hover:bg-gold-light transition-all shadow"
+                    className="px-4 py-2 rounded-md bg-gold text-black font-bold text-xs flex items-center space-x-1.5 hover:bg-gold-light transition-all shadow"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Instructor</span>
@@ -2047,7 +2048,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Instructor table */}
               {instructorsLayout === 'table' && (
-                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-lg border border-[var(--border-default)] overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
@@ -2078,7 +2079,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         >
                           <td className="p-3.5">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-xl bg-gold text-black font-bold flex items-center justify-center text-sm font-serif shrink-0">
+                              <div className="w-8 h-8 rounded-md bg-gold text-black font-bold flex items-center justify-center text-sm font-serif shrink-0">
                                 {ins.name.charAt(0)}
                               </div>
                               <div className="min-w-0">
@@ -2143,11 +2144,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     key={ins.id}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 hover:-translate-y-0.5 transition-all duration-300 space-y-4"
+                    className="p-5 rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 hover:-translate-y-0.5 transition-all duration-300 space-y-4"
                   >
                     {/* Avatar + status */}
                     <div className="flex items-start justify-between">
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold to-gold text-black font-bold flex items-center justify-center text-lg font-serif shadow">
+                      <div className="w-12 h-12 rounded-md bg-gradient-to-br from-gold to-gold text-black font-bold flex items-center justify-center text-lg font-serif shadow">
                         {ins.name.charAt(0)}
                       </div>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold font-mono ${
@@ -2179,11 +2180,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                     {/* Stats row */}
                     <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-[var(--text-secondary)]">
-                      <div className="p-2 rounded-xl bg-inset text-center">
+                      <div className="p-2 rounded-md bg-inset text-center">
                         <div className="font-bold text-[var(--text-primary)]">{ins.experience}</div>
                         <div className="text-[9px] uppercase">Experience</div>
                       </div>
-                      <div className="p-2 rounded-xl bg-inset text-center">
+                      <div className="p-2 rounded-md bg-inset text-center">
                         <div className="font-bold text-[var(--text-primary)]">{ins.activeStudents}</div>
                         <div className="text-[9px] uppercase">Students</div>
                       </div>
@@ -2199,13 +2200,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="flex gap-2">
                       <button
                         onClick={() => startEditInstructor(ins)}
-                        className="flex-1 py-1.5 rounded-xl bg-gold/10 hover:bg-gold/20 text-gold-ink text-[11px] font-bold flex items-center justify-center gap-1 transition-all border border-gold/20"
+                        className="flex-1 py-1.5 rounded-md bg-gold/10 hover:bg-gold/20 text-gold-ink text-[11px] font-bold flex items-center justify-center gap-1 transition-all border border-gold/20"
                       >
                         <Edit className="w-3 h-3" /> Edit
                       </button>
                       <button
                         onClick={() => setConfirmTarget({ id: ins.id, type: 'instructor', label: ins.name })}
-                        className="flex-1 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger text-[11px] font-bold flex items-center justify-center gap-1 transition-all"
+                        className="flex-1 py-1.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-danger text-[11px] font-bold flex items-center justify-center gap-1 transition-all"
                       >
                         <Trash2 className="w-3 h-3" /> Remove
                       </button>
@@ -2248,7 +2249,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Top tabs: Certificates | Transcripts, with a Cards | Table switch */}
               <div className="flex flex-wrap items-center justify-between gap-3">
-              <div role="tablist" aria-label="Certificates and transcripts" className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] w-fit">
+              <div role="tablist" aria-label="Certificates and transcripts" className="flex flex-wrap gap-1.5 p-1 rounded-md bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] w-fit">
                 {([
                   { id: 'certificates', label: 'Certificates', icon: <Award className="w-3.5 h-3.5" />, count: certificates.length },
                   { id: 'transcripts', label: 'Transcripts', icon: <FileText className="w-3.5 h-3.5" />, count: students.length },
@@ -2258,7 +2259,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     role="tab"
                     aria-selected={certView === t.id}
                     onClick={() => setCertView(t.id)}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold transition-all ${
                       certView === t.id
                         ? 'bg-gold text-black shadow-md'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -2295,7 +2296,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {certView === 'transcripts' && certLayout === 'table' && (
-                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-lg border border-[var(--border-default)] overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
@@ -2355,7 +2356,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {certView === 'transcripts' && certLayout === 'cards' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {students.map(s => (
-                    <div key={s.id} className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 transition-all duration-300 space-y-3">
+                    <div key={s.id} className="p-5 rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 transition-all duration-300 space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="font-mono text-[10px] text-gold-ink font-bold">{s.id}</span>
                         <span className="px-2 py-0.5 rounded-full bg-gold/15 text-gold-ink text-[10px] font-bold">{s.competency}</span>
@@ -2366,7 +2367,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <p className="text-xs text-[var(--text-secondary)]">{s.course}</p>
                       </div>
 
-                      <div className="p-2.5 rounded-xl bg-inset text-[11px] font-mono text-[var(--text-secondary)]">
+                      <div className="p-2.5 rounded-md bg-inset text-[11px] font-mono text-[var(--text-secondary)]">
                         <div>Duration: {s.duration}</div>
                         <div>
                           Attendance:{' '}
@@ -2376,7 +2377,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                       <button
                         onClick={() => openTranscript(s)}
-                        className="w-full py-2 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light flex items-center justify-center gap-1.5"
+                        className="w-full py-2 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light flex items-center justify-center gap-1.5"
                       >
                         <FileText className="w-3.5 h-3.5" />
                         View & Print Transcript
@@ -2387,7 +2388,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               )}
 
               {certView === 'certificates' && certLayout === 'table' && (
-                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+                <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-lg border border-[var(--border-default)] overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
@@ -2443,7 +2444,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {certView === 'certificates' && certLayout === 'cards' && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {certificates.map(c => (
-                  <div key={c.certNo} className="p-5 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-gold/40 space-y-3">
+                  <div key={c.certNo} className="p-5 rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-gold/40 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[10px] text-gold-ink font-bold">{c.certNo}</span>
                       <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">{c.status}</span>
@@ -2454,14 +2455,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <p className="text-xs text-[var(--text-secondary)]">{c.program}</p>
                     </div>
 
-                    <div className="p-2.5 rounded-xl bg-inset text-[11px] font-mono text-[var(--text-secondary)]">
+                    <div className="p-2.5 rounded-md bg-inset text-[11px] font-mono text-[var(--text-secondary)]">
                       <div>Issued Date: {c.issueDate}</div>
                       <div>Grade: {c.grade}</div>
                     </div>
 
                     <button
                       onClick={() => setSelectedCertPrint(c)}
-                      className="w-full py-2 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light"
+                      className="w-full py-2 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light"
                     >
                       View & Print Certificate
                     </button>
@@ -2511,7 +2512,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <AccountSettingsCard />
 
               {/* Profile Settings Card */}
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-6">
+              <div className="p-6 rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-6">
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
                   <div>
                     <h2 className="text-xl font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
@@ -2525,17 +2526,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
                     <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold">Full Name</label>
-                    <input type="text" readOnly value={currentUser?.fullName || 'System Administrator'} className="w-full mt-1 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] cursor-not-allowed opacity-75" />
+                    <input type="text" readOnly value={currentUser?.fullName || 'System Administrator'} className="w-full mt-1 p-3 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] cursor-not-allowed opacity-75" />
                   </div>
                   <div>
                     <label className="text-[var(--text-secondary)] font-mono text-[10px] uppercase font-bold">Role</label>
-                    <input type="text" readOnly value={currentUser?.role || 'Super Admin'} className="w-full mt-1 p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] cursor-not-allowed opacity-75" />
+                    <input type="text" readOnly value={currentUser?.role || 'Super Admin'} className="w-full mt-1 p-3 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] cursor-not-allowed opacity-75" />
                   </div>
                 </div>
               </div>
 
               {/* Change Password Card */}
-              <div className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-6">
+              <div className="p-6 rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-6">
                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-4">
                   <div>
                     <h2 className="text-xl font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
@@ -2578,7 +2579,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       placeholder="Enter your current password"
-                      className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all" 
+                      className="w-full p-3 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all" 
                     />
                   </div>
 
@@ -2593,7 +2594,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         value={newPassword}
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="Enter new password"
-                        className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all" 
+                        className="w-full p-3 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all" 
                       />
                     </div>
                     <div>
@@ -2606,12 +2607,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Confirm new password"
-                        className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all" 
+                        className="w-full p-3 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all" 
                       />
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30">
+                  <div className="p-4 rounded-md bg-blue-500/10 border border-blue-500/30">
                     <div className="flex items-start space-x-2">
                       <AlertTriangle className="w-4 h-4 text-info shrink-0 mt-0.5" />
                       <div className="text-xs text-info">
@@ -2628,14 +2629,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         setNewPassword('');
                         setConfirmPassword('');
                       }}
-                      className="px-5 py-2.5 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-default)] text-[var(--text-secondary)] font-bold text-xs hover:bg-hover transition-all"
+                      className="px-5 py-2.5 rounded-md bg-[var(--bg-glass)] border border-[var(--border-default)] text-[var(--text-secondary)] font-bold text-xs hover:bg-hover transition-all"
                     >
                       Cancel
                     </button>
                     <button 
                       type="submit"
                       disabled={passwordChangeSuccess}
-                      className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-5 py-2.5 rounded-md bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {passwordChangeSuccess ? (
                         <>
@@ -2674,7 +2675,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     onClick={() => {
                       setConfirmTarget({ id: '__all__', type: 'student', label: 'ALL items in Trash' });
                     }}
-                    className="px-4 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-danger border border-red-500/30 font-bold text-xs flex items-center gap-1.5 transition-all"
+                    className="px-4 py-2 rounded-md bg-red-500/15 hover:bg-red-500/25 text-danger border border-red-500/30 font-bold text-xs flex items-center gap-1.5 transition-all"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Empty Trash ({trashedItems.length})
@@ -2689,7 +2690,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   animate={{ opacity: 1, y: 0 }}
                   className="flex flex-col items-center justify-center py-24 gap-4 text-center"
                 >
-                  <div className="w-16 h-16 rounded-2xl bg-[var(--bg-glass)] border border-[var(--border-default)] flex items-center justify-center">
+                  <div className="w-16 h-16 rounded-md bg-[var(--bg-glass)] border border-[var(--border-default)] flex items-center justify-center">
                     <Trash2 className="w-7 h-7 text-[var(--text-muted)]" />
                   </div>
                   <div>
@@ -2708,10 +2709,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       initial={{ opacity: 0, x: -8 }}
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 8 }}
-                      className="flex items-center gap-4 p-4 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-red-500/20 transition-all"
+                      className="flex items-center gap-4 p-4 rounded-md bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-red-500/20 transition-all"
                     >
                       {/* Type badge + avatar */}
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm font-serif ${
+                      <div className={`w-10 h-10 rounded-md flex items-center justify-center shrink-0 font-bold text-sm font-serif ${
                         item.type === 'instructor'
                           ? 'bg-amber-500/15 text-warning border border-amber-500/25'
                           : 'bg-blue-500/15 text-info border border-blue-500/25'
@@ -2759,7 +2760,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             }
                             setTrashedItems(prev => prev.filter(t => t.id !== item.id));
                           }}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-success border border-emerald-500/25 text-[11px] font-bold transition-all"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-success border border-emerald-500/25 text-[11px] font-bold transition-all"
                         >
                           <RefreshCw className="w-3 h-3" />
                           Restore
@@ -2768,7 +2769,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {/* Permanent delete */}
                         <button
                           onClick={() => setTrashedItems(prev => prev.filter(t => t.id !== item.id))}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger border border-red-500/20 text-[11px] font-bold transition-all"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-red-500/10 hover:bg-red-500/20 text-danger border border-red-500/20 text-[11px] font-bold transition-all"
                           title="Permanently delete — cannot be undone"
                         >
                           <X className="w-3 h-3" />
@@ -2820,7 +2821,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               >
                 <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--border-default)]">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 rounded-2xl bg-gold/15 text-gold-ink flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-md bg-gold/15 text-gold-ink flex items-center justify-center shrink-0">
                       <Award className="w-6 h-6" />
                     </div>
                     <div className="min-w-0">
@@ -2837,7 +2838,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="flex-1 overflow-y-auto p-5 space-y-5">
                   <section className="space-y-2">
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Certificate</h4>
-                    <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                    <div className="p-4 rounded-md bg-inset text-xs space-y-2">
                       <Row k="Program">{cert.program}</Row>
                       <Row k="Grade">{cert.grade}</Row>
                       <Row k="Issued">{cert.issueDate}</Row>
@@ -2849,7 +2850,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)] flex items-center gap-1.5">
                         <ShieldCheck className="w-3 h-3" /> Verification link
                       </h4>
-                      <div className="flex items-center gap-2 p-2 pl-3 rounded-2xl bg-inset">
+                      <div className="flex items-center gap-2 p-2 pl-3 rounded-md bg-inset">
                         <span className="flex-1 min-w-0 truncate font-mono text-[11px] text-[var(--text-secondary)]" title={cert.verificationUrl}>{cert.verificationUrl}</span>
                         <button
                           onClick={() => {
@@ -2869,7 +2870,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {student ? (
                       <button
                         onClick={() => { close(); setDetailStudentId(student.id); }}
-                        className="w-full text-left p-4 rounded-2xl bg-inset hover:bg-hover border border-transparent hover:border-gold/30 text-xs space-y-2 transition-all"
+                        className="w-full text-left p-4 rounded-md bg-inset hover:bg-hover border border-transparent hover:border-gold/30 text-xs space-y-2 transition-all"
                       >
                         <Row k="Student ID"><span className="font-mono text-gold-ink">{student.id}</span></Row>
                         <Row k="Attendance">
@@ -2879,7 +2880,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <span className="block pt-1 text-[11px] font-semibold text-gold-ink">Open student details →</span>
                       </button>
                     ) : (
-                      <p className="p-4 rounded-2xl bg-inset text-xs text-[var(--text-muted)]">No matching record in the current student list.</p>
+                      <p className="p-4 rounded-md bg-inset text-xs text-[var(--text-muted)]">No matching record in the current student list.</p>
                     )}
                   </section>
                 </div>
@@ -2887,14 +2888,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="p-5 border-t border-[var(--border-default)] flex gap-2">
                   <button
                     onClick={() => { close(); setSelectedCertPrint(cert); }}
-                    className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
                   >
                     <Award className="w-4 h-4" /> View & Print Certificate
                   </button>
                   {student && (
                     <button
                       onClick={() => { close(); openTranscript(student); }}
-                      className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all flex items-center justify-center gap-1.5"
+                      className="py-2.5 px-4 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all flex items-center justify-center gap-1.5"
                     >
                       <FileText className="w-4 h-4" /> Transcript
                     </button>
@@ -2934,7 +2935,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               >
                 <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--border-default)]">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 rounded-2xl bg-gold text-black font-bold flex items-center justify-center text-lg font-serif shrink-0">
+                    <div className="w-12 h-12 rounded-md bg-gold text-black font-bold flex items-center justify-center text-lg font-serif shrink-0">
                       {ins.name.charAt(0)}
                     </div>
                     <div className="min-w-0">
@@ -2973,7 +2974,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <section className="space-y-2">
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Lead instructor for</h4>
                     {leads.length > 0 ? (
-                      <ul className="p-4 rounded-2xl bg-inset text-xs space-y-1.5">
+                      <ul className="p-4 rounded-md bg-inset text-xs space-y-1.5">
                         {leads.map(p => (
                           <li key={p.id} className="flex items-center justify-between gap-3">
                             <span className="text-[var(--text-primary)] font-medium">{p.name}</span>
@@ -2982,13 +2983,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         ))}
                       </ul>
                     ) : (
-                      <p className="p-4 rounded-2xl bg-inset text-xs text-[var(--text-muted)]">Not the lead instructor of any program on the website.</p>
+                      <p className="p-4 rounded-md bg-inset text-xs text-[var(--text-muted)]">Not the lead instructor of any program on the website.</p>
                     )}
                   </section>
 
                   <section className="space-y-2">
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Contact</h4>
-                    <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                    <div className="p-4 rounded-md bg-inset text-xs space-y-2">
                       <div className="flex justify-between gap-4">
                         <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5">Phone</span>
                         <a href={`tel:${ins.phone.replace(/\s+/g, '')}`} className="text-[var(--text-primary)] font-medium hover:text-gold-ink">{ins.phone}</a>
@@ -3004,13 +3005,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="p-5 border-t border-[var(--border-default)] flex gap-2">
                   <button
                     onClick={() => { close(); startEditInstructor(ins); }}
-                    className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
                   >
                     <Edit className="w-4 h-4" /> Edit
                   </button>
                   <button
                     onClick={() => { close(); setConfirmTarget({ id: ins.id, type: 'instructor', label: ins.name }); }}
-                    className="py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                    className="py-2.5 px-4 rounded-md bg-red-500/10 hover:bg-red-500/20 text-danger font-bold text-xs transition-all flex items-center justify-center gap-1.5"
                   >
                     <Trash2 className="w-4 h-4" /> Remove
                   </button>
@@ -3054,7 +3055,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               >
                 <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--border-default)]">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 rounded-2xl bg-gold text-black font-bold flex items-center justify-center text-lg font-serif shrink-0">
+                    <div className="w-12 h-12 rounded-md bg-gold text-black font-bold flex items-center justify-center text-lg font-serif shrink-0">
                       {st.name.charAt(0)}
                     </div>
                     <div className="min-w-0">
@@ -3091,7 +3092,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <section className="space-y-2">
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Program</h4>
-                    <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                    <div className="p-4 rounded-md bg-inset text-xs space-y-2">
                       <Row k="Course">{st.course}</Row>
                       <Row k="Duration">{st.duration}</Row>
                       <Row k="Competency">{st.competency}</Row>
@@ -3101,7 +3102,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                   <section className="space-y-2">
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Contact</h4>
-                    <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                    <div className="p-4 rounded-md bg-inset text-xs space-y-2">
                       <Row k="Phone"><a href={`tel:${st.phone.replace(/\s+/g, '')}`} className="hover:text-gold-ink">{st.phone}</a></Row>
                       <Row k="Email"><a href={`mailto:${st.email}`} className="hover:text-gold-ink">{st.email}</a></Row>
                       <Row k="Gender">{st.gender}</Row>
@@ -3112,13 +3113,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="p-5 border-t border-[var(--border-default)] flex gap-2">
                   <button
                     onClick={() => { close(); openTranscript(st); }}
-                    className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
                   >
                     <FileText className="w-4 h-4" /> Transcript
                   </button>
                   <button
                     onClick={() => { close(); handleDeleteStudent(st.id); }}
-                    className="py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                    className="py-2.5 px-4 rounded-md bg-red-500/10 hover:bg-red-500/20 text-danger font-bold text-xs transition-all flex items-center justify-center gap-1.5"
                   >
                     <Trash2 className="w-4 h-4" /> Delete
                   </button>
@@ -3173,14 +3174,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     const file = app.fromServer ? receiptFiles[app.id] : { url: app.paymentReceipt };
                     if (!file || (!file.url && !file.error)) {
                       return (
-                        <div className="h-48 rounded-2xl bg-inset flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+                        <div className="h-48 rounded-md bg-inset flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
                           <LoaderIcon className="w-4 h-4 animate-spin" /> Loading receipt…
                         </div>
                       );
                     }
                     if (file.error || !file.url) {
                       return (
-                        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-warning flex items-start gap-2">
+                        <div className="p-4 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs text-warning flex items-start gap-2">
                           <AlertIcon className="w-4 h-4 shrink-0 mt-px" />{file.error || 'No receipt.'}
                         </div>
                       );
@@ -3188,7 +3189,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     if (file.isPdf) {
                       return (
                         <a href={file.url} target="_blank" rel="noopener noreferrer"
-                          className="flex items-center justify-center gap-2 h-32 rounded-2xl bg-inset border border-[var(--border-default)] text-sm font-semibold text-gold-ink hover:border-gold/50">
+                          className="flex items-center justify-center gap-2 h-32 rounded-md bg-inset border border-[var(--border-default)] text-sm font-semibold text-gold-ink hover:border-gold/50">
                           <FileText className="w-5 h-5" /> Open the PDF receipt <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       );
@@ -3199,7 +3200,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Open full size in a new tab"
-                        className="group block relative rounded-2xl overflow-hidden border border-[var(--border-default)] bg-inset"
+                        className="group block relative rounded-md overflow-hidden border border-[var(--border-default)] bg-inset"
                       >
                         <img src={file.url} alt={`Payment receipt from ${app.name}`} className="w-full max-h-[55vh] object-contain" />
                         <span className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/60 text-white text-[10px] font-semibold inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -3209,7 +3210,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     );
                   })()}
 
-                  <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                  <div className="p-4 rounded-md bg-inset text-xs space-y-2">
                     {[
                       ['Status', app.status],
                       ['Program', app.program],
@@ -3232,7 +3233,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="p-5 border-t border-[var(--border-default)]">
                     <button
                       onClick={() => { close(); void handleRestoreApplication(app.id); }}
-                      className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                      className="w-full py-2.5 rounded-md bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
                     >
                       <RotateCcw className="w-4 h-4" /> Restore to Pending
                     </button>
@@ -3244,13 +3245,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="flex gap-2">
                       <button
                         onClick={() => { close(); handleApproveApplication(app.id); }}
-                        className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                        className="flex-1 py-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
                       >
                         <CheckCircle className="w-4 h-4" /> Approve
                       </button>
                       <button
                         onClick={() => { close(); handleRejectApplication(app.id); }}
-                        className="flex-1 py-2.5 rounded-xl bg-red-600/80 hover:bg-red-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                        className="flex-1 py-2.5 rounded-md bg-red-600/80 hover:bg-red-600 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
                       >
                         <XCircle className="w-4 h-4" /> Reject
                       </button>
@@ -3272,7 +3273,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="bg-[var(--bg-panel)] border border-gold/40 rounded-3xl p-6 max-w-md w-full space-y-4 h-full max-h-screen overflow-y-auto"
+              className="bg-[var(--bg-panel)] border border-gold/40 rounded-lg p-6 max-w-md w-full space-y-4 h-full max-h-screen overflow-y-auto"
             >
             <div className="flex items-center justify-between text-[var(--text-primary)] border-b border-[var(--border-default)] pb-3">
               <h3 className="text-base font-bold font-serif">Register New Student</h3>
@@ -3283,7 +3284,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <form onSubmit={e => void handleAddStudentSubmit(e)} className="space-y-3 text-xs">
               {addStudentError && (
-                <div role="alert" className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-danger">
+                <div role="alert" className="flex items-start gap-2 p-3 rounded-md bg-red-500/10 border border-red-500/30 text-danger">
                   <AlertIcon className="w-4 h-4 shrink-0 mt-px" />{addStudentError}
                 </div>
               )}
@@ -3295,7 +3296,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={newStudent.name}
                   onChange={(e) => setNewStudent({ ...newStudent, name: e.target.value })}
                   placeholder="e.g. Abebe Kebede"
-                  className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
+                  className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
                 />
               </div>
 
@@ -3304,7 +3305,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={newStudent.gender}
                   onChange={(e) => setNewStudent({ ...newStudent, gender: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
+                  className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
                 >
                   <option value="Female">Female</option>
                   <option value="Male">Male</option>
@@ -3314,14 +3315,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div>
                 <label className="block text-[var(--text-secondary)] font-bold mb-1">Course Program</label>
                 <select
-                  value={newStudent.course}
+                  value={newStudent.course || defaultCourse}
                   onChange={(e) => setNewStudent({ ...newStudent, course: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
+                  className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
                 >
-                  <option value="Hair Dressing & Styling">Hair Dressing & Styling</option>
-                  <option value="Barbering & Grooming">Barbering & Grooming</option>
-                  <option value="Makeup Artistry">Makeup Artistry</option>
-                  <option value="Nail Care Technology">Nail Care Technology</option>
+                  {programs.map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
                 </select>
               </div>
 
@@ -3330,7 +3328,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={newStudent.duration}
                   onChange={(e) => setNewStudent({ ...newStudent, duration: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
+                  className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
                 >
                   <option value="3 Months">3 Months</option>
                   <option value="6 Months">6 Months</option>
@@ -3345,21 +3343,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={newStudent.phone}
                   onChange={(e) => setNewStudent({ ...newStudent, phone: e.target.value })}
                   placeholder="+251 91 123 4567"
-                  className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
+                  className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
                 />
               </div>
 
               <div className="pt-2 flex items-center space-x-2">
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light"
+                  className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light"
                 >
                   Confirm Registration
                 </button>
                 <button
                   type="button"
                   onClick={() => setAddStudentModalOpen(false)}
-                  className="py-2.5 px-4 rounded-xl bg-hover text-[var(--text-primary)] font-semibold text-xs"
+                  className="py-2.5 px-4 rounded-md bg-hover text-[var(--text-primary)] font-semibold text-xs"
                 >
                   Cancel
                 </button>
@@ -3384,11 +3382,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.9, y: 16, opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 340 }}
-              className="bg-[var(--bg-panel)] border border-red-500/30 rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-5"
+              className="bg-[var(--bg-panel)] border border-red-500/30 rounded-lg p-6 max-w-sm w-full shadow-2xl space-y-5"
             >
               {/* Icon + title */}
               <div className="flex flex-col items-center text-center gap-3">
-                <div className="w-14 h-14 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
+                <div className="w-14 h-14 rounded-md bg-red-500/15 border border-red-500/30 flex items-center justify-center">
                   <AlertTriangle className="w-7 h-7 text-danger" />
                 </div>
                 <div>
@@ -3409,13 +3407,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="flex gap-3">
                 <button
                   onClick={handleConfirmDelete}
-                  className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-xs transition-all shadow"
+                  className="flex-1 py-2.5 rounded-md bg-red-500 hover:bg-red-600 text-white font-bold text-xs transition-all shadow"
                 >
                   Yes, Delete
                 </button>
                 <button
                   onClick={() => setConfirmTarget(null)}
-                  className="flex-1 py-2.5 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all"
+                  className="flex-1 py-2.5 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all"
                 >
                   Cancel
                 </button>
@@ -3439,11 +3437,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.9, y: 16, opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 340 }}
-              className="bg-[var(--bg-panel)] border border-emerald-500/30 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5"
+              className="bg-[var(--bg-panel)] border border-emerald-500/30 rounded-lg p-6 max-w-md w-full shadow-2xl space-y-5"
             >
               {/* Icon + title */}
               <div className="flex items-center gap-3 border-b border-[var(--border-default)] pb-4">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-md bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
                   <CheckCircle className="w-5 h-5 text-success" />
                 </div>
                 <div>
@@ -3455,7 +3453,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Info message */}
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+              <div className="p-3 rounded-md bg-emerald-500/10 border border-emerald-500/25">
                 <p className="text-xs text-success leading-relaxed">
                   ✓ Student will be added to the system<br />
                   ✓ Registration fee will be logged in Finance<br />
@@ -3468,7 +3466,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   onClick={() => void confirmApproveApplication()}
                   disabled={reviewBusy}
-                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all shadow flex items-center justify-center gap-1.5 disabled:opacity-60"
+                  className="flex-1 py-2.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all shadow flex items-center justify-center gap-1.5 disabled:opacity-60"
                 >
                   {reviewBusy ? <LoaderIcon className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                   Confirm Approval
@@ -3477,7 +3475,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onClick={() => {
                     setApproveApplicationId(null);
                   }}
-                  className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all"
+                  className="py-2.5 px-4 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all"
                 >
                   Cancel
                 </button>
@@ -3501,11 +3499,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.9, y: 16, opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 340 }}
-              className="bg-[var(--bg-panel)] border border-red-500/30 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-5"
+              className="bg-[var(--bg-panel)] border border-red-500/30 rounded-lg p-6 max-w-md w-full shadow-2xl space-y-5"
             >
               {/* Icon + title */}
               <div className="flex items-center gap-3 border-b border-[var(--border-default)] pb-4">
-                <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-md bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
                   <XCircle className="w-5 h-5 text-danger" />
                 </div>
                 <div>
@@ -3526,7 +3524,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder="e.g. Screenshot is unclear, payment amount incorrect, duplicate submission..."
                   rows={4}
-                  className="w-full p-3 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-red-400 transition-all resize-none"
+                  className="w-full p-3 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-red-400 transition-all resize-none"
                   autoFocus
                 />
                 <p className="text-[10px] text-[var(--text-muted)] mt-1.5">
@@ -3539,7 +3537,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   onClick={() => void confirmRejectApplication()}
                   disabled={reviewBusy}
-                  className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition-all shadow flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 rounded-md bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition-all shadow flex items-center justify-center gap-1.5"
                 >
                   <XCircle className="w-4 h-4" />
                   Confirm Rejection
@@ -3549,7 +3547,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     setRejectApplicationId(null);
                     setRejectionReason('');
                   }}
-                  className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all"
+                  className="py-2.5 px-4 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all"
                 >
                   Cancel
                 </button>
@@ -3568,12 +3566,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="bg-[var(--bg-panel)] border border-gold/40 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl h-full max-h-screen overflow-y-auto"
+              className="bg-[var(--bg-panel)] border border-gold/40 rounded-lg p-6 max-w-md w-full space-y-4 shadow-2xl h-full max-h-screen overflow-y-auto"
             >
             {/* Modal header */}
             <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-gold text-black flex items-center justify-center">
+                <div className="w-8 h-8 rounded-md bg-gold text-black flex items-center justify-center">
                   <UserCheck className="w-4 h-4" />
                 </div>
                 <div>
@@ -3605,7 +3603,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={newInstructor.name}
                   onChange={e => setNewInstructor({ ...newInstructor, name: e.target.value })}
                   placeholder="e.g. Selamawit Abera"
-                  className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                  className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                 />
               </div>
 
@@ -3620,7 +3618,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={newInstructor.phone}
                   onChange={e => setNewInstructor({ ...newInstructor, phone: e.target.value })}
                   placeholder="+251 91 234 5678"
-                  className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                  className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                 />
               </div>
 
@@ -3634,7 +3632,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={newInstructor.experience}
                   onChange={e => setNewInstructor({ ...newInstructor, experience: e.target.value })}
                   placeholder="e.g. 5 Years"
-                  className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                  className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                 />
               </div>
 
@@ -3649,7 +3647,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     return (
                       <label
                         key={prog}
-                        className={`flex items-center gap-2 p-2 rounded-xl border cursor-pointer transition-all select-none ${
+                        className={`flex items-center gap-2 p-2 rounded-md border cursor-pointer transition-all select-none ${
                           checked
                             ? 'border-gold bg-gold/10 text-gold-ink font-bold'
                             : 'border-[var(--border-default)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:border-gold/40'
@@ -3691,7 +3689,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={newInstructor.status}
                   onChange={e => setNewInstructor({ ...newInstructor, status: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                  className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                 >
                   <option value="Active">Active</option>
                   <option value="Inactive">Inactive</option>
@@ -3715,7 +3713,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     value={newInstructor.paymentAmount}
                     onChange={e => setNewInstructor({ ...newInstructor, paymentAmount: e.target.value })}
                     placeholder="e.g. 8000"
-                    className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                    className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                   />
                 </div>
 
@@ -3727,7 +3725,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <select
                     value={newInstructor.paymentFrequency}
                     disabled
-                    className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none opacity-70 cursor-not-allowed"
+                    className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none opacity-70 cursor-not-allowed"
                   >
                     <option value="Monthly">Monthly</option>
                   </select>
@@ -3749,7 +3747,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         firstPaymentDueDate: addMonths(start, 1),
                       });
                     }}
-                    className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                    className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                   />
                 </div>
 
@@ -3763,7 +3761,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="date"
                     value={newInstructor.firstPaymentDueDate}
                     onChange={e => setNewInstructor({ ...newInstructor, firstPaymentDueDate: e.target.value })}
-                    className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                    className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                   />
                   <p className="text-[10px] text-[var(--text-muted)] mt-1">
                     Start date + 1 month. Each instructor gets their own independent cycle.
@@ -3775,7 +3773,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all"
+                  className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all"
                 >
                   Add to Roster
                 </button>
@@ -3785,7 +3783,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     setAddInstructorModalOpen(false);
                     setNewInstructor({ name: '', phone: '', experience: '', subjects: [], status: 'Active', paymentAmount: '', paymentFrequency: 'Monthly', paymentStartDate: new Date().toISOString().slice(0, 10), firstPaymentDueDate: addMonths(new Date().toISOString().slice(0, 10), 1) });
                   }}
-                  className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all"
+                  className="py-2.5 px-4 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all"
                 >
                   Cancel
                 </button>
@@ -3810,12 +3808,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               animate={{ scale: 1, y: 0, opacity: 1 }}
               exit={{ scale: 0.95, y: 16, opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 340 }}
-              className="bg-[var(--bg-panel)] border border-gold/40 rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4"
+              className="bg-[var(--bg-panel)] border border-gold/40 rounded-lg p-6 max-w-md w-full shadow-2xl space-y-4"
             >
               {/* Header */}
               <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-gold/20 border border-gold/30 text-gold-ink flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-md bg-gold/20 border border-gold/30 text-gold-ink flex items-center justify-center">
                     <Edit className="w-4 h-4" />
                   </div>
                   <div>
@@ -3839,7 +3837,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="text" required
                     value={editForm.name}
                     onChange={e => setEditForm({ ...editForm, name: e.target.value })}
-                    className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                    className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                   />
                 </div>
 
@@ -3850,7 +3848,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="text" required
                     value={editForm.phone}
                     onChange={e => setEditForm({ ...editForm, phone: e.target.value })}
-                    className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                    className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                   />
                 </div>
 
@@ -3861,7 +3859,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="text"
                     value={editForm.experience}
                     onChange={e => setEditForm({ ...editForm, experience: e.target.value })}
-                    className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                    className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                   />
                 </div>
 
@@ -3876,7 +3874,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       return (
                         <label
                           key={prog}
-                          className={`flex items-center gap-2 p-2 rounded-xl border cursor-pointer transition-all select-none ${
+                          className={`flex items-center gap-2 p-2 rounded-md border cursor-pointer transition-all select-none ${
                             checked
                               ? 'border-gold bg-gold/10 text-gold-ink font-bold'
                               : 'border-[var(--border-default)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:border-gold/40'
@@ -3909,7 +3907,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <select
                     value={editForm.status}
                     onChange={e => setEditForm({ ...editForm, status: e.target.value })}
-                    className="w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
+                    className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -3919,12 +3917,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 {/* Actions */}
                 <div className="flex gap-2 pt-1">
                   <button type="submit"
-                    className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all"
+                    className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all"
                   >
                     Save Changes
                   </button>
                   <button type="button" onClick={() => setEditInstructor(null)}
-                    className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all"
+                    className="py-2.5 px-4 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all"
                   >
                     Cancel
                   </button>
@@ -3938,7 +3936,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* MODAL: Transcript Viewer */}
       {selectedTranscriptStudent && (
         <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#FAF8F5] surface-light text-black border-4 border-gold rounded-3xl p-8 max-w-2xl w-full shadow-2xl relative font-serif overflow-y-auto max-h-[90vh]">
+          <div className="bg-[#FAF8F5] surface-light text-black border-4 border-gold rounded-lg p-8 max-w-2xl w-full shadow-2xl relative font-serif overflow-y-auto max-h-[90vh]">
 
             {/* Close */}
             <button
@@ -3965,7 +3963,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
 
             {/* Student Meta */}
-            <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm font-sans mb-6 bg-[#FFF8EE] border border-gold/30 rounded-2xl p-4">
+            <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm font-sans mb-6 bg-[#FFF8EE] border border-gold/30 rounded-md p-4">
               <div><span className="text-gray-500 text-xs uppercase font-bold">Student ID:</span><br /><span className="font-mono font-bold text-black">{selectedTranscriptStudent.id}</span></div>
               <div><span className="text-gray-500 text-xs uppercase font-bold">Full Name:</span><br /><span className="font-bold text-black">{selectedTranscriptStudent.name}</span></div>
               <div><span className="text-gray-500 text-xs uppercase font-bold">Program:</span><br /><span className="font-bold text-black">{selectedTranscriptStudent.course}</span></div>
@@ -4020,14 +4018,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="flex items-center justify-center gap-3 font-sans">
               <button
                 onClick={() => printTranscriptModal(selectedTranscriptStudent)}
-                className="px-6 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold flex items-center gap-2 transition-colors shadow"
+                className="px-6 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold flex items-center gap-2 transition-colors shadow"
               >
                 <Printer className="w-4 h-4" />
                 Print Transcript
               </button>
               <button
                 onClick={() => setSelectedTranscriptStudent(null)}
-                className="px-6 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-black font-bold text-xs transition-colors"
+                className="px-6 py-2.5 rounded-md bg-gray-200 hover:bg-gray-300 text-black font-bold text-xs transition-colors"
               >
                 Close
               </button>
@@ -4039,7 +4037,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* MODAL 3: Print Certificate Modal */}
       {selectedCertPrint && (
         <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white surface-light text-black border-8 border-double border-gold rounded-3xl p-10 max-w-3xl w-full text-center space-y-6 shadow-2xl relative">
+          <div className="bg-white surface-light text-black border-8 border-double border-gold rounded-lg p-10 max-w-3xl w-full text-center space-y-6 shadow-2xl relative">
             <button
               onClick={() => setSelectedCertPrint(null)}
               className="absolute top-4 right-4 p-2 text-gray-500 hover:text-black bg-white rounded-full hover:bg-gray-100 transition-all"
@@ -4091,14 +4089,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="pt-4 flex items-center justify-center gap-3">
               <button
                 onClick={() => handlePrintCertificate(selectedCertPrint)}
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-gold to-gold text-black font-bold text-sm hover:brightness-110 flex items-center gap-2 transition-all shadow-lg"
+                className="px-6 py-3 rounded-md bg-gradient-to-r from-gold to-gold text-black font-bold text-sm hover:brightness-110 flex items-center gap-2 transition-all shadow-lg"
               >
                 <Printer className="w-5 h-5" />
                 Print Certificate
               </button>
               <button
                 onClick={() => setSelectedCertPrint(null)}
-                className="px-6 py-3 rounded-xl bg-gray-200 text-gray-700 font-bold text-sm hover:bg-gray-300 transition-all"
+                className="px-6 py-3 rounded-md bg-gray-200 text-gray-700 font-bold text-sm hover:bg-gray-300 transition-all"
               >
                 Close
               </button>

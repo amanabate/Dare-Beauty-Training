@@ -24,9 +24,9 @@ class InstructorTest extends TestCase
             ->assertOk()
             ->assertJsonCount(4, 'data')
             ->assertJsonPath('data.0.id', 'INS-101')
-            ->assertJsonPath('data.0.subjects', ['Hair Dressing'])
+            ->assertJsonPath('data.0.subjects', ['Hair Dressing & Styling'])
             ->assertJsonPath('data.0.activeStudents', 2)
-            ->assertJsonPath('data.2.subjects', ['Makeup Artistry', 'Beauty Therapy']);
+            ->assertJsonPath('data.2.subjects', ['Professional Makeup Artistry', 'Beauty Therapy & Skincare']);
     }
 
     public function test_shows_one_instructor(): void

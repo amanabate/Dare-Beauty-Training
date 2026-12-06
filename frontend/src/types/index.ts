@@ -19,6 +19,8 @@ export interface TrainingProgram {
   trainingUnits: string[];
   certification: string;
   popular?: boolean;
+  /** Lead instructor's name, as set on the admin Programs page. */
+  instructor?: string | null;
 }
 
 export interface Feature {

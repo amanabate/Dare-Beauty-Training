@@ -27,7 +27,7 @@ export function SidebarProfile({
   return (
     <div className="pt-3 mt-4 border-t border-[var(--border-default)]">
       <div
-        className={`flex items-center gap-1 p-1.5 rounded-2xl border transition-colors ${
+        className={`flex items-center gap-1 p-1.5 rounded-md border transition-colors ${
           active ? 'bg-gold/10 border-gold/30' : 'bg-[var(--bg-glass)] border-[var(--border-default)]'
         }`}
       >
@@ -35,7 +35,7 @@ export function SidebarProfile({
           type="button"
           onClick={onOpenSettings}
           title="Account settings"
-          className="group flex flex-1 min-w-0 items-center gap-3 p-1.5 rounded-xl text-left hover:bg-hover transition-colors"
+          className="group flex flex-1 min-w-0 items-center gap-3 p-1.5 rounded-md text-left hover:bg-hover transition-colors"
         >
           {photo ? (
             <img src={photo} alt="" className="w-9 h-9 rounded-full object-cover ring-2 ring-gold/40 shrink-0" />
@@ -59,7 +59,7 @@ export function SidebarProfile({
             onClick={onSignOut}
             title="Sign out"
             aria-label="Sign out"
-            className="p-2 rounded-xl text-[var(--text-muted)] hover:text-danger hover:bg-red-500/10 transition-colors shrink-0"
+            className="p-2 rounded-md text-[var(--text-muted)] hover:text-danger hover:bg-red-500/10 transition-colors shrink-0"
           >
             <LogOut className="w-4 h-4" />
           </button>

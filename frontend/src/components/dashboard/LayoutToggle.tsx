@@ -28,7 +28,7 @@ const OPTIONS = [
 /** The Cards | Table switch shown above dashboard lists. */
 export function LayoutToggle({ value, onChange }: { value: ListLayout; onChange: (layout: ListLayout) => void }) {
   return (
-    <div role="group" aria-label="Layout" className="flex gap-1 p-1 rounded-2xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
+    <div role="group" aria-label="Layout" className="flex gap-1 p-1 rounded-md bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)]">
       {OPTIONS.map(o => (
         <button
           key={o.id}
@@ -36,7 +36,7 @@ export function LayoutToggle({ value, onChange }: { value: ListLayout; onChange:
           aria-pressed={value === o.id}
           title={`Show as ${o.label.toLowerCase()}`}
           onClick={() => onChange(o.id)}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+          className={`flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-semibold transition-all ${
             value === o.id
               ? 'bg-hover-strong text-[var(--text-primary)]'
               : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'

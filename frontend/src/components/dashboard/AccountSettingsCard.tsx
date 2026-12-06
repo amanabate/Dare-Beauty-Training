@@ -23,7 +23,7 @@ function readToken(): string | null {
 
 const INPUT =
   'w-full bg-[var(--bg-input)] border border-[var(--border-default)] hover:border-[var(--border-strong)] ' +
-  'focus:border-gold rounded-xl py-3 pl-10 pr-4 text-base sm:text-sm text-[var(--text-primary)] outline-none ' +
+  'focus:border-gold rounded-md py-3 pl-10 pr-4 text-base sm:text-sm text-[var(--text-primary)] outline-none ' +
   'transition-colors placeholder-[var(--text-muted)] disabled:opacity-60 disabled:cursor-not-allowed';
 const LABEL = 'block text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5';
 
@@ -107,7 +107,7 @@ export function AccountSettingsCard() {
   return (
     <form
       onSubmit={save}
-      className="p-6 rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-5"
+      className="p-6 rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] space-y-5"
     >
       <div className="border-b border-[var(--border-default)] pb-4">
         <h2 className="text-xl font-bold font-serif text-[var(--text-primary)] flex items-center gap-2">
@@ -120,7 +120,7 @@ export function AccountSettingsCard() {
       </div>
 
       {!hasToken && (
-        <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-warning">
+        <div className="flex items-start gap-2 p-3 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs text-warning">
           <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
           You're using an offline demo sign-in, so changes can't be saved. Sign in with your phone number or email to edit these.
         </div>
@@ -165,7 +165,7 @@ export function AccountSettingsCard() {
         <button
           type="submit"
           disabled={!hasToken || !dirty || status === 'saving'}
-          className="px-6 py-3 rounded-xl bg-gold text-black text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="px-6 py-3 rounded-md bg-gold text-black text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           {status === 'saving' && <Loader2 className="w-4 h-4 animate-spin" />}
           Save Changes

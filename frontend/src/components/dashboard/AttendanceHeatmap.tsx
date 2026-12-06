@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { Language, ThemeMode } from '../../types';
 import { AttendanceSuccessModal } from '../modals/AttendanceSuccessModal';
+import { usePublicPrograms } from '../../data/programsStore';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -166,7 +167,7 @@ function generateMockRecords(
       }
       records[dateStr] = {
         date: dateStr, dayName, status, checkIn, checkOut,
-        program: 'Professional Hair Dressing & Advanced Styling',
+        program: 'Hair Dressing & Styling',
         instructor: INSTRUCTORS[day % INSTRUCTORS.length],
         topic: TOPICS[day % TOPICS.length],
         durationHours: status === 'absent' || status === 'excused' ? 0 : status === 'excellent' ? 8.5 : 7.5,
@@ -191,7 +192,7 @@ export const MOCK_STUDENTS: StudentAttendanceProfile[] = [
   {
     studentId: 'ST-2026-005',
     studentName: 'Bethlehem Worku', amharicName: 'ቤቴልሄም ወርቁ',
-    program: 'Professional Hair Dressing & Advanced Styling',
+    program: 'Hair Dressing & Styling',
     shift: 'Morning Shift (8:30 AM – 12:30 PM)', attendanceRate: 93,
     avatar: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=150&auto=format&fit=crop&q=80',
     records: buildMultiYearRecords('ST-2026-005', 0.93),
@@ -199,7 +200,7 @@ export const MOCK_STUDENTS: StudentAttendanceProfile[] = [
   {
     studentId: 'ST-2026-012',
     studentName: 'Helen Tesfaye', amharicName: 'ሄለን ተስፋዬ',
-    program: 'Esthetics, Skincare & Medical Spa Treatments',
+    program: 'Beauty Therapy & Skincare',
     shift: 'Afternoon Shift (1:30 PM – 5:30 PM)', attendanceRate: 98,
     avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80',
     records: buildMultiYearRecords('ST-2026-012', 0.98),
@@ -207,7 +208,7 @@ export const MOCK_STUDENTS: StudentAttendanceProfile[] = [
   {
     studentId: 'ST-2026-034',
     studentName: 'Eyerusalem Tadesse', amharicName: 'እየሩሳሌም ታደሰ',
-    program: 'Nail Artistry, Extensions & Pedicure Spa',
+    program: 'Nail Technology & Nail Art',
     shift: 'Morning Shift (8:30 AM – 12:30 PM)', attendanceRate: 88,
     avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=150&auto=format&fit=crop&q=80',
     records: buildMultiYearRecords('ST-2026-034', 0.88),
@@ -215,7 +216,7 @@ export const MOCK_STUDENTS: StudentAttendanceProfile[] = [
   {
     studentId: 'ST-2026-089',
     studentName: 'Dawit Mekonnen', amharicName: 'ዳዊት መኮንን',
-    program: 'Barbering Artistry, Fadings & Beard Sculpture',
+    program: 'Barbering & Men\'s Grooming',
     shift: 'Evening Shift (5:30 PM – 8:30 PM)', attendanceRate: 91,
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
     records: buildMultiYearRecords('ST-2026-089', 0.91),
@@ -351,7 +352,7 @@ function CellEditPopover({ dateStr, record, anchorRef, onClose, onSave }: CellPo
   return (
     <div
       ref={popRef}
-      className="absolute z-50 bottom-full mb-2 left-1/2 -translate-x-1/2 w-48 p-3 rounded-2xl
+      className="absolute z-50 bottom-full mb-2 left-1/2 -translate-x-1/2 w-48 p-3 rounded-md
         bg-[var(--bg-surface)] border border-gold/50 shadow-2xl text-xs space-y-2"
     >
       <div className="font-mono font-bold text-[var(--text-primary)] border-b border-[var(--border-default)] pb-1.5 text-[11px]">
@@ -362,7 +363,7 @@ function CellEditPopover({ dateStr, record, anchorRef, onClose, onSave }: CellPo
           <button
             key={s}
             onClick={() => setChosen(s)}
-            className={`w-full px-2 py-1.5 rounded-xl text-left flex items-center space-x-2 transition-all text-[11px] font-semibold
+            className={`w-full px-2 py-1.5 rounded-md text-left flex items-center space-x-2 transition-all text-[11px] font-semibold
               ${chosen === s ? 'bg-gold text-black' : 'hover:bg-[var(--bg-panel)] text-[var(--text-primary)]'}`}
           >
             <span>{STATUS_EMOJI[s]}</span>
@@ -373,13 +374,13 @@ function CellEditPopover({ dateStr, record, anchorRef, onClose, onSave }: CellPo
       <div className="flex gap-2 pt-1 border-t border-[var(--border-default)]">
         <button
           onClick={() => { onSave(dateStr, chosen); onClose(); }}
-          className="flex-1 py-1.5 rounded-xl bg-gold text-black font-bold text-[10px] hover:brightness-110"
+          className="flex-1 py-1.5 rounded-md bg-gold text-black font-bold text-[10px] hover:brightness-110"
         >
           Save
         </button>
         <button
           onClick={onClose}
-          className="flex-1 py-1.5 rounded-xl bg-[var(--bg-panel)] text-[var(--text-secondary)] font-bold text-[10px] border border-[var(--border-default)]"
+          className="flex-1 py-1.5 rounded-md bg-[var(--bg-panel)] text-[var(--text-secondary)] font-bold text-[10px] border border-[var(--border-default)]"
         >
           Cancel
         </button>
@@ -431,6 +432,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
   const [searchQuery, setSearchQuery]       = useState('');
   const [viewMode, setViewMode]             = useState<'heatmap' | 'table'>('heatmap');
   const [selectedProgram, setSelectedProgram] = useState('all');
+  const programs = usePublicPrograms();
   const [rosterOpen, setRosterOpen]         = useState(showRoster);
 
   // Hover tooltip
@@ -489,7 +491,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
     MOCK_STUDENTS.filter(s =>
       s.studentName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.studentId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (selectedProgram === 'all' || s.program.toLowerCase().includes(selectedProgram.toLowerCase()))
+      (selectedProgram === 'all' || s.program === selectedProgram)
     ),
   [searchQuery, selectedProgram]);
 
@@ -635,7 +637,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           {/* View toggle */}
-          <div className="flex rounded-xl overflow-hidden border border-[var(--border-default)] text-xs">
+          <div className="flex rounded-md overflow-hidden border border-[var(--border-default)] text-xs">
             <button
               onClick={() => setViewMode('heatmap')}
               className={`px-3 py-1.5 font-semibold transition-all ${viewMode === 'heatmap' ? 'bg-gold text-black' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-panel)]'}`}
@@ -651,21 +653,21 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
           </div>
 
           <button onClick={handleExportCSV}
-            className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1">
+            className="px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1">
             <Download className="w-3.5 h-3.5" />{t.exportReport}
           </button>
           <button onClick={() => window.print()}
-            className="px-3 py-1.5 rounded-xl border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold flex items-center gap-1">
+            className="px-3 py-1.5 rounded-md border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold flex items-center gap-1">
             <Printer className="w-3.5 h-3.5" />{t.printReport}
           </button>
         </div>
       </div>
 
       {/* ── Student info bar (roster toggle for instructor/admin) ── */}
-      <div className="mt-5 p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="mt-5 p-4 rounded-md bg-[var(--bg-panel)] border border-[var(--border-default)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <img src={currentStudent.avatar} alt={currentStudent.studentName}
-            className="w-12 h-12 rounded-xl object-cover border-2 border-gold shrink-0" />
+            className="w-12 h-12 rounded-md object-cover border-2 border-gold shrink-0" />
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-bold text-[var(--text-primary)] text-sm">{currentStudent.studentName}</span>
@@ -685,7 +687,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
         {canEdit && (
           <button
             onClick={() => setRosterOpen(v => !v)}
-            className="px-3.5 py-2 rounded-xl border border-[var(--border-default)] text-xs font-semibold flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-gold/50 transition-all"
+            className="px-3.5 py-2 rounded-md border border-[var(--border-default)] text-xs font-semibold flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-gold/50 transition-all"
           >
             <Users className="w-4 h-4" />
             {t.roster}
@@ -696,7 +698,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
 
       {/* ── Student Roster (instructor/admin) ── */}
       {canEdit && rosterOpen && (
-        <div className="mt-3 p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-3">
+        <div className="mt-3 p-4 rounded-md bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-3">
           {/* Search + filter */}
           <div className="flex flex-wrap gap-2">
             <div className="relative flex-1 min-w-48">
@@ -705,19 +707,16 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-gold"
+                className="w-full pl-9 pr-3 py-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none focus:border-gold"
               />
             </div>
             <select
               value={selectedProgram}
               onChange={e => setSelectedProgram(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] outline-none"
+              className="px-3 py-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-xs text-[var(--text-primary)] outline-none"
             >
               <option value="all">{t.allPrograms}</option>
-              <option value="Hair">Hair Dressing</option>
-              <option value="Skincare">Skincare & Spa</option>
-              <option value="Barbering">Barbering</option>
-              <option value="Nail">Nail Artistry</option>
+              {programs.map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
             </select>
           </div>
           {/* Roster rows */}
@@ -731,10 +730,10 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
               return (
                 <div key={s.studentId}
                   onClick={() => { handleSelectStudent(s.studentId); setRosterOpen(false); }}
-                  className={`py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-[var(--bg-glass)] px-2 rounded-xl transition-all ${isActive ? 'bg-gold/10 border-l-2 border-gold' : ''}`}
+                  className={`py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-[var(--bg-glass)] px-2 rounded-md transition-all ${isActive ? 'bg-gold/10 border-l-2 border-gold' : ''}`}
                 >
                   <div className="flex items-center gap-3">
-                    <img src={s.avatar} alt={s.studentName} className="w-9 h-9 rounded-xl object-cover border border-[var(--border-default)]" />
+                    <img src={s.avatar} alt={s.studentName} className="w-9 h-9 rounded-md object-cover border border-[var(--border-default)]" />
                     <div>
                       <div className="text-xs font-bold text-[var(--text-primary)]">{s.studentName}</div>
                       <div className="text-[10px] text-[var(--text-secondary)] font-mono">{s.studentId}</div>
@@ -758,7 +757,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
       {/* ── Metric cards ── */}
       <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-3">
         {metricCards.map(mc => (
-          <div key={mc.label} className={`p-3 rounded-2xl bg-[var(--bg-panel)] border ${mc.border} space-y-1`}>
+          <div key={mc.label} className={`p-3 rounded-md bg-[var(--bg-panel)] border ${mc.border} space-y-1`}>
             <div className="text-[9px] font-mono uppercase tracking-wider text-[var(--text-muted)]">{mc.label}</div>
             <div className={`text-xl font-mono font-bold ${mc.color}`}>{mc.value}</div>
           </div>
@@ -766,7 +765,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
       </div>
 
       {/* ── Month navigator + filters ── */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)]">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 p-3 rounded-md bg-[var(--bg-panel)] border border-[var(--border-default)]">
         <div className="flex items-center gap-2">
           <button onClick={handlePrevMonth}
             className="p-1.5 rounded-lg border border-[var(--border-default)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]">
@@ -780,11 +779,11 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
           <select value={activeYear} onChange={e => setActiveYear(Number(e.target.value))}
-            className="px-2.5 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-xs outline-none">
+            className="px-2.5 py-1.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-xs outline-none">
             {[2025,2026,2027].map(y => <option key={y} value={y}>{y}</option>)}
           </select>
           <select value={activeMonth} onChange={e => setActiveMonth(Number(e.target.value))}
-            className="px-2.5 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-xs outline-none">
+            className="px-2.5 py-1.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-xs outline-none">
             <option value={-1}>Full Year</option>
             {MONTH_NAMES.map((m, i) => <option key={m} value={i}>{m}</option>)}
           </select>
@@ -795,7 +794,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
           HEATMAP VIEW — GitHub/LeetCode weeks-as-columns layout
           ══════════════════════════════════════════════════════════════════════ */}
       {viewMode === 'heatmap' && (
-        <div className="mt-5 p-5 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
+        <div className="mt-5 p-5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="font-serif font-bold text-[var(--text-primary)] text-sm">{viewLabel} · Activity Matrix</h3>
@@ -878,7 +877,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
                           >
                             {/* Hover tooltip */}
                             {isHovered && !isEditing && (
-                              <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-56 p-2.5 rounded-2xl
+                              <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-56 p-2.5 rounded-md
                                 bg-[var(--bg-surface)] border border-gold/50 shadow-2xl z-50 pointer-events-none text-[11px] space-y-1.5">
                                 <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-1">
                                   <span className="font-mono font-bold text-[var(--text-primary)]">{dateStr}</span>
@@ -959,7 +958,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
           TABLE VIEW
           ══════════════════════════════════════════════════════════════════════ */}
       {viewMode === 'table' && (
-        <div className="mt-5 p-5 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
+        <div className="mt-5 p-5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-serif font-bold text-[var(--text-primary)] text-sm">{t.detailedLogs}</h3>
             <span className="text-[10px] font-mono text-[var(--text-muted)]">{viewDates.length} days</span>
@@ -1023,7 +1022,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
 
       {/* ── Instructor bulk mark today ── */}
       {canEdit && (
-        <div className="mt-5 p-5 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
+        <div className="mt-5 p-5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-default)] space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h3 className="font-serif font-bold text-[var(--text-primary)] text-sm">{t.markToday}</h3>
@@ -1031,7 +1030,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
             </div>
             <button
               onClick={handleSubmitRollCall}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-emerald-600/20"
+              className="px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-emerald-600/20"
             >
               <UserCheck className="w-4 h-4" /> {t.submitRoll}
             </button>

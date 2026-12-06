@@ -60,7 +60,7 @@ export function DetailHeader({
   return (
     <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--border-default)]">
       <div className="flex items-center gap-3 min-w-0">
-        <div className="w-12 h-12 rounded-2xl bg-gold/15 text-gold-ink flex items-center justify-center shrink-0 font-bold text-lg font-serif [&>svg]:w-6 [&>svg]:h-6">
+        <div className="w-12 h-12 rounded-md bg-gold/15 text-gold-ink flex items-center justify-center shrink-0 font-bold text-lg font-serif [&>svg]:w-6 [&>svg]:h-6">
           {icon}
         </div>
         <div className="min-w-0">
@@ -94,7 +94,7 @@ export function DetailSection({
     <section className="space-y-2">
       <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)] flex items-center gap-1.5">{title}</h4>
       {shown.length > 0 && (
-        <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+        <div className="p-4 rounded-md bg-inset text-xs space-y-2">
           {shown.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4">
               <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5 shrink-0">{k}</span>
@@ -116,7 +116,7 @@ export function DetailImage({ src, alt }: { src: string; alt: string }) {
       target="_blank"
       rel="noopener noreferrer"
       title="Open full size in a new tab"
-      className="block rounded-2xl overflow-hidden border border-[var(--border-default)] bg-inset hover:border-gold/40 transition-colors"
+      className="block rounded-md overflow-hidden border border-[var(--border-default)] bg-inset hover:border-gold/40 transition-colors"
     >
       <img src={src} alt={alt} className="w-full max-h-[50vh] object-contain" />
     </a>
@@ -125,7 +125,7 @@ export function DetailImage({ src, alt }: { src: string; alt: string }) {
 
 /** Text block for long free text (descriptions, notes, feedback). */
 export function DetailText({ children }: { children: React.ReactNode }) {
-  return <p className="p-4 rounded-2xl bg-inset text-xs text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap">{children}</p>;
+  return <p className="p-4 rounded-md bg-inset text-xs text-[var(--text-secondary)] leading-relaxed whitespace-pre-wrap">{children}</p>;
 }
 
 /**

@@ -103,7 +103,7 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
             className="fixed inset-0 z-[9999] flex items-center justify-center p-4 pointer-events-none"
           >
-            <div className="pointer-events-auto w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-3xl shadow-2xl overflow-hidden relative">
+            <div className="pointer-events-auto w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-lg shadow-2xl overflow-hidden relative">
 
               {/* Glowing Background Accent */}
               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-emerald-500/15 blur-3xl rounded-full pointer-events-none" />
@@ -111,7 +111,7 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
               {/* Close Button */}
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)] transition-all z-10"
+                className="absolute top-4 right-4 p-2 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)] transition-all z-10"
                 aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
@@ -121,7 +121,7 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
                 {/* Header Icon & Title */}
                 <div className="text-center space-y-3 pt-2">
                   <div className="relative inline-flex items-center justify-center">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <div className="w-16 h-16 rounded-md bg-gradient-to-tr from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/20">
                       <CheckCircle2 className="w-9 h-9 text-success animate-pulse" />
                     </div>
                   </div>
@@ -147,7 +147,7 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
                 </div>
 
                 {/* Session & Date Header */}
-                <div className="p-4 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] space-y-3">
+                <div className="p-4 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] space-y-3">
                   <div className="flex items-center justify-between text-xs border-b border-[var(--border-subtle)] pb-2.5">
                     <span className="text-[var(--text-muted)] font-medium">{sessionName}</span>
                     <span className="text-gold-ink font-mono font-semibold">{dateStr}</span>
@@ -159,19 +159,19 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
                       {t.summaryTitle}
                     </div>
                     <div className="grid grid-cols-4 gap-2 text-center">
-                      <div className="p-2 rounded-xl bg-[var(--bg-glass)] border border-[var(--border-subtle)]">
+                      <div className="p-2 rounded-md bg-[var(--bg-glass)] border border-[var(--border-subtle)]">
                         <div className="text-base font-bold text-[var(--text-primary)]">{totalStudents}</div>
                         <div className="text-[10px] text-[var(--text-muted)] font-medium">{t.total}</div>
                       </div>
-                      <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                      <div className="p-2 rounded-md bg-emerald-500/10 border border-emerald-500/20">
                         <div className="text-base font-bold text-success">{presentCount}</div>
                         <div className="text-[10px] text-success/80 font-medium">{t.present}</div>
                       </div>
-                      <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                      <div className="p-2 rounded-md bg-amber-500/10 border border-amber-500/20">
                         <div className="text-base font-bold text-warning">{lateCount}</div>
                         <div className="text-[10px] text-warning/80 font-medium">{t.late}</div>
                       </div>
-                      <div className="p-2 rounded-xl bg-red-500/10 border border-red-500/20">
+                      <div className="p-2 rounded-md bg-red-500/10 border border-red-500/20">
                         <div className="text-base font-bold text-danger">{absentCount + excusedCount}</div>
                         <div className="text-[10px] text-danger/80 font-medium">{t.absent}</div>
                       </div>
@@ -182,7 +182,7 @@ export const AttendanceSuccessModal: React.FC<AttendanceSuccessModalProps> = ({
                 {/* Action Button */}
                 <button
                   onClick={onClose}
-                  className="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 group"
+                  className="w-full py-3 rounded-md bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 group"
                 >
                   <UserCheck className="w-4 h-4 transition-transform group-hover:scale-110" />
                   <span>{t.done}</span>

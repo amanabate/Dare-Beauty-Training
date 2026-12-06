@@ -79,7 +79,7 @@ export default function SavePdfButton({ build, label = 'Save as PDF', className 
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-panel)] text-[var(--text-primary)] hover:border-gold hover:text-gold-ink text-xs font-bold transition-colors disabled:opacity-60 ${open ? 'border-gold text-gold-ink' : ''} ${className}`}
+        className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] text-[var(--text-primary)] hover:border-gold hover:text-gold-ink text-xs font-bold transition-colors disabled:opacity-60 ${open ? 'border-gold text-gold-ink' : ''} ${className}`}
       >
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />}
         <span className={compact ? 'hidden sm:inline' : ''}>{text}</span>
@@ -91,7 +91,7 @@ export default function SavePdfButton({ build, label = 'Save as PDF', className 
           role="menu"
           aria-label={label}
           onKeyDown={onMenuKey}
-          className="absolute right-0 top-full mt-2 z-40 w-56 p-1.5 rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-default)] shadow-[var(--shadow-card)] shadow-xl"
+          className="absolute right-0 top-full mt-2 z-40 w-56 p-1.5 rounded-md bg-[var(--bg-panel)] border border-[var(--border-default)] shadow-[var(--shadow-card)] shadow-xl"
         >
           {items.map((item, i) => (
             <button
@@ -100,7 +100,7 @@ export default function SavePdfButton({ build, label = 'Save as PDF', className 
               type="button"
               role="menuitem"
               onClick={() => void run(item.mode)}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-hover focus-visible:bg-hover outline-none transition-colors"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-left hover:bg-hover focus-visible:bg-hover outline-none transition-colors"
             >
               <span className="w-8 h-8 rounded-lg bg-gold/15 text-gold-ink flex items-center justify-center shrink-0">{item.icon}</span>
               <span className="min-w-0">

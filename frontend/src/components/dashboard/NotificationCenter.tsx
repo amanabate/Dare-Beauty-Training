@@ -67,7 +67,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   // Simulate incoming real-time notification
   const handleSimulateAlert = () => {
     const sampleNames = ['Sileshi Bekele', 'Aster Awoke', 'Yared Worku', 'Tigist Zewde', 'Dawit Desta'];
-    const sampleCourses = ['Barbering & Grooming', 'Makeup Artistry', 'Nail Tech', 'Hair Dressing'];
+    const sampleCourses = ['Barbering & Men\'s Grooming', 'Professional Makeup Artistry', 'Nail Technology & Nail Art', 'Hair Dressing & Styling'];
     const randomName = sampleNames[Math.floor(Math.random() * sampleNames.length)];
     const randomCourse = sampleCourses[Math.floor(Math.random() * sampleCourses.length)];
 
@@ -99,7 +99,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
       {/* Bell Icon Trigger */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-xl bg-[var(--bg-base)] dark:bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-gold-ink border border-gold/30 hover:border-gold transition-all shadow-sm focus:outline-none"
+        className="relative p-2 rounded-md bg-[var(--bg-base)] dark:bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-gold-ink border border-gold/30 hover:border-gold transition-all shadow-sm focus:outline-none"
         title="Notifications Center"
       >
         <Bell className="w-4 h-4" />
@@ -129,7 +129,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.96 }}
               transition={{ duration: 0.2 }}
-              className="absolute right-0 mt-3 w-80 sm:w-96 bg-[var(--bg-panel)] border border-gold/40 rounded-3xl shadow-2xl z-50 overflow-hidden flex flex-col max-h-[520px]"
+              className="absolute right-0 mt-3 w-80 sm:w-96 bg-[var(--bg-panel)] border border-gold/40 rounded-lg shadow-2xl z-50 overflow-hidden flex flex-col max-h-[520px]"
             >
               {/* Header */}
               <div className="bg-[var(--bg-base)] p-4 text-[var(--text-primary)] border-b border-gold/30 flex items-center justify-between shrink-0">
@@ -206,13 +206,13 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   filteredNotifications.map((notif) => (
                     <div
                       key={notif.id}
-                      className={`p-3 rounded-2xl transition-all relative group flex items-start space-x-3 ${
+                      className={`p-3 rounded-md transition-all relative group flex items-start space-x-3 ${
                         notif.isRead 
                           ? 'bg-transparent opacity-80' 
                           : 'bg-gold/5 dark:bg-gold/10 border border-gold/20'
                       }`}
                     >
-                      <div className="p-2 rounded-xl bg-[var(--bg-glass)] shrink-0 mt-0.5">
+                      <div className="p-2 rounded-md bg-[var(--bg-glass)] shrink-0 mt-0.5">
                         {getTypeIcon(notif.type)}
                       </div>
 
@@ -300,9 +300,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             initial={{ opacity: 0, y: -20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.9 }}
-            className="fixed top-20 right-6 z-50 max-w-sm w-full bg-[var(--bg-base)] text-[var(--text-primary)] border-2 border-gold rounded-2xl p-4 shadow-2xl flex items-start space-x-3 font-sans"
+            className="fixed top-20 right-6 z-50 max-w-sm w-full bg-[var(--bg-base)] text-[var(--text-primary)] border-2 border-gold rounded-md p-4 shadow-2xl flex items-start space-x-3 font-sans"
           >
-            <div className="p-2 rounded-xl bg-gold/20 text-gold-ink shrink-0 mt-0.5">
+            <div className="p-2 rounded-md bg-gold/20 text-gold-ink shrink-0 mt-0.5">
               <Bell className="w-5 h-5 animate-pulse" />
             </div>
             <div className="flex-1 min-w-0">

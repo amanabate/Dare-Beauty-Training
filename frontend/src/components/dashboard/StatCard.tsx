@@ -42,14 +42,14 @@ export function StatCard({ label, value, unit, icon, tone = 'neutral', hint, hin
   const sm = size === 'sm';
   return (
     <div
-      className={`group relative flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 ${sm ? 'p-3.5' : 'p-5'}`}
+      className={`group relative flex flex-col justify-between gap-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)] shadow-[var(--shadow-card)] transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 ${sm ? 'p-3.5' : 'p-5'}`}
     >
       <div className="flex items-start justify-between gap-3">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] leading-tight">
           {label}
         </span>
         {icon && (
-          <span className={`flex shrink-0 items-center justify-center rounded-xl [&>svg]:h-4 [&>svg]:w-4 ${sm ? 'h-7 w-7' : 'h-9 w-9'} ${TONE_CHIP[tone]}`}>
+          <span className={`flex shrink-0 items-center justify-center rounded-md [&>svg]:h-4 [&>svg]:w-4 ${sm ? 'h-7 w-7' : 'h-9 w-9'} ${TONE_CHIP[tone]}`}>
             {icon}
           </span>
         )}

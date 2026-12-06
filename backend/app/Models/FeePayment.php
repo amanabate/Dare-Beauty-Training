@@ -6,7 +6,7 @@ use App\Models\Concerns\HasPrefixedSequentialId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A student's payment for one month of tuition, submitted with a receipt. */
+/** A student's payment for one month of tuition, or for one custom fee, submitted with a receipt. */
 class FeePayment extends Model
 {
     use HasPrefixedSequentialId;
@@ -18,7 +18,7 @@ class FeePayment extends Model
     public const STATUS_REJECTED = 'Rejected';
 
     protected $fillable = [
-        'id', 'student_id', 'program_id', 'month', 'due_date', 'amount', 'status', 'receipt_path',
+        'id', 'student_id', 'program_id', 'program_fee_id', 'fee_name', 'month', 'due_date', 'amount', 'status', 'receipt_path',
         'payment_method', 'reference', 'note', 'rejection_reason', 'submitted_at', 'reviewed_by', 'reviewed_at',
     ];
 
@@ -45,6 +45,11 @@ class FeePayment extends Model
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
+    }
+
+    public function programFee(): BelongsTo
+    {
+        return $this->belongsTo(ProgramFee::class);
     }
 
     public function program(): BelongsTo

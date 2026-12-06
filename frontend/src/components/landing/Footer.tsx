@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin, Phone, Mail, Clock, Send, Instagram, Facebook, Youtube } from 'lucide-react';
 import { instituteInfo } from '../../data/instituteData';
+import { usePublicPrograms } from '../../data/programsStore';
 import { Language } from '../../types';
 
 const TikTokIcon: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => (
@@ -16,6 +17,10 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpenContact }) => {
+  // The programs on the website, so one the admin adds is listed here too.
+  const programs = usePublicPrograms();
+  const programName = (p: (typeof programs)[number]) =>
+    currentLang === 'am' ? p.amharicName || p.name : currentLang === 'om' ? p.oromoName || p.name : p.name;
   return (
     <footer id="contact" className="bg-[#111111] surface-dark dark:bg-section text-white pt-20 pb-10 border-t border-gold/30 text-xs transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -144,12 +149,7 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenApply, onOpen
               {currentLang === 'en' ? 'Featured Programs' : currentLang === 'am' ? 'የሚሰጡ ኮርሶች' : 'Prograamota'}
             </h3>
             <ul className="space-y-2 text-gray-300">
-              <li>{currentLang === 'en' ? '• Hair Dressing & Styling' : currentLang === 'am' ? '• የሴቶች ፀጉር አሰራር' : '• Rifeensa Dubartootaa'}</li>
-              <li>{currentLang === 'en' ? '• Barbering & Men\'s Grooming' : currentLang === 'am' ? '• የወንዶች ባርበሪንግ' : '• Baarбариንጊ Dhiiraa'}</li>
-              <li>{currentLang === 'en' ? '• Professional Makeup Artistry' : currentLang === 'am' ? '• ፕሮፌሽናል ሜካፕ' : '• Mikaappii Ogummaa'}</li>
-              <li>{currentLang === 'en' ? '• Nail Tech & Acrylic Extensions' : currentLang === 'am' ? '• የጥፍር አሰራር' : '• Ogummaa Qoollee (Nail)'}</li>
-              <li>{currentLang === 'en' ? '• Beauty Therapy & Skincare' : currentLang === 'am' ? '• የፊት ቆዳ እንክብካቤ' : '• Kunuunsa Gogaa'}</li>
-              <li>{currentLang === 'en' ? '• Russian Lash & Waxing' : currentLang === 'am' ? '• የዐይን ቆብ ኤክስቴንሽን' : '• Ija fi Waxing'}</li>
+              {programs.map(p => <li key={p.id}>• {programName(p)}</li>)}
             </ul>
           </div>
 

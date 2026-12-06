@@ -145,6 +145,74 @@ class FeeTest extends TestCase
         }
     }
 
+    public function test_admin_adds_named_custom_payments_with_or_without_a_monthly_plan(): void
+    {
+        // No monthly payment, only custom ones.
+        $this->putJson('/api/dashboard/fee-plans/hair-dressing', [
+            'monthlyFee' => null, 'months' => 3, 'dueDay' => 5,
+            'customFees' => [
+                ['name' => 'Registration fee', 'amount' => 500, 'dueType' => 'days', 'dueDays' => 0],
+                ['name' => 'Kit & materials', 'amount' => 3500, 'dueType' => 'date', 'dueDate' => '2026-04-01'],
+            ],
+        ], $this->admin)->assertOk()
+            ->assertJsonPath('data.hasPlan', true)
+            ->assertJsonPath('data.hasMonthly', false)
+            ->assertJsonPath('data.customFees.0.name', 'Registration fee')
+            ->assertJsonPath('data.customFees.1.dueType', 'date');
+
+        // Registered 2026-01-10 → registration fee due that day; kit on the fixed date.
+        $data = $this->getJson('/api/student/fees', $this->student)->assertOk()->json('data');
+        $this->assertSame(['Registration fee', 'Kit & materials'], array_column($data['installments'], 'name'));
+        $this->assertSame(['2026-01-10', '2026-04-01'], array_column($data['installments'], 'dueDate'));
+        $this->assertSame(['Overdue', 'Due'], array_column($data['installments'], 'status'));
+        $this->assertSame(4000, $data['summary']['outstanding']);
+        $this->assertSame(0, $data['summary']['months']);
+
+        // Paid like a month, by fee id.
+        $regFee = $data['installments'][0]['feeId'];
+        $id = $this->post('/api/student/fees', ['feeId' => $regFee, 'receipt' => UploadedFile::fake()->image('r.jpg')], $this->student + ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('data.kind', 'custom')
+            ->assertJsonPath('data.feeName', 'Registration fee')
+            ->assertJsonPath('data.amount', 500)
+            ->assertJsonPath('data.month', null)
+            ->json('data.id');
+        $this->post('/api/student/fees', ['feeId' => $regFee, 'receipt' => UploadedFile::fake()->image('r.jpg')], $this->student + ['Accept' => 'application/json'])
+            ->assertStatus(409);
+        $this->post('/api/student/fees', ['feeId' => 99999, 'receipt' => UploadedFile::fake()->image('r.jpg')], $this->student + ['Accept' => 'application/json'])
+            ->assertStatus(422);
+        $this->patchJson("/api/dashboard/fee-payments/{$id}/approve", [], $this->admin)->assertOk();
+        $this->assertEquals(3500, Student::find('REG-2026-005')->balance);
+    }
+
+    public function test_custom_payments_sit_among_the_months_by_due_date_and_can_be_edited_or_removed(): void
+    {
+        $plan = fn (array $custom) => $this->putJson('/api/dashboard/fee-plans/hair-dressing',
+            ['monthlyFee' => 2000, 'months' => 3, 'dueDay' => 5, 'customFees' => $custom], $this->admin);
+
+        $saved = $plan([['name' => 'Exam fee', 'amount' => 800, 'dueType' => 'days', 'dueDays' => 60]])->assertOk()->json('data');
+        $examId = $saved['customFees'][0]['id'];
+
+        // 10 Jan + 60 days = 11 Mar, between the February and March months.
+        $items = $this->getJson('/api/student/fees', $this->student)->json('data.installments');
+        $this->assertSame(['monthly', 'monthly', 'custom', 'monthly'], array_slice(array_column($items, 'kind'), 0, 4));
+        $this->assertSame('2026-03-11', $items[2]['dueDate']);
+        $this->assertSame(12800, $this->getJson('/api/student/fees', $this->student)->json('data.summary.total'));
+
+        // Same name twice is refused; renaming keeps the same fee.
+        $plan([['name' => 'Exam', 'amount' => 1, 'dueType' => 'days', 'dueDays' => 0], ['name' => 'exam ', 'amount' => 1, 'dueType' => 'days', 'dueDays' => 0]])->assertStatus(422);
+        $plan([['id' => $examId, 'name' => 'Final exam', 'amount' => 900, 'dueType' => 'days', 'dueDays' => 60]])
+            ->assertOk()->assertJsonPath('data.customFees.0.id', $examId)->assertJsonPath('data.customFees.0.amount', 900);
+        $plan([['name' => 'No due', 'amount' => 100, 'dueType' => 'date']])->assertStatus(400);
+
+        // A payment made for a fee that is then removed keeps its name.
+        $id = $this->post('/api/student/fees', ['feeId' => $examId, 'receipt' => UploadedFile::fake()->image('r.jpg')], $this->student + ['Accept' => 'application/json'])
+            ->assertCreated()->json('data.id');
+        $plan([])->assertOk()->assertJsonPath('data.customFees', []);
+        $this->getJson('/api/dashboard/fee-payments', $this->admin)->assertJsonPath('data.0.id', $id)->assertJsonPath('data.0.feeName', 'Final exam');
+        $this->assertCount(6, $this->getJson('/api/student/fees', $this->student)->json('data.installments'));
+    }
+
     public function test_only_students_use_the_student_endpoints_and_only_admins_review(): void
     {
         $this->setPlan();

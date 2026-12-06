@@ -37,7 +37,7 @@ type TypeFilter = 'all' | NotificationType;
 type ReadFilter = 'all' | 'unread' | 'read';
 
 const TypeIcon = ({ type }: { type: NotificationType }) => (
-  <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 [&>svg]:w-4 [&>svg]:h-4 ${TYPE_STYLE[type].badge}`}>
+  <span className={`w-8 h-8 rounded-md flex items-center justify-center shrink-0 [&>svg]:w-4 [&>svg]:h-4 ${TYPE_STYLE[type].badge}`}>
     {TYPE_STYLE[type].icon}
   </span>
 );
@@ -109,7 +109,7 @@ export function NotificationsPanel({ onNavigate }: { onNavigate?: (tab: string) 
     { id: 'system', label: 'System', count: counts.byType.system },
   ];
 
-  const btn = 'px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
+  const btn = 'px-3 py-2 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
 
   return (
     <div className="space-y-5">
@@ -149,13 +149,13 @@ export function NotificationsPanel({ onNavigate }: { onNavigate?: (tab: string) 
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex flex-wrap gap-1 p-1 rounded-2xl bg-inset">
+        <div className="flex flex-wrap gap-1 p-1 rounded-md bg-inset">
           {typeChips.map(c => (
             <button
               key={c.id}
               onClick={() => setTypeFilter(c.id)}
               aria-pressed={typeFilter === c.id}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                 typeFilter === c.id ? 'bg-gold text-black' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-hover'
               }`}
             >
@@ -169,7 +169,7 @@ export function NotificationsPanel({ onNavigate }: { onNavigate?: (tab: string) 
           value={readFilter}
           onChange={e => setReadFilter(e.target.value as ReadFilter)}
           aria-label="Read status"
-          className="bg-[var(--bg-input)] text-xs px-3 py-2 rounded-xl border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
+          className="bg-[var(--bg-input)] text-xs px-3 py-2 rounded-md border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
         >
           <option value="all">All statuses</option>
           <option value="unread">Unread</option>
@@ -183,14 +183,14 @@ export function NotificationsPanel({ onNavigate }: { onNavigate?: (tab: string) 
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search notifications..."
-            className="w-full bg-[var(--bg-input)] text-xs pl-8 pr-4 py-2 rounded-xl border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-gold"
+            className="w-full bg-[var(--bg-input)] text-xs pl-8 pr-4 py-2 rounded-md border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-gold"
           />
         </div>
       </div>
 
       {/* Bulk actions */}
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-gold/10 border border-gold/30 text-xs">
+        <div className="flex flex-wrap items-center gap-2 p-3 rounded-md bg-gold/10 border border-gold/30 text-xs">
           <span className="font-semibold text-[var(--text-primary)] mr-auto">{selectedIds.length} selected</span>
           <button onClick={() => setRead(selectedIds, true)} className={`${btn} hover:bg-hover text-[var(--text-primary)]`}>
             <MailOpen className="w-3.5 h-3.5" /> Mark read
@@ -215,7 +215,7 @@ export function NotificationsPanel({ onNavigate }: { onNavigate?: (tab: string) 
 
       {/* List */}
       {visible.length === 0 ? (
-        <div className="p-12 text-center rounded-3xl border-2 border-dashed border-[var(--border-default)] bg-[var(--bg-glass)]">
+        <div className="p-12 text-center rounded-lg border-2 border-dashed border-[var(--border-default)] bg-[var(--bg-glass)]">
           <BellOff className="w-8 h-8 text-[var(--text-muted)] mx-auto mb-3" />
           <h3 className="text-sm font-bold text-[var(--text-primary)] mb-1">
             {counts.total === 0 ? 'No notifications yet' : 'Nothing matches these filters'}
@@ -227,7 +227,7 @@ export function NotificationsPanel({ onNavigate }: { onNavigate?: (tab: string) 
           </p>
         </div>
       ) : (
-        <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+        <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-lg border border-[var(--border-default)] overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">

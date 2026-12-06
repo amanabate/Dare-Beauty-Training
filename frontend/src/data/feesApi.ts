@@ -1,29 +1,51 @@
 /**
- * Monthly tuition, from the backend (FeeController). The admin sets each program's plan; due
- * dates are worked out by the server from the plan and the student's registration date.
+ * Student fees, from the backend (FeeController). The admin sets each program's monthly plan
+ * and/or named custom payments (registration fee, kit, exam…); due dates are worked out by the
+ * server from that setup and the student's registration date.
  */
 import { AdmissionsApiError, request } from './admissionsApi';
 
 export type FeePaymentStatus = 'Pending Verification' | 'Confirmed' | 'Rejected';
 export type InstallmentStatus = FeePaymentStatus | 'Overdue' | 'Due' | 'Upcoming';
 
+/** A payment the admin named and added to a program, next to (or instead of) the monthly one. */
+export interface CustomFee {
+  /** Missing on one not saved yet. */
+  id?: number;
+  name: string;
+  amount: number;
+  /** "days": due that many days after the student registers (0 = on registration); "date": on a fixed date. */
+  dueType: 'days' | 'date';
+  dueDays: number | null;
+  dueDate: string | null;
+}
+
 export interface FeePlan {
   programId: string;
   program: string;
   programStatus?: string;
   duration?: string;
-  /** ETB per month; null = no plan yet. */
+  /** ETB per month; null = no monthly payment. */
   monthlyFee: number | null;
   months: number;
   /** Day of the month payments are due (1–28). */
   dueDay: number;
+  hasMonthly: boolean;
+  customFees: CustomFee[];
+  /** Anything to pay at all: a monthly payment or custom payments. */
   hasPlan: boolean;
   students?: number;
 }
 
 export interface Installment {
-  number: number;
-  month: string;     // "2026-04"
+  kind: 'monthly' | 'custom';
+  /** Unique within the schedule: the month ("2026-04") or "fee-{id}". */
+  key: string;
+  /** Month number (monthly only). */
+  number: number | null;
+  month: string | null;     // "2026-04" (monthly only)
+  feeId: number | null;     // custom only
+  name: string | null;      // custom only: the admin's name for it
   dueDate: string;   // "2026-04-05"
   amount: number;
   status: InstallmentStatus;
@@ -36,6 +58,9 @@ export interface Installment {
 export interface FeeSummary {
   months: number;
   monthsPaid: number;
+  /** All payments, monthly and custom. */
+  items: number;
+  itemsPaid: number;
   total: number;
   paid: number;
   pending: number;
@@ -43,6 +68,7 @@ export interface FeeSummary {
   overdueCount: number;
   nextDueDate: string | null;
   nextAmount: number | null;
+  nextName: string | null;
 }
 
 export interface FeePayment {
@@ -52,7 +78,10 @@ export interface FeePayment {
   studentPhone: string | null;
   programId: string | null;
   program: string | null;
-  month: string;
+  kind: 'monthly' | 'custom';
+  month: string | null;
+  feeId: number | null;
+  feeName: string | null;
   dueDate: string;
   amount: number;
   status: FeePaymentStatus;
@@ -73,6 +102,7 @@ export interface StudentFeeRow extends FeeSummary {
   programId: string | null;
   program: string;
   hasPlan: boolean;
+  hasMonthly: boolean;
   regDate: string | null;
   installments: Installment[];
 }
@@ -97,7 +127,10 @@ export async function listFeePlans(): Promise<FeePlan[]> {
   return (await request<{ data: FeePlan[] }>('/api/dashboard/fee-plans')).data;
 }
 
-export async function saveFeePlan(programId: string, plan: { monthlyFee: number | null; months: number; dueDay: number }): Promise<FeePlan> {
+export async function saveFeePlan(
+  programId: string,
+  plan: { monthlyFee: number | null; months: number; dueDay: number; customFees: CustomFee[] },
+): Promise<FeePlan> {
   return (await request<{ data: FeePlan }>(`/api/dashboard/fee-plans/${encodeURIComponent(programId)}`, {
     method: 'PUT',
     body: JSON.stringify(plan),
@@ -125,9 +158,10 @@ export async function getMyFees(): Promise<MyFees> {
   return (await request<{ data: MyFees }>('/api/student/fees')).data;
 }
 
-export async function submitFeeReceipt(input: { month: string; receipt: File; paymentMethod?: string; reference?: string; note?: string }): Promise<FeePayment> {
+/** Pays a monthly installment (month) or a custom payment (feeId). */
+export async function submitFeeReceipt(input: { month?: string | null; feeId?: number | null; receipt: File; paymentMethod?: string; reference?: string; note?: string }): Promise<FeePayment> {
   const form = new FormData();
-  Object.entries(input).forEach(([k, v]) => { if (v) form.append(k, v); });
+  Object.entries(input).forEach(([k, v]) => { if (v != null && v !== '') form.append(k, v instanceof File ? v : String(v)); });
   return (await request<{ data: FeePayment }>('/api/student/fees', { method: 'POST', body: form })).data;
 }
 
@@ -157,6 +191,16 @@ export const monthLabel = (ym: string) => {
   const [y, m] = ym.split('-').map(Number);
   return new Date(y, (m || 1) - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 };
+
+/** What a payment is for: "April 2026" for a month, otherwise the admin's name ("Registration fee"). */
+export const itemLabel = (i: { month: string | null; name?: string | null; feeName?: string | null }) =>
+  i.month ? monthLabel(i.month) : (i.name ?? i.feeName ?? 'Payment');
+
+/** When a custom payment is due, in words: "At registration", "30 days after registration", "1 Apr 2026". */
+export const customDueLabel = (f: Pick<CustomFee, 'dueType' | 'dueDays' | 'dueDate'>) =>
+  f.dueType === 'date'
+    ? `On ${dateLabel(f.dueDate)}`
+    : !f.dueDays ? 'At registration' : `${f.dueDays} ${f.dueDays === 1 ? 'day' : 'days'} after registration`;
 
 /** "2026-04-05" → "5 Apr 2026" */
 export const dateLabel = (d: string | null | undefined) =>

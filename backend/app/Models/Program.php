@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Program extends Model
@@ -37,6 +38,31 @@ class Program extends Model
     }
 
     /** Programs visitors can see and apply for. */
+    protected static function booted(): void
+    {
+        // A renamed program is renamed everywhere it is written out: students' course,
+        // instructors' course and subjects, and student accounts' enrolled program.
+        static::updated(function (Program $program) {
+            if (! $program->wasChanged('name')) {
+                return;
+            }
+            $old = (string) $program->getOriginal('name');
+            $new = $program->name;
+
+            Student::where('program_id', $program->id)->where('course', '!=', $new)->update(['course' => $new]);
+            User::where('program_enrolled', $old)->update(['program_enrolled' => $new]);
+            Instructor::query()->get()->each(function (Instructor $i) use ($old, $new) {
+                $subjects = $i->subjects ?? [];
+                $changed = $i->course === $old || in_array($old, $subjects, true);
+                if ($changed) {
+                    $i->course = $i->course === $old ? $new : $i->course;
+                    $i->subjects = array_values(array_unique(array_map(fn ($s) => $s === $old ? $new : $s, $subjects)));
+                    $i->saveQuietly();
+                }
+            });
+        });
+    }
+
     public function scopeVisible(Builder $query): void
     {
         $query->where('status', 'Active');
@@ -51,6 +77,18 @@ class Program extends Model
     public function hasFeePlan(): bool
     {
         return $this->monthly_fee !== null;
+    }
+
+    /** Custom payments the admin added (registration fee, kit, exam…), in the admin's order. */
+    public function customFees(): HasMany
+    {
+        return $this->hasMany(ProgramFee::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** True if students of this program have anything to pay: a monthly plan or custom payments. */
+    public function hasAnyFees(): bool
+    {
+        return $this->hasFeePlan() || $this->customFees->isNotEmpty();
     }
 
     /**
@@ -79,6 +117,20 @@ class Program extends Model
             ->filter(fn ($pair) => $pair[1] > 0)
             ->sortByDesc(fn ($pair) => $pair[1])
             ->first()[0] ?? null;
+    }
+
+    /**
+     * The program's exact name for a course name typed or stored anywhere ("Makeup Artistry" →
+     * "Professional Makeup Artistry"), so every page shows a program under one name. A name that
+     * matches no program is returned trimmed, as it was.
+     */
+    public static function canonicalName(?string $course): ?string
+    {
+        if ($course === null) {
+            return null;
+        }
+
+        return static::matchCourse($course)?->name ?? trim($course);
     }
 
     /** A unique slug id from the program name ("Hair Dressing" → hair-dressing, hair-dressing-2, ...). */

@@ -33,10 +33,15 @@ class Student extends Model
 
     protected static function booted(): void
     {
-        // Keep the program link in step with the course name (the admin types the course).
+        // Keep the program link and the course name in step: the course is always written with
+        // the program's exact name, so a student shows under the same program on every page.
         static::saving(function (Student $student) {
-            if ($student->isDirty('course') && ! $student->isDirty('program_id')) {
-                $student->program_id = Program::matchCourse($student->course)?->id;
+            if ($student->isDirty('program_id') && $student->program_id) {
+                $student->course = Program::find($student->program_id)?->name ?? $student->course;
+            } elseif ($student->isDirty('course')) {
+                $program = Program::matchCourse($student->course);
+                $student->program_id = $program?->id;
+                $student->course = $program?->name ?? trim((string) $student->course);
             }
         });
     }

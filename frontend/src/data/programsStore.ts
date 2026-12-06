@@ -58,8 +58,31 @@ async function fetchPublicPrograms(): Promise<TrainingProgram[]> {
   }
 }
 
+// Other open tabs (the website in one tab, the dashboard in another) hear about admin changes
+// here, so a new or renamed program shows up there without reloading the page.
+const channel: BroadcastChannel | null =
+  typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dare-programs') : null;
+channel?.addEventListener('message', () => { void refreshPublicPrograms(); });
+
+/** Tell this tab and every other open tab that the programs changed. */
+function programsChanged(): void {
+  void refreshPublicPrograms();
+  channel?.postMessage('changed');
+}
+
+// Coming back to a tab re-reads the list (at most every 30 s), for changes made elsewhere.
+let lastFetch = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && listeners.size && Date.now() - lastFetch > 30_000) {
+      void refreshPublicPrograms();
+    }
+  });
+}
+
 /** Re-read the public list and push it to every mounted page (call after an admin change). */
 export function refreshPublicPrograms(): Promise<TrainingProgram[]> {
+  lastFetch = Date.now();
   inflight ??= fetchPublicPrograms().then(list => {
     publicCache = list;
     inflight = null;
@@ -133,7 +156,7 @@ export async function createProgram(input: ProgramInput): Promise<ManagedProgram
     method: 'POST',
     body: JSON.stringify(input),
   });
-  void refreshPublicPrograms();
+  programsChanged();
   return body.data;
 }
 
@@ -142,13 +165,13 @@ export async function updateProgram(id: string, input: Partial<ProgramInput>): P
     method: 'PATCH',
     body: JSON.stringify(input),
   });
-  void refreshPublicPrograms();
+  programsChanged();
   return body.data;
 }
 
 export async function deleteProgram(id: string): Promise<void> {
   await adminRequest(`/api/dashboard/programs/${encodeURIComponent(id)}`, { method: 'DELETE' });
-  void refreshPublicPrograms();
+  programsChanged();
 }
 
 /** Uploads a program photo (JPG, PNG or WebP, ≤ 5 MB) and returns the URL to save as `image`. */

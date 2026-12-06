@@ -82,7 +82,11 @@ class StudentTest extends TestCase
             ->assertJsonPath('data.feeStatus', 'Pending')
             ->assertJsonPath('data.regDate', now()->toDateString());
 
-        $this->assertDatabaseHas('students', ['email' => 'lensa@example.com', 'instructor_id' => 'INS-104']);
+        // A short course name is saved under the program's exact name and linked to it.
+        $this->assertDatabaseHas('students', [
+            'email' => 'lensa@example.com', 'instructor_id' => 'INS-104',
+            'course' => 'Nail Technology & Nail Art', 'program_id' => 'nail-technology',
+        ]);
     }
 
     public function test_create_validates_input(): void
@@ -141,5 +145,12 @@ class StudentTest extends TestCase
     {
         User::find('usr-003')->delete();
         $this->assertNull(Student::find('REG-2026-005')->user_id);
+    }
+
+    public function test_a_course_that_is_not_a_program_is_refused(): void
+    {
+        $this->postJson('/api/dashboard/students', [
+            'name' => 'Someone', 'course' => 'Underwater Basket Weaving', 'duration' => '3 Months',
+        ], $this->bearer($this->admin))->assertStatus(400)->assertJsonValidationErrors(['course']);
     }
 }

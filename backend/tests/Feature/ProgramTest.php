@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Instructor;
 use App\Models\Program;
+use App\Models\Student;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -147,5 +149,42 @@ class ProgramTest extends TestCase
         $this->post('/api/dashboard/program-images', ['image' => $file()], $this->bearer(User::find('usr-002')) + ['Accept' => 'application/json'])->assertStatus(403);
         $this->post('/api/dashboard/program-images', ['image' => UploadedFile::fake()->create('doc.pdf', 10, 'application/pdf')], $this->bearer($this->admin) + ['Accept' => 'application/json'])
             ->assertStatus(400);
+    }
+
+    public function test_every_record_uses_the_programs_exact_names_and_follows_a_rename(): void
+    {
+        foreach (Student::all() as $student) {
+            $this->assertSame(Program::find($student->program_id)?->name, $student->course, $student->id);
+        }
+        foreach (Instructor::all() as $instructor) {
+            $this->assertNotNull(Program::where('name', $instructor->course)->first(), $instructor->course);
+            foreach ($instructor->subjects as $subject) {
+                $this->assertNotNull(Program::where('name', $subject)->first(), $subject);
+            }
+        }
+
+        Program::find('barbering')->update(['name' => 'Barbering Masterclass']);
+
+        $this->assertSame(['Barbering Masterclass'], Student::where('program_id', 'barbering')->distinct()->pluck('course')->all());
+        $this->assertSame('Barbering Masterclass', Instructor::find('INS-102')->course);
+        $this->assertSame(['Barbering Masterclass'], Instructor::find('INS-102')->subjects);
+    }
+
+    public function test_a_newly_registered_program_is_usable_everywhere(): void
+    {
+        $id = $this->postJson('/api/dashboard/programs', $this->newProgram(), $this->bearer($this->admin))
+            ->assertCreated()->json('data.id');
+
+        // Website and application form
+        $this->getJson('/api/programs')->assertJsonFragment(['id' => $id, 'name' => 'Bridal Makeup Masterclass', 'instructor' => 'Marta Assefa']);
+        // Students can be registered in it, under its exact name
+        $this->postJson('/api/dashboard/students', ['name' => 'New Student', 'course' => 'Bridal Makeup Masterclass', 'duration' => '3 Months'], $this->bearer($this->admin))
+            ->assertCreated()->assertJsonPath('data.course', 'Bridal Makeup Masterclass');
+        $this->assertSame($id, Student::where('name', 'New Student')->value('program_id'));
+        // Fees: it gets its own plan card
+        $this->getJson('/api/dashboard/fee-plans', $this->bearer($this->admin))
+            ->assertJsonFragment(['programId' => $id, 'program' => 'Bridal Makeup Masterclass', 'hasPlan' => false, 'students' => 1]);
+        // Applicants can apply to it
+        $this->assertTrue(Program::visible()->whereKey($id)->exists());
     }
 }

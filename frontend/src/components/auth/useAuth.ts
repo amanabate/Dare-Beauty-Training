@@ -2,16 +2,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Language, UserAccount } from '@/types';
 
-export const PROGRAMS = [
-  'Hair Dressing & Styling',
-  'Barbering & Grooming',
-  'Makeup Artistry',
-  'Nail Care Technology',
-  'Beauty Therapy & Spa',
-] as const;
-
-export type Program = typeof PROGRAMS[number];
-
 /** Why an applicant could not sign in yet (the server refuses until the admin approves). */
 export interface EnrollmentReview {
   status: 'under_review' | 'rejected' | 'not_enrolled';

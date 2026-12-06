@@ -15,7 +15,7 @@ class StudentFactory extends Factory
         return [
             'name' => fake()->name(),
             'gender' => 'Female',
-            'course' => 'Makeup Artistry',
+            'course' => 'Professional Makeup Artistry',
             'duration' => '3 Months',
             'status' => 'Active',
             'phone' => fake()->phoneNumber(),

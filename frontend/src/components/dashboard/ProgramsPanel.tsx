@@ -10,7 +10,7 @@ import {
 import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
 
 const INPUT =
-  'w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all placeholder:text-[var(--text-muted)]';
+  'w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-sm outline-none focus:border-gold transition-all placeholder:text-[var(--text-muted)]';
 const LABEL = 'block text-[10px] font-bold font-mono uppercase tracking-wider text-[var(--text-secondary)] mb-1';
 const DURATIONS = ['3 Months', '6 Months', '3 Months / 6 Months'];
 
@@ -180,7 +180,7 @@ function ProgramForm({
       >
         <div className="flex items-start justify-between gap-3 p-5 border-b border-[var(--border-default)]">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-gold/15 text-gold-ink flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-md bg-gold/15 text-gold-ink flex items-center justify-center shrink-0">
               {program ? <Edit className="w-6 h-6" /> : <Plus className="w-6 h-6" />}
             </div>
             <div className="min-w-0">
@@ -196,7 +196,7 @@ function ProgramForm({
 
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {error && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-danger flex items-start gap-2">
+            <div className="p-3 rounded-md bg-red-500/10 border border-red-500/25 text-xs text-danger flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-px" />
               <span>{error}</span>
             </div>
@@ -254,7 +254,7 @@ function ProgramForm({
                 onChange={e => { void pickPhoto(e.target.files?.[0]); e.target.value = ''; }}
               />
               {form.image ? (
-                <div className="relative h-56 rounded-2xl overflow-hidden bg-inset border border-[var(--border-default)]">
+                <div className="relative h-56 rounded-md overflow-hidden bg-inset border border-[var(--border-default)]">
                   <img src={form.image} alt="Program photo" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                   {uploading && (
@@ -277,7 +277,7 @@ function ProgramForm({
                   onDragOver={e => { e.preventDefault(); setDragOver(true); }}
                   onDragLeave={() => setDragOver(false)}
                   onDrop={e => { e.preventDefault(); setDragOver(false); void pickPhoto(e.dataTransfer.files?.[0]); }}
-                  className={`h-56 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-colors ${
+                  className={`h-56 rounded-md border-2 border-dashed flex flex-col items-center justify-center gap-2 text-center cursor-pointer transition-colors ${
                     dragOver ? 'border-gold bg-gold/10' : photoError ? 'border-red-500/60 bg-red-500/5' : 'border-[var(--border-strong)] bg-inset hover:border-gold/60'
                   }`}
                 >
@@ -285,7 +285,7 @@ function ProgramForm({
                     <><RefreshCw className="w-6 h-6 text-gold-ink animate-spin" /><span className="text-xs font-semibold text-[var(--text-primary)]">Uploading…</span></>
                   ) : (
                     <>
-                      <span className="w-12 h-12 rounded-2xl bg-gold/15 text-gold-ink flex items-center justify-center"><Upload className="w-6 h-6" /></span>
+                      <span className="w-12 h-12 rounded-md bg-gold/15 text-gold-ink flex items-center justify-center"><Upload className="w-6 h-6" /></span>
                       <span className="text-sm font-semibold text-[var(--text-primary)]">Upload photo</span>
                       <span className="text-[11px] text-[var(--text-muted)]">Click or drag a photo here · JPG, PNG or WebP · max 5 MB</span>
                     </>
@@ -330,7 +330,7 @@ function ProgramForm({
             </div>
           </section>
 
-          <details className="group rounded-2xl border border-[var(--border-default)] bg-[var(--bg-glass)]">
+          <details className="group rounded-md border border-[var(--border-default)] bg-[var(--bg-glass)]">
             <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2">
               <Globe className="w-3.5 h-3.5 text-gold-ink" />
               Translations <span className="text-[var(--text-muted)] font-normal">(Amharic and Afaan Oromo, optional)</span>
@@ -369,14 +369,14 @@ function ProgramForm({
           </details>
 
           <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="flex items-center gap-3 p-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-glass)] cursor-pointer">
+            <label className="flex items-center gap-3 p-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-glass)] cursor-pointer">
               <input type="checkbox" className="w-4 h-4 accent-[#c49f27]" checked={form.status === 'Active'} onChange={e => set('status', e.target.checked ? 'Active' : 'Hidden')} />
               <span>
                 <span className="block text-xs font-semibold text-[var(--text-primary)]">Show on website</span>
                 <span className="block text-[11px] text-[var(--text-muted)]">Visitors can see and apply</span>
               </span>
             </label>
-            <label className="flex items-center gap-3 p-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-glass)] cursor-pointer">
+            <label className="flex items-center gap-3 p-3 rounded-md border border-[var(--border-default)] bg-[var(--bg-glass)] cursor-pointer">
               <input type="checkbox" className="w-4 h-4 accent-[#c49f27]" checked={form.popular} onChange={e => set('popular', e.target.checked)} />
               <span>
                 <span className="block text-xs font-semibold text-[var(--text-primary)]">Mark as popular</span>
@@ -390,12 +390,12 @@ function ProgramForm({
           <button
             type="submit"
             disabled={saving || uploading}
-            className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-wait"
+            className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5 disabled:opacity-60 disabled:cursor-wait"
           >
             {saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />}
             {saving ? 'Saving…' : program ? 'Save Changes' : 'Add Program'}
           </button>
-          <button type="button" onClick={onClose} className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all">
+          <button type="button" onClick={onClose} className="py-2.5 px-4 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all">
             Cancel
           </button>
         </div>
@@ -529,7 +529,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
           <button
             onClick={() => setEditing('new')}
             disabled={status !== 'ready'}
-            className="px-4 py-2 rounded-xl bg-gold text-black font-bold text-xs flex items-center gap-1.5 hover:bg-gold-light transition-all shadow disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-2 rounded-md bg-gold text-black font-bold text-xs flex items-center gap-1.5 hover:bg-gold-light transition-all shadow disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Plus className="w-4 h-4" />
             <span>Add Program</span>
@@ -544,7 +544,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             role="status"
-            className={`p-3 rounded-xl text-xs font-semibold flex items-center gap-2 border ${
+            className={`p-3 rounded-md text-xs font-semibold flex items-center gap-2 border ${
               notice.tone === 'success' ? 'bg-emerald-500/10 border-emerald-500/25 text-success' : 'bg-red-500/10 border-red-500/25 text-danger'
             }`}
           >
@@ -555,24 +555,24 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
       </AnimatePresence>
 
       {status === 'loading' && (
-        <div className="p-10 rounded-3xl bg-[var(--bg-panel)] border border-[var(--border-default)] text-center text-xs text-[var(--text-secondary)] flex items-center justify-center gap-2">
+        <div className="p-10 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-default)] text-center text-xs text-[var(--text-secondary)] flex items-center justify-center gap-2">
           <RefreshCw className="w-4 h-4 animate-spin text-gold-ink" /> Loading programs…
         </div>
       )}
 
       {status === 'error' && (
-        <div className="p-6 rounded-3xl bg-[var(--bg-panel)] border border-red-500/30 text-center space-y-3">
+        <div className="p-6 rounded-lg bg-[var(--bg-panel)] border border-red-500/30 text-center space-y-3">
           <AlertTriangle className="w-6 h-6 text-danger mx-auto" />
           <p className="text-sm font-semibold text-[var(--text-primary)]">Couldn't load programs</p>
           <p className="text-xs text-[var(--text-secondary)]">{loadError}</p>
-          <button onClick={() => void load()} className="px-4 py-2 rounded-xl bg-hover hover:bg-hover-strong text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5">
+          <button onClick={() => void load()} className="px-4 py-2 rounded-md bg-hover hover:bg-hover-strong text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5">
             <RefreshCw className="w-3.5 h-3.5" /> Try again
           </button>
         </div>
       )}
 
       {status === 'ready' && programs.length === 0 && (
-        <div className="p-12 text-center rounded-3xl border-2 border-dashed border-[var(--border-default)] bg-[var(--bg-glass)] space-y-2">
+        <div className="p-12 text-center rounded-lg border-2 border-dashed border-[var(--border-default)] bg-[var(--bg-glass)] space-y-2">
           <BookOpen className="w-6 h-6 text-gold-ink mx-auto" />
           <p className="text-sm font-semibold text-[var(--text-primary)]">No programs yet</p>
           <p className="text-xs text-[var(--text-secondary)]">Add your first program to show it on the website.</p>
@@ -580,7 +580,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
       )}
 
       {status === 'ready' && programs.length > 0 && layout === 'table' && (
-        <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-3xl border border-[var(--border-default)] overflow-x-auto">
+        <div className="bg-[var(--bg-panel)] shadow-[var(--shadow-card)] rounded-lg border border-[var(--border-default)] overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="bg-inset text-gold-ink font-mono text-[10px] uppercase border-b border-[var(--border-default)]">
@@ -612,7 +612,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
                 >
                   <td className="p-3.5">
                     <div className="flex items-center gap-3 min-w-[14rem]">
-                      <div className="w-10 h-10 rounded-xl overflow-hidden bg-inset shrink-0 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-md overflow-hidden bg-inset shrink-0 flex items-center justify-center">
                         {p.image ? <img src={p.image} alt="" loading="lazy" className="w-full h-full object-cover" /> : <ImageIcon className="w-4 h-4 text-[var(--text-muted)]" />}
                       </div>
                       <div className="min-w-0">
@@ -645,7 +645,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
           {programs.map(p => (
             <div
               key={p.id}
-              className={`rounded-3xl bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 transition-all duration-300 overflow-hidden flex flex-col ${p.status === 'Hidden' ? 'opacity-75' : ''}`}
+              className={`rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] hover:border-gold/40 transition-all duration-300 overflow-hidden flex flex-col ${p.status === 'Hidden' ? 'opacity-75' : ''}`}
             >
               <div className="relative h-32 bg-inset">
                 {p.image ? <img src={p.image} alt="" loading="lazy" className="w-full h-full object-cover" /> : <ImageIcon className="w-6 h-6 text-[var(--text-muted)] absolute inset-0 m-auto" />}
@@ -662,7 +662,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
                   </div>
                   {p.amharicName && <p className="text-xs text-[var(--text-secondary)] font-serif italic mt-0.5">{p.amharicName}</p>}
                 </div>
-                <div className="p-3 rounded-2xl bg-inset text-xs space-y-1 font-mono text-[var(--text-secondary)]">
+                <div className="p-3 rounded-md bg-inset text-xs space-y-1 font-mono text-[var(--text-secondary)]">
                   <div><span className="text-[var(--text-muted)]">Category:</span> {categoryLabel(p.category)}</div>
                   <div><span className="text-[var(--text-muted)]">Units:</span> {p.trainingUnits.length} modules</div>
                   <div><span className="text-[var(--text-muted)]">Instructor:</span> {p.instructor ?? 'Not assigned'}</div>
@@ -729,11 +729,11 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 rounded-2xl bg-inset">
+                  <div className="p-3 rounded-md bg-inset">
                     <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Fee</div>
                     <div className={`text-sm font-mono font-bold mt-0.5 ${viewing.fee == null ? 'text-[var(--text-muted)]' : 'text-success'}`}>{formatFee(viewing.fee)}</div>
                   </div>
-                  <div className="p-3 rounded-2xl bg-inset">
+                  <div className="p-3 rounded-md bg-inset">
                     <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Lead instructor</div>
                     <div className="text-sm font-semibold text-[var(--text-primary)] mt-0.5 truncate">{viewing.instructor ?? 'Not assigned'}</div>
                   </div>
@@ -749,7 +749,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">
                       Training units ({viewing.trainingUnits.length})
                     </h4>
-                    <ol className="p-4 rounded-2xl bg-inset text-xs space-y-1.5 list-decimal list-inside text-[var(--text-primary)] marker:text-gold-ink marker:font-mono">
+                    <ol className="p-4 rounded-md bg-inset text-xs space-y-1.5 list-decimal list-inside text-[var(--text-primary)] marker:text-gold-ink marker:font-mono">
                       {viewing.trainingUnits.map(u => <li key={u}>{u}</li>)}
                     </ol>
                   </section>
@@ -767,7 +767,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
                 )}
 
                 {(viewing.durationOptions.length > 0 || viewing.certification) && (
-                  <section className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                  <section className="p-4 rounded-md bg-inset text-xs space-y-2">
                     {viewing.durationOptions.length > 0 && (
                       <div>
                         <div className="text-[10px] font-mono uppercase text-[var(--text-muted)] mb-1">Duration choices</div>
@@ -787,7 +787,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
                   <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)] flex items-center gap-1.5">
                     <Globe className="w-3 h-3" /> Translations
                   </h4>
-                  <div className="p-4 rounded-2xl bg-inset text-xs space-y-2">
+                  <div className="p-4 rounded-md bg-inset text-xs space-y-2">
                     <div className="flex justify-between gap-4">
                       <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5">Amharic</span>
                       <span className="text-[var(--text-primary)] text-right">{viewing.amharicName || <span className="text-[var(--text-muted)]">Not added</span>}</span>
@@ -814,14 +814,14 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
               <div className="p-5 border-t border-[var(--border-default)] flex gap-2">
                 <button
                   onClick={() => { const p = viewing; setViewingId(null); setEditing(p); }}
-                  className="flex-1 py-2.5 rounded-xl bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all flex items-center justify-center gap-1.5"
                 >
                   <Edit className="w-4 h-4" /> Edit
                 </button>
                 <button
                   onClick={() => void toggleVisibility(viewing)}
                   disabled={busyId === viewing.id}
-                  className="flex-1 py-2.5 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
                 >
                   {viewing.status === 'Active' ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   {viewing.status === 'Active' ? 'Hide' : 'Show'}
@@ -830,7 +830,7 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
                   onClick={() => { const p = viewing; setViewingId(null); setDeleting(p); }}
                   aria-label={`Delete ${viewing.name}`}
                   title="Delete program"
-                  className="py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-danger font-bold text-xs transition-all flex items-center justify-center"
+                  className="py-2.5 px-4 rounded-md bg-red-500/10 hover:bg-red-500/20 text-danger font-bold text-xs transition-all flex items-center justify-center"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -877,10 +877,10 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
               onClick={e => e.stopPropagation()}
               role="alertdialog"
               aria-labelledby="delete-program-title"
-              className="bg-[var(--bg-panel)] border border-red-500/30 rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-5"
+              className="bg-[var(--bg-panel)] border border-red-500/30 rounded-lg p-6 max-w-sm w-full shadow-2xl space-y-5"
             >
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-red-500/15 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-md bg-red-500/15 flex items-center justify-center shrink-0">
                   <Trash2 className="w-5 h-5 text-danger" />
                 </div>
                 <div>
@@ -895,11 +895,11 @@ export function ProgramsPanel({ instructorNames }: { instructorNames: string[] }
                 <button
                   onClick={() => void confirmDelete()}
                   disabled={busyId === deleting.id}
-                  className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-xs transition-all shadow disabled:opacity-60"
+                  className="flex-1 py-2.5 rounded-md bg-red-500 hover:bg-red-600 text-white font-bold text-xs transition-all shadow disabled:opacity-60"
                 >
                   {busyId === deleting.id ? 'Deleting…' : 'Delete'}
                 </button>
-                <button onClick={() => setDeleting(null)} className="flex-1 py-2.5 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all">
+                <button onClick={() => setDeleting(null)} className="flex-1 py-2.5 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs transition-all">
                   Cancel
                 </button>
               </div>

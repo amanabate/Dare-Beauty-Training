@@ -10,7 +10,7 @@ import {
 import { BankMark } from '../modals/PaymentMethodPicker';
 import { DetailBody, DetailHeader, DetailPanel, DetailSection, rowProps, rowTitleClass, stopRowClick } from './DetailPanel';
 
-const FC = 'w-full p-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-xs outline-none focus:border-gold transition-all';
+const FC = 'w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] text-xs outline-none focus:border-gold transition-all';
 const LC = 'block text-[var(--text-secondary)] font-bold mb-1 uppercase tracking-wide text-[10px]';
 const VIEW_KEY = 'dare_payment_accounts_view';
 const FORM_ID = 'payment-account-form';
@@ -192,7 +192,7 @@ export function PaymentAccountsPanel() {
         </div>
         <div className="flex flex-wrap gap-2">
           {/* Table / cards switch */}
-          <div role="group" aria-label="Layout" className="flex p-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-panel)]">
+          <div role="group" aria-label="Layout" className="flex p-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-panel)]">
             {([['table', 'Table', List], ['cards', 'Cards', LayoutGrid]] as const).map(([v, label, Icon]) => (
               <button
                 key={v} type="button" onClick={() => changeView(v)} aria-pressed={view === v}
@@ -206,13 +206,13 @@ export function PaymentAccountsPanel() {
           </div>
           <button
             type="button" onClick={() => void load()} disabled={loading} aria-label="Refresh" title="Refresh"
-            className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[var(--border-default)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-gold/50 transition-all disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-2.5 rounded-md border border-[var(--border-default)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-gold/50 transition-all disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <button
             type="button" onClick={() => setPanel({ mode: 'new' })}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gold text-black text-xs font-bold hover:brightness-110 transition-all shadow-md"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-md bg-gold text-black text-xs font-bold hover:brightness-110 transition-all shadow-md"
           >
             <Plus className="w-4 h-4" /> Add Payment Option
           </button>
@@ -220,7 +220,7 @@ export function PaymentAccountsPanel() {
       </div>
 
       {notice && (
-        <div role="status" className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border ${
+        <div role="status" className={`flex items-center gap-2 px-4 py-2.5 rounded-md text-xs font-semibold border ${
           notice.tone === 'ok' ? 'bg-emerald-500/10 border-emerald-500/30 text-success' : 'bg-red-500/10 border-red-500/30 text-danger'
         }`}>
           {notice.tone === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
@@ -229,7 +229,7 @@ export function PaymentAccountsPanel() {
       )}
 
       {loadError ? (
-        <div className="flex items-start gap-2 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-xs text-danger">
+        <div className="flex items-start gap-2 p-4 rounded-md bg-red-500/10 border border-red-500/30 text-xs text-danger">
           <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
           <div>
             <p className="font-semibold">{loadError}</p>
@@ -243,14 +243,14 @@ export function PaymentAccountsPanel() {
       ) : (
         <>
           {activeCount === 0 && (
-            <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-warning">
+            <div className="flex items-start gap-2 p-3 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs text-warning">
               <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
               No payment option is shown on the application form. Applicants will be told to call the institute.
             </div>
           )}
 
           {view === 'table' ? (
-            <div className="overflow-x-auto rounded-2xl border border-[var(--border-default)]">
+            <div className="overflow-x-auto rounded-md border border-[var(--border-default)]">
               <table className="fits-mobile w-full text-xs">
                 <thead>
                   <tr className="bg-[var(--bg-panel)] text-[var(--text-muted)] text-[10px] font-mono uppercase border-b border-[var(--border-default)]">
@@ -316,7 +316,7 @@ export function PaymentAccountsPanel() {
                     onClick={() => openView(a)}
                     onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openView(a); } }}
                     aria-label={`${a.name}, ${a.accountNumber}`}
-                    className={`group relative p-4 rounded-2xl border bg-[var(--bg-panel)] shadow-[var(--shadow-card)] cursor-pointer transition-all ${
+                    className={`group relative p-4 rounded-md border bg-[var(--bg-panel)] shadow-[var(--shadow-card)] cursor-pointer transition-all ${
                       hidden ? 'border-dashed border-[var(--border-default)] opacity-70' : 'border-[var(--border-default)] hover:border-gold/40'
                     }`}
                   >
@@ -331,7 +331,7 @@ export function PaymentAccountsPanel() {
                       </div>
                       {busyId === a.id && <Loader2 className="w-4 h-4 animate-spin text-gold-ink shrink-0" />}
                     </div>
-                    <div className="mt-3 p-3 rounded-xl bg-inset">
+                    <div className="mt-3 p-3 rounded-md bg-inset">
                       <div className="text-[9px] font-mono uppercase tracking-widest text-[var(--text-muted)]">{numberLabel(a)}</div>
                       <div className="font-mono text-lg font-bold text-gold-ink tracking-wider break-all">{a.accountNumber}</div>
                       <div className="text-[11px] text-[var(--text-secondary)] mt-0.5 truncate">{a.accountName}</div>
@@ -344,7 +344,7 @@ export function PaymentAccountsPanel() {
               })}
               <button
                 type="button" onClick={() => setPanel({ mode: 'new' })}
-                className="min-h-[12rem] flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[var(--border-default)] text-[var(--text-muted)] hover:border-gold/50 hover:text-gold-ink transition-all"
+                className="min-h-[12rem] flex flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-[var(--border-default)] text-[var(--text-muted)] hover:border-gold/50 hover:text-gold-ink transition-all"
               >
                 <Plus className="w-6 h-6" />
                 <span className="text-xs font-bold">Add another payment option</span>
@@ -363,15 +363,15 @@ export function PaymentAccountsPanel() {
           panel?.mode === 'view' && panelAccount ? (
             <>
               <button type="button" onClick={() => openEdit(panelAccount)}
-                className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-gold text-black font-bold text-xs hover:brightness-110 transition-all">
+                className="flex-1 flex items-center justify-center gap-2 py-3 rounded-md bg-gold text-black font-bold text-xs hover:brightness-110 transition-all">
                 <Pencil className="w-4 h-4" /> Edit
               </button>
               <button type="button" onClick={() => void toggleHidden(panelAccount)} disabled={busyId === panelAccount.id}
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-[var(--border-default)] text-[var(--text-primary)] text-xs font-semibold hover:bg-hover transition-all disabled:opacity-50">
+                className="flex items-center justify-center gap-2 py-3 px-4 rounded-md border border-[var(--border-default)] text-[var(--text-primary)] text-xs font-semibold hover:bg-hover transition-all disabled:opacity-50">
                 {panelAccount.status === 'Active' ? <><EyeOff className="w-4 h-4" /> Hide</> : <><Eye className="w-4 h-4" /> Show</>}
               </button>
               <button type="button" onClick={() => setConfirmDelete(panelAccount)}
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-red-500/40 text-danger text-xs font-semibold hover:bg-red-500/10 transition-all">
+                className="flex items-center justify-center gap-2 py-3 px-4 rounded-md border border-red-500/40 text-danger text-xs font-semibold hover:bg-red-500/10 transition-all">
                 <Trash2 className="w-4 h-4" /> Delete
               </button>
             </>
@@ -425,7 +425,7 @@ export function PaymentAccountsPanel() {
 
       {confirmDelete && (
         <div className="fixed inset-0 z-[90] bg-overlay backdrop-blur-md flex items-center justify-center p-4" onClick={() => setConfirmDelete(null)}>
-          <div role="alertdialog" aria-modal="true" onClick={e => e.stopPropagation()} className="bg-[var(--bg-panel)] border border-red-500/40 rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+          <div role="alertdialog" aria-modal="true" onClick={e => e.stopPropagation()} className="bg-[var(--bg-panel)] border border-red-500/40 rounded-lg p-6 max-w-sm w-full shadow-2xl space-y-4">
             <div className="flex items-center gap-3">
               <BankMark account={confirmDelete} />
               <h3 className="text-sm font-bold font-serif text-[var(--text-primary)]">Delete {confirmDelete.name}?</h3>
@@ -435,11 +435,11 @@ export function PaymentAccountsPanel() {
             </p>
             <div className="flex gap-2">
               <button type="button" onClick={() => void doDelete()} disabled={busyId === confirmDelete.id}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition-all disabled:opacity-50">
+                className="flex-1 py-2.5 rounded-md bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition-all disabled:opacity-50">
                 Delete
               </button>
               <button type="button" onClick={() => setConfirmDelete(null)}
-                className="py-2.5 px-4 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] text-xs font-semibold transition-all">
+                className="py-2.5 px-4 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] text-xs font-semibold transition-all">
                 Cancel
               </button>
             </div>
@@ -468,7 +468,7 @@ function IconButton({ label, onClick, disabled, danger, children }: {
 /** The gold card applicants see on the Enrollment Application. */
 function PreviewCard({ account }: { account: Pick<PaymentAccount, 'logo' | 'color' | 'shortName' | 'name' | 'type' | 'accountNumber' | 'accountName'> }) {
   return (
-    <div className="p-4 rounded-2xl border border-gold/40 bg-gradient-to-br from-gold/[0.12] via-gold/[0.04] to-transparent">
+    <div className="p-4 rounded-md border border-gold/40 bg-gradient-to-br from-gold/[0.12] via-gold/[0.04] to-transparent">
       <div className="flex items-center gap-3">
         <BankMark account={account} size="lg" />
         <div className="min-w-0">
@@ -562,7 +562,7 @@ function PaymentAccountForm({ account, onCancel, onClose, onSaved }: {
 
       <form id={FORM_ID} onSubmit={submit} className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
         {error && (
-          <div className="flex items-start gap-2 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-danger">
+          <div className="flex items-start gap-2 p-3 rounded-md bg-red-500/10 border border-red-500/30 text-danger">
             <AlertCircle className="w-4 h-4 shrink-0 mt-px" />{error}
           </div>
         )}
@@ -586,7 +586,7 @@ function PaymentAccountForm({ account, onCancel, onClose, onSaved }: {
             {([['bank', 'Bank transfer', Landmark], ['mobile', 'Mobile money', Smartphone]] as const).map(([value, label, Icon]) => (
               <button
                 key={value} type="button" onClick={() => set('type', value)} aria-pressed={form.type === value}
-                className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-semibold transition-all ${
+                className={`flex items-center gap-2 p-2.5 rounded-md border text-xs font-semibold transition-all ${
                   form.type === value ? 'border-gold bg-gold/10 text-[var(--text-primary)]' : 'border-[var(--border-default)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                 }`}
               >
@@ -623,12 +623,12 @@ function PaymentAccountForm({ account, onCancel, onClose, onSaved }: {
               </LogoChoice>
             ))}
             <label
-              className={`w-14 h-14 rounded-xl border flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-all text-[9px] font-semibold ${
+              className={`w-14 h-14 rounded-md border flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-all text-[9px] font-semibold ${
                 isUpload ? 'border-gold ring-2 ring-gold/30' : 'border-dashed border-[var(--border-strong)] text-[var(--text-muted)] hover:border-gold/60 hover:text-gold-ink'
               }`}
               title="Upload a logo"
             >
-              {isUpload ? <img src={form.logo!} alt="" className="w-full h-full object-contain rounded-xl bg-white p-0.5" /> : <><Upload className="w-4 h-4" />Upload</>}
+              {isUpload ? <img src={form.logo!} alt="" className="w-full h-full object-contain rounded-md bg-white p-0.5" /> : <><Upload className="w-4 h-4" />Upload</>}
               <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={e => { void pickLogo(e.target.files?.[0]); e.target.value = ''; }} />
             </label>
             <LogoChoice active={!form.logo} onClick={() => set('logo', null)} label="No logo (coloured badge)">
@@ -652,7 +652,7 @@ function PaymentAccountForm({ account, onCancel, onClose, onSaved }: {
             </div>
             <FieldError k="color" />
           </div>
-          <label className="flex items-center gap-2.5 p-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-input)] cursor-pointer">
+          <label className="flex items-center gap-2.5 p-2.5 rounded-md border border-[var(--border-default)] bg-[var(--bg-input)] cursor-pointer">
             <input type="checkbox" checked={form.status === 'Active'} onChange={e => set('status', e.target.checked ? 'Active' : 'Hidden')} className="accent-gold w-4 h-4" />
             <span className="font-semibold text-[var(--text-primary)]">Show on the application form</span>
           </label>
@@ -667,12 +667,12 @@ function PaymentAccountForm({ account, onCancel, onClose, onSaved }: {
       {/* Footer, kept outside the scrolling form so Save is always visible */}
       <div className="p-5 border-t border-[var(--border-default)] flex gap-2">
         <button type="submit" form={FORM_ID} disabled={saving}
-          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl bg-gold text-black font-bold text-xs hover:brightness-110 transition-all disabled:opacity-50">
+          className="flex-1 flex items-center justify-center gap-2 py-3 rounded-md bg-gold text-black font-bold text-xs hover:brightness-110 transition-all disabled:opacity-50">
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
           {account ? 'Save Changes' : 'Add Payment Option'}
         </button>
         <button type="button" onClick={onCancel}
-          className="flex items-center gap-1.5 py-3 px-5 rounded-xl bg-hover hover:bg-hover-strong text-[var(--text-primary)] text-xs font-semibold transition-all">
+          className="flex items-center gap-1.5 py-3 px-5 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] text-xs font-semibold transition-all">
           <X className="w-3.5 h-3.5" /> Cancel
         </button>
       </div>
@@ -684,7 +684,7 @@ function LogoChoice({ active, onClick, label, children }: { active: boolean; onC
   return (
     <button
       type="button" onClick={onClick} aria-pressed={active} aria-label={label} title={label}
-      className={`w-14 h-14 rounded-xl border bg-white p-1.5 transition-all ${
+      className={`w-14 h-14 rounded-md border bg-white p-1.5 transition-all ${
         active ? 'border-gold ring-2 ring-gold/40' : 'border-[var(--border-default)] hover:border-gold/50'
       }`}
     >

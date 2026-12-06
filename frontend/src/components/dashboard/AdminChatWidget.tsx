@@ -408,7 +408,7 @@ export const AdminChatWidget: React.FC<AdminChatWidgetProps> = ({ userRole = 'gu
             animate={{ opacity: 1, y: 0,  scale: 1     }}
             exit={{   opacity: 0, y: 20, scale: 0.92  }}
             transition={{ type: 'spring', damping: 28, stiffness: 340 }}
-            className="absolute bottom-[72px] right-0 w-[calc(100vw-2rem)] sm:w-[420px] h-[580px] max-h-[88vh] flex flex-col rounded-2xl shadow-2xl overflow-hidden border border-[var(--border-default)] bg-[var(--bg-surface)]"
+            className="absolute bottom-[72px] right-0 w-[calc(100vw-2rem)] sm:w-[420px] h-[580px] max-h-[88vh] flex flex-col rounded-md shadow-2xl overflow-hidden border border-[var(--border-default)] bg-[var(--bg-surface)]"
           >
             {/* Header */}
             <div className="px-4 py-3 bg-[var(--bg-base)] border-b border-gold/25 flex items-center justify-between shrink-0">
@@ -454,7 +454,7 @@ export const AdminChatWidget: React.FC<AdminChatWidgetProps> = ({ userRole = 'gu
                   className={`flex items-end gap-2 ${msg.sender === 'user' ? 'flex-row-reverse' : ''}`}
                 >
                   {/* Avatar */}
-                  <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${
+                  <div className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 shadow-sm ${
                     msg.sender === 'user'
                       ? 'bg-gold text-black'
                       : 'bg-[var(--bg-panel)] text-gold-ink border border-gold/30'
@@ -463,7 +463,7 @@ export const AdminChatWidget: React.FC<AdminChatWidgetProps> = ({ userRole = 'gu
                   </div>
 
                   {/* Bubble */}
-                  <div className={`group relative max-w-[82%] rounded-2xl px-4 py-2.5 text-[13px] leading-relaxed shadow-sm ${
+                  <div className={`group relative max-w-[82%] rounded-md px-4 py-2.5 text-[13px] leading-relaxed shadow-sm ${
                     msg.sender === 'user'
                       ? 'bg-gold text-black font-medium rounded-br-sm'
                       : 'bg-[var(--bg-panel)] border border-[var(--border-default)] text-[var(--text-primary)] rounded-bl-sm'
@@ -502,10 +502,10 @@ export const AdminChatWidget: React.FC<AdminChatWidgetProps> = ({ userRole = 'gu
                   animate={{ opacity: 1, y: 0 }}
                   className="flex items-end gap-2"
                 >
-                  <div className="w-7 h-7 rounded-xl bg-[var(--bg-panel)] border border-gold/30 text-gold-ink flex items-center justify-center shrink-0 shadow-sm">
+                  <div className="w-7 h-7 rounded-md bg-[var(--bg-panel)] border border-gold/30 text-gold-ink flex items-center justify-center shrink-0 shadow-sm">
                     <Bot className="w-3.5 h-3.5" />
                   </div>
-                  <div className="bg-[var(--bg-panel)] border border-[var(--border-default)] rounded-2xl rounded-bl-sm px-4 py-3.5 flex items-center gap-1.5">
+                  <div className="bg-[var(--bg-panel)] border border-[var(--border-default)] rounded-md rounded-bl-sm px-4 py-3.5 flex items-center gap-1.5">
                     {[0, 120, 240].map(delay => (
                       <span
                         key={delay}
@@ -575,14 +575,14 @@ export const AdminChatWidget: React.FC<AdminChatWidgetProps> = ({ userRole = 'gu
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
                 disabled={isBusy}
-                className="flex-1 resize-none text-[13px] px-3.5 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-default)] focus:border-gold focus:ring-1 focus:ring-gold/30 text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none transition-all leading-relaxed disabled:opacity-50"
+                className="flex-1 resize-none text-[13px] px-3.5 py-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] focus:border-gold focus:ring-1 focus:ring-gold/30 text-[var(--text-primary)] placeholder-[var(--text-muted)] outline-none transition-all leading-relaxed disabled:opacity-50"
                 style={{ minHeight: '40px', maxHeight: '100px', overflowY: 'auto' }}
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isBusy}
                 aria-label="Send message"
-                className="w-10 h-10 rounded-xl bg-gold text-black hover:brightness-110 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed transition-all flex items-center justify-center shrink-0 shadow-md"
+                className="w-10 h-10 rounded-md bg-gold text-black hover:brightness-110 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed transition-all flex items-center justify-center shrink-0 shadow-md"
               >
                 {isBusy
                   ? <span className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />

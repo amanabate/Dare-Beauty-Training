@@ -28,33 +28,33 @@ interface AdminReportsModalProps {
 // Sample Comprehensive Datasets representing live database records
 const MOCK_STUDENTS = [
   { id: 'REG-2026-001', name: 'Abebe Kebede', gender: 'Male', course: 'Hair Dressing & Styling', status: 'Active', phone: '+251 91 123 4567', attendance: 88, feeStatus: 'Pending', balance: '2,500 ETB' },
-  { id: 'REG-2026-002', name: 'Tigist Haile', gender: 'Female', course: 'Makeup Artistry', status: 'Active', phone: '+251 92 234 5678', attendance: 94, feeStatus: 'Pending', balance: '1,800 ETB' },
-  { id: 'REG-2026-003', name: 'Chala Bekele', gender: 'Male', course: 'Barbering & Grooming', status: 'Active', phone: '+251 93 345 6789', attendance: 68, feeStatus: 'Pending', balance: '3,000 ETB' },
-  { id: 'REG-2026-004', name: 'Selam Alemu', gender: 'Female', course: 'Nail Care Technology', status: 'Active', phone: '+251 94 456 7890', attendance: 91, feeStatus: 'Pending', balance: '1,200 ETB' },
+  { id: 'REG-2026-002', name: 'Tigist Haile', gender: 'Female', course: 'Professional Makeup Artistry', status: 'Active', phone: '+251 92 234 5678', attendance: 94, feeStatus: 'Pending', balance: '1,800 ETB' },
+  { id: 'REG-2026-003', name: 'Chala Bekele', gender: 'Male', course: 'Barbering & Men\'s Grooming', status: 'Active', phone: '+251 93 345 6789', attendance: 68, feeStatus: 'Pending', balance: '3,000 ETB' },
+  { id: 'REG-2026-004', name: 'Selam Alemu', gender: 'Female', course: 'Nail Technology & Nail Art', status: 'Active', phone: '+251 94 456 7890', attendance: 91, feeStatus: 'Pending', balance: '1,200 ETB' },
   { id: 'REG-2026-005', name: 'Bethlehem Worku', gender: 'Female', course: 'Hair Dressing & Styling', status: 'Ready for Cert', phone: '+251 91 567 8901', attendance: 98, feeStatus: 'Paid', balance: '0 ETB' },
-  { id: 'REG-2026-006', name: 'Kaleb Desta', gender: 'Male', course: 'Barbering & Grooming', status: 'Ready for Cert', phone: '+251 92 678 9012', attendance: 96, feeStatus: 'Paid', balance: '0 ETB' },
-  { id: 'REG-2026-007', name: 'Hiwot Tsegaye', gender: 'Female', course: 'Makeup Artistry', status: 'Ready for Cert', phone: '+251 93 789 0123', attendance: 95, feeStatus: 'Paid', balance: '0 ETB' },
-  { id: 'REG-2026-008', name: 'Dawit Tadesse', gender: 'Male', course: 'Barbering & Grooming', status: 'At Risk (<75%)', phone: '+251 94 890 1234', attendance: 68, feeStatus: 'Paid', balance: '0 ETB' },
-  { id: 'REG-2026-009', name: 'Meron Zewde', gender: 'Female', course: 'Beauty Therapy & Spa', status: 'At Risk (<75%)', phone: '+251 91 901 2345', attendance: 71, feeStatus: 'Paid', balance: '0 ETB' },
+  { id: 'REG-2026-006', name: 'Kaleb Desta', gender: 'Male', course: 'Barbering & Men\'s Grooming', status: 'Ready for Cert', phone: '+251 92 678 9012', attendance: 96, feeStatus: 'Paid', balance: '0 ETB' },
+  { id: 'REG-2026-007', name: 'Hiwot Tsegaye', gender: 'Female', course: 'Professional Makeup Artistry', status: 'Ready for Cert', phone: '+251 93 789 0123', attendance: 95, feeStatus: 'Paid', balance: '0 ETB' },
+  { id: 'REG-2026-008', name: 'Dawit Tadesse', gender: 'Male', course: 'Barbering & Men\'s Grooming', status: 'At Risk (<75%)', phone: '+251 94 890 1234', attendance: 68, feeStatus: 'Paid', balance: '0 ETB' },
+  { id: 'REG-2026-009', name: 'Meron Zewde', gender: 'Female', course: 'Beauty Therapy & Skincare', status: 'At Risk (<75%)', phone: '+251 91 901 2345', attendance: 71, feeStatus: 'Paid', balance: '0 ETB' },
   { id: 'REG-2026-010', name: 'Yared Shimelis', gender: 'Male', course: 'Hair Dressing & Styling', status: 'Active', phone: '+251 92 012 3456', attendance: 89, feeStatus: 'Paid', balance: '0 ETB' }
 ];
 
 const MOCK_ATTENDANCE = [
-  { id: 'ATT-101', student: 'Dawit Tadesse', course: 'Barbering & Grooming', sessionsAttended: 14, totalSessions: 21, percentage: '66.7%', status: 'Flagged (<75%)', instructor: 'Tigist Haile' },
-  { id: 'ATT-102', student: 'Meron Zewde', course: 'Beauty Therapy & Spa', sessionsAttended: 15, totalSessions: 21, percentage: '71.4%', status: 'Flagged (<75%)', instructor: 'Marta Assefa' },
+  { id: 'ATT-101', student: 'Dawit Tadesse', course: 'Barbering & Men\'s Grooming', sessionsAttended: 14, totalSessions: 21, percentage: '66.7%', status: 'Flagged (<75%)', instructor: 'Tigist Haile' },
+  { id: 'ATT-102', student: 'Meron Zewde', course: 'Beauty Therapy & Skincare', sessionsAttended: 15, totalSessions: 21, percentage: '71.4%', status: 'Flagged (<75%)', instructor: 'Marta Assefa' },
   { id: 'ATT-103', student: 'Abebe Kebede', course: 'Hair Dressing & Styling', sessionsAttended: 18, totalSessions: 21, percentage: '85.7%', status: 'Normal', instructor: 'Selamawit Abera' },
   { id: 'ATT-104', student: 'Bethlehem Worku', course: 'Hair Dressing & Styling', sessionsAttended: 21, totalSessions: 21, percentage: '100%', status: 'Excellent', instructor: 'Selamawit Abera' },
-  { id: 'ATT-105', student: 'Tigist Haile', course: 'Makeup Artistry', sessionsAttended: 20, totalSessions: 21, percentage: '95.2%', status: 'Excellent', instructor: 'Marta Assefa' },
-  { id: 'ATT-106', student: 'Chala Bekele', course: 'Barbering & Grooming', sessionsAttended: 14, totalSessions: 21, percentage: '66.7%', status: 'Flagged (<75%)', instructor: 'Tigist Haile' }
+  { id: 'ATT-105', student: 'Tigist Haile', course: 'Professional Makeup Artistry', sessionsAttended: 20, totalSessions: 21, percentage: '95.2%', status: 'Excellent', instructor: 'Marta Assefa' },
+  { id: 'ATT-106', student: 'Chala Bekele', course: 'Barbering & Men\'s Grooming', sessionsAttended: 14, totalSessions: 21, percentage: '66.7%', status: 'Flagged (<75%)', instructor: 'Tigist Haile' }
 ];
 
 const MOCK_PAYMENTS = [
-  { receiptNo: 'REC-88401', student: 'Abebe Kebede', course: 'Hair Dressing', amountTotal: '8,500 ETB', amountPaid: '6,000 ETB', balance: '2,500 ETB', dueDate: '2026-08-15', status: 'PARTIAL' },
-  { receiptNo: 'REC-88402', student: 'Tigist Haile', course: 'Makeup Artistry', amountTotal: '9,000 ETB', amountPaid: '7,200 ETB', balance: '1,800 ETB', dueDate: '2026-08-20', status: 'PARTIAL' },
-  { receiptNo: 'REC-88403', student: 'Chala Bekele', course: 'Barbering', amountTotal: '7,500 ETB', amountPaid: '4,500 ETB', balance: '3,000 ETB', dueDate: '2026-08-10', status: 'PARTIAL' },
-  { receiptNo: 'REC-88404', student: 'Selam Alemu', course: 'Nail Tech', amountTotal: '6,000 ETB', amountPaid: '4,800 ETB', balance: '1,200 ETB', dueDate: '2026-08-25', status: 'PARTIAL' },
-  { receiptNo: 'REC-88405', student: 'Bethlehem Worku', course: 'Hair Dressing', amountTotal: '8,500 ETB', amountPaid: '8,500 ETB', balance: '0 ETB', dueDate: '2026-07-30', status: 'FULL_PAID' },
-  { receiptNo: 'REC-88406', student: 'Kaleb Desta', course: 'Barbering', amountTotal: '7,500 ETB', amountPaid: '7,500 ETB', balance: '0 ETB', dueDate: '2026-07-30', status: 'FULL_PAID' }
+  { receiptNo: 'REC-88401', student: 'Abebe Kebede', course: 'Hair Dressing & Styling', amountTotal: '8,500 ETB', amountPaid: '6,000 ETB', balance: '2,500 ETB', dueDate: '2026-08-15', status: 'PARTIAL' },
+  { receiptNo: 'REC-88402', student: 'Tigist Haile', course: 'Professional Makeup Artistry', amountTotal: '9,000 ETB', amountPaid: '7,200 ETB', balance: '1,800 ETB', dueDate: '2026-08-20', status: 'PARTIAL' },
+  { receiptNo: 'REC-88403', student: 'Chala Bekele', course: 'Barbering & Men\'s Grooming', amountTotal: '7,500 ETB', amountPaid: '4,500 ETB', balance: '3,000 ETB', dueDate: '2026-08-10', status: 'PARTIAL' },
+  { receiptNo: 'REC-88404', student: 'Selam Alemu', course: 'Nail Technology & Nail Art', amountTotal: '6,000 ETB', amountPaid: '4,800 ETB', balance: '1,200 ETB', dueDate: '2026-08-25', status: 'PARTIAL' },
+  { receiptNo: 'REC-88405', student: 'Bethlehem Worku', course: 'Hair Dressing & Styling', amountTotal: '8,500 ETB', amountPaid: '8,500 ETB', balance: '0 ETB', dueDate: '2026-07-30', status: 'FULL_PAID' },
+  { receiptNo: 'REC-88406', student: 'Kaleb Desta', course: 'Barbering & Men\'s Grooming', amountTotal: '7,500 ETB', amountPaid: '7,500 ETB', balance: '0 ETB', dueDate: '2026-07-30', status: 'FULL_PAID' }
 ];
 
 export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
@@ -149,12 +149,12 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="relative w-full max-w-4xl bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-3xl shadow-2xl border border-gold/40 overflow-hidden my-6 flex flex-col max-h-[90vh]"
+          className="relative w-full max-w-4xl bg-[var(--bg-surface)] text-[var(--text-primary)] rounded-lg shadow-2xl border border-gold/40 overflow-hidden my-6 flex flex-col max-h-[90vh]"
         >
           {/* Header */}
           <div className="bg-[var(--bg-base)] p-6 text-[var(--text-primary)] border-b border-gold/30 flex items-center justify-between shrink-0">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-gold to-gold-light text-black flex items-center justify-center shadow-lg">
+              <div className="w-10 h-10 rounded-md bg-gradient-to-tr from-gold to-gold-light text-black flex items-center justify-center shadow-lg">
                 <FileSpreadsheet className="w-5 h-5" />
               </div>
               <div>
@@ -170,7 +170,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
             <div className="flex items-center space-x-2">
               <button
                 onClick={handleExportCSV}
-                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-md flex items-center space-x-1.5"
+                className="px-3.5 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-md flex items-center space-x-1.5"
                 title="Export current table view to CSV"
               >
                 <Download className="w-4 h-4" />
@@ -178,7 +178,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
               </button>
               <button
                 onClick={handleExportPDF}
-                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold to-gold text-black hover:bg-gold-light text-xs font-bold transition-all shadow-md flex items-center space-x-1.5"
+                className="px-3.5 py-2 rounded-md bg-gradient-to-r from-gold to-gold text-black hover:bg-gold-light text-xs font-bold transition-all shadow-md flex items-center space-x-1.5"
                 title="Generate printable PDF report"
               >
                 <Printer className="w-4 h-4" />
@@ -186,7 +186,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
               </button>
               <button
                 onClick={onClose}
-                className="p-2 rounded-xl bg-hover text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-hover-strong transition-all ml-2"
+                className="p-2 rounded-md bg-hover text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-hover-strong transition-all ml-2"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -198,7 +198,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
             <div className="flex items-center space-x-2">
               <button
                 onClick={() => setActiveTab('students')}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 ${
+                className={`px-4 py-2 rounded-md text-xs font-semibold transition-all flex items-center space-x-2 ${
                   activeTab === 'students'
                     ? 'bg-gold text-black shadow-md'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -209,7 +209,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
               </button>
               <button
                 onClick={() => setActiveTab('attendance')}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 ${
+                className={`px-4 py-2 rounded-md text-xs font-semibold transition-all flex items-center space-x-2 ${
                   activeTab === 'attendance'
                     ? 'bg-gold text-black shadow-md'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -220,7 +220,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
               </button>
               <button
                 onClick={() => setActiveTab('payments')}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2 ${
+                className={`px-4 py-2 rounded-md text-xs font-semibold transition-all flex items-center space-x-2 ${
                   activeTab === 'payments'
                     ? 'bg-gold text-black shadow-md'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
@@ -240,13 +240,13 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
                   placeholder="Filter records..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="bg-[var(--bg-input)] text-xs pl-8 pr-3 py-1.5 rounded-xl border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-gold"
+                  className="bg-[var(--bg-input)] text-xs pl-8 pr-3 py-1.5 rounded-md border border-[var(--border-default)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-gold"
                 />
               </div>
               <select
                 value={selectedCourse}
                 onChange={(e) => setSelectedCourse(e.target.value)}
-                className="bg-[var(--bg-input)] text-xs px-3 py-1.5 rounded-xl border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
+                className="bg-[var(--bg-input)] text-xs px-3 py-1.5 rounded-md border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
               >
                 <option value="All">All Courses</option>
                 <option value="Hair Dressing">Hair Dressing</option>
@@ -260,7 +260,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
           {/* Table Content Area */}
           <div className="flex-1 overflow-y-auto p-6">
             {activeTab === 'students' && (
-              <div className="overflow-x-auto rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]">
+              <div className="overflow-x-auto rounded-md border border-[var(--border-default)] bg-[var(--bg-card)]">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-[var(--bg-base)] text-gold-ink uppercase tracking-wider font-mono text-[10px]">
@@ -299,7 +299,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
             )}
 
             {activeTab === 'attendance' && (
-              <div className="overflow-x-auto rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]">
+              <div className="overflow-x-auto rounded-md border border-[var(--border-default)] bg-[var(--bg-card)]">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-[var(--bg-base)] text-gold-ink uppercase tracking-wider font-mono text-[10px]">
@@ -338,7 +338,7 @@ export const AdminReportsModal: React.FC<AdminReportsModalProps> = ({
             )}
 
             {activeTab === 'payments' && (
-              <div className="overflow-x-auto rounded-2xl border border-[var(--border-default)] bg-[var(--bg-card)]">
+              <div className="overflow-x-auto rounded-md border border-[var(--border-default)] bg-[var(--bg-card)]">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="bg-[var(--bg-base)] text-gold-ink uppercase tracking-wider font-mono text-[10px]">

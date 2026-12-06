@@ -24,6 +24,21 @@ class Instructor extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Course and subjects use the programs' exact names ("Barbering" → "Barbering & Men's Grooming").
+        static::saving(function (Instructor $instructor) {
+            if ($instructor->isDirty('course')) {
+                $instructor->course = Program::canonicalName($instructor->course);
+            }
+            if ($instructor->isDirty('subjects') && is_array($instructor->subjects)) {
+                $instructor->subjects = array_values(array_unique(array_map(
+                    fn ($s) => Program::canonicalName((string) $s), $instructor->subjects,
+                )));
+            }
+        });
+    }
+
     protected function idPrefix(): string
     {
         return 'INS-';

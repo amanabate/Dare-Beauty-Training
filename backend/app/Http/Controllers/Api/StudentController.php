@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StudentResource;
+use App\Models\Program;
 use App\Models\Student;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -98,7 +99,11 @@ class StudentController extends Controller
         return [
             'name' => [$required, 'string', 'max:255'],
             'gender' => ['nullable', Rule::in(['Female', 'Male', 'Other'])],
-            'course' => [$required, 'string', 'max:255'],
+            'course' => [$required, 'string', 'max:255', function (string $attribute, mixed $value, \Closure $fail) {
+                if (! Program::matchCourse((string) $value)) {
+                    $fail('Choose one of the programs.');
+                }
+            }],
             'duration' => [$required, 'string', 'max:30'],
             'status' => ['sometimes', Rule::in(['Active', 'Graduated', 'At Risk', 'Suspended', 'Withdrawn'])],
             'phone' => ['nullable', 'string', 'max:40'],
