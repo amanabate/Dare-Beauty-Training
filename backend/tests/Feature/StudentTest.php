@@ -153,4 +153,26 @@ class StudentTest extends TestCase
             'name' => 'Someone', 'course' => 'Underwater Basket Weaving', 'duration' => '3 Months',
         ], $this->bearer($this->admin))->assertStatus(400)->assertJsonValidationErrors(['course']);
     }
+
+    public function test_a_student_sees_their_own_record_not_someone_elses(): void
+    {
+        // usr-003 is Bethlehem Worku (REG-2026-005, Hair Dressing & Styling, instructor INS-101).
+        $this->getJson('/api/student/me', $this->bearer(User::find('usr-003')))->assertOk()
+            ->assertJsonPath('data.id', 'REG-2026-005')
+            ->assertJsonPath('data.name', 'Bethlehem Worku')
+            ->assertJsonPath('data.program.name', 'Hair Dressing & Styling')
+            ->assertJsonPath('data.instructorName', 'Selamawit Abera');
+
+        // Another student account gets its own record, with the program's lead as instructor.
+        $user = User::factory()->create(['role' => 'Student', 'full_name' => 'Amanuel Abate']);
+        Student::create(['user_id' => $user->id, 'name' => 'Amanuel Abate', 'course' => 'Makeup Artistry', 'duration' => '4 Months', 'reg_date' => '2026-12-06']);
+        $this->getJson('/api/student/me', $this->bearer($user))->assertOk()
+            ->assertJsonPath('data.name', 'Amanuel Abate')
+            ->assertJsonPath('data.course', 'Professional Makeup Artistry')
+            ->assertJsonPath('data.instructorName', 'Marta Assefa');
+
+        // Not linked yet → 404; not a student → 403.
+        $this->getJson('/api/student/me', $this->bearer(User::factory()->create(['role' => 'Student'])))->assertStatus(404);
+        $this->getJson('/api/student/me', $this->bearer($this->admin))->assertStatus(403);
+    }
 }

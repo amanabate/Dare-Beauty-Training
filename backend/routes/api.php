@@ -67,6 +67,9 @@ Route::prefix('dashboard')->group(function () {
     Route::get('attendance', [AttendanceController::class, 'index'])->middleware('jwt:Admin,Instructor,Student');
 });
 
+// ── Student: own record ──────────────────────────────────────────────────────────
+Route::get('student/me', [StudentController::class, 'mine'])->middleware('jwt:Student');
+
 // ── Student: own monthly fees ────────────────────────────────────────────────────
 Route::prefix('student/fees')->middleware('jwt:Student')->group(function () {
     Route::get('/', [FeeController::class, 'mine']);
@@ -139,6 +142,7 @@ Route::get('health', fn () => response()->json([
         'PATCH  /api/dashboard/fee-payments/:id/restore',
         'GET    /api/dashboard/fee-payments/:id/receipt',
         'GET    /api/dashboard/fee-students',
+        'GET    /api/student/me',
         'GET    /api/student/fees',
         'POST   /api/student/fees',
         'GET    /api/student/fees/:id/receipt',

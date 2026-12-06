@@ -62,12 +62,19 @@ async function fetchPublicPrograms(): Promise<TrainingProgram[]> {
 // here, so a new or renamed program shows up there without reloading the page.
 const channel: BroadcastChannel | null =
   typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dare-programs') : null;
-channel?.addEventListener('message', () => { void refreshPublicPrograms(); });
+channel?.addEventListener('message', () => { void refreshPublicPrograms(); notifyAdmin(); });
 
 /** Tell this tab and every other open tab that the programs changed. */
 function programsChanged(): void {
   void refreshPublicPrograms();
+  notifyAdmin();
   channel?.postMessage('changed');
+}
+
+// Admin lists (hidden programs included) re-read themselves when told.
+const adminListeners = new Set<() => void>();
+function notifyAdmin(): void {
+  adminListeners.forEach(fn => fn());
 }
 
 // Coming back to a tab re-reads the list (at most every 30 s), for changes made elsewhere.
@@ -76,6 +83,7 @@ if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && listeners.size && Date.now() - lastFetch > 30_000) {
       void refreshPublicPrograms();
+      notifyAdmin();
     }
   });
 }
@@ -107,6 +115,29 @@ export function usePublicPrograms(): TrainingProgram[] {
 }
 
 // ── Admin management ───────────────────────────────────────────────────────────
+
+/**
+ * Every program for the admin's own forms (add student, instructor subjects, fees…), hidden
+ * ones included, so a student can be registered in a program before it is on the website.
+ * Kept live like the public list. Falls back to the public list on an offline demo sign-in.
+ */
+export function useAdminPrograms(): TrainingProgram[] {
+  const publicList = usePublicPrograms();
+  const [all, setAll] = useState<ManagedProgram[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      if (!hasToken()) return;
+      listAdminPrograms().then(list => { if (!cancelled) setAll(list); }).catch(() => { /* keep the last list */ });
+    };
+    load();
+    adminListeners.add(load);
+    return () => { cancelled = true; adminListeners.delete(load); };
+  }, []);
+
+  return all ?? publicList;
+}
 
 function authHeaders(): HeadersInit {
   let token: string | null = null;

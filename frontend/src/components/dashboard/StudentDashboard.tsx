@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { hasServerSession, request } from '../../data/admissionsApi';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   GraduationCap,
@@ -70,8 +71,8 @@ type StudentTab =
   | 'payments'
   | 'settings';
 
-// Mock Student Profile
-const STUDENT_DATA = {
+// Sample student, shown only on the offline demo sign-in for this same student.
+const DEMO_STUDENT = {
   id: 'REG-2026-005',
   fullName: 'Bethlehem Worku',
   amharicName: 'ቤተልሔም ወርቁ',
@@ -125,6 +126,113 @@ const ATTENDANCE_HISTORY = [
   { month: 'Jul', rate: 95, practical: 96, theory: 94 }
 ];
 
+type StudentProfile = typeof DEMO_STUDENT;
+
+/** GET /api/student/me */
+interface MyStudentRecord {
+  id: string;
+  name: string;
+  course: string;
+  duration: string | null;
+  status: string;
+  phone: string | null;
+  email: string | null;
+  attendance: number | null;
+  feeStatus: string | null;
+  balance: number;
+  competency: string | null;
+  regDate: string | null;
+  program: { id: string; name: string; amharicName: string | null; duration: string } | null;
+  instructorName: string | null;
+  instructorPhone: string | null;
+  shift: 'morning' | 'afternoon' | 'weekend' | null;
+}
+
+const SHIFT_LABEL: Record<string, string> = {
+  morning: 'Morning Shift (8:30 AM - 12:30 PM)',
+  afternoon: 'Afternoon Shift (1:30 PM - 5:30 PM)',
+  weekend: 'Weekend Shift',
+};
+
+/** A plain initials picture, so nobody is shown with someone else's photo. */
+const initialsAvatar = (name: string) => {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join('') || '?';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#C9A24B"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Georgia,serif" font-size="64" font-weight="700" fill="#111">${initials}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+};
+
+const birrText = (n: number) => `${Math.round(n).toLocaleString('en-US')} ETB`;
+
+/** The signed-in student's own details: the account first, then their student record from the server. */
+function useMyStudentProfile(currentUser: UserAccount | null | undefined): { student: StudentProfile; error: string; feeStatus: string | null } {
+  const name = currentUser?.fullName?.trim() || '';
+  const fromAccount: StudentProfile = {
+    ...DEMO_STUDENT,
+    id: '—',
+    fullName: name || 'Student',
+    amharicName: '',
+    photo: currentUser?.avatarUrl || initialsAvatar(name || 'Student'),
+    program: currentUser?.programEnrolled || '—',
+    amharicProgram: '',
+    duration: '—',
+    status: 'Active',
+    regDate: currentUser?.joinedDate || '—',
+    shift: '—',
+    instructor: '—',
+    instructorPhone: '',
+    phone: currentUser?.phone || '',
+    email: currentUser?.email || '',
+    address: '',
+    emergencyContact: '',
+    overallAttendance: 0,
+    competencyStatus: '—',
+    balance: '—',
+    paidTotal: '—',
+  };
+  const live = hasServerSession();
+  const isDemoStudent = !live && (!name || name === DEMO_STUDENT.fullName);
+  const [record, setRecord] = useState<MyStudentRecord | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!live) return;
+    let cancelled = false;
+    request<{ data: MyStudentRecord }>('/api/student/me')
+      .then(r => { if (!cancelled) { setRecord(r.data); setError(''); } })
+      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : 'Could not load your student record.'); });
+    return () => { cancelled = true; };
+  }, [live, currentUser?.id]);
+
+  if (isDemoStudent) return { student: DEMO_STUDENT, error: '', feeStatus: 'Paid' };
+  if (!record) return { student: fromAccount, error, feeStatus: null };
+
+  return {
+    error: '',
+    feeStatus: record.feeStatus,
+    student: {
+      ...fromAccount,
+      id: record.id,
+      fullName: record.name,
+      photo: currentUser?.avatarUrl || initialsAvatar(record.name),
+      program: record.program?.name ?? record.course,
+      amharicProgram: record.program?.amharicName ?? '',
+      duration: record.duration || record.program?.duration || '—',
+      status: record.status,
+      regDate: record.regDate
+        ? new Date(`${record.regDate}T00:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+        : '—',
+      shift: record.shift ? SHIFT_LABEL[record.shift] ?? record.shift : 'Any shift',
+      instructor: record.instructorName || 'Not assigned yet',
+      instructorPhone: record.instructorPhone || '',
+      phone: record.phone || fromAccount.phone,
+      email: record.email || fromAccount.email,
+      overallAttendance: record.attendance ?? 0,
+      competencyStatus: record.competency || '—',
+      balance: birrText(record.balance),
+    },
+  };
+}
+
 export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   currentLang,
   onChangeLang,
@@ -135,9 +243,15 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<StudentTab>('overview');
   const sidebar = useMobileSidebar();
-  const [profilePhoto, setProfilePhoto] = useState<string>(STUDENT_DATA.photo);
+  // Who is signed in: their own student record (never a sample student's).
+  const { student: STUDENT_DATA, error: profileError, feeStatus: currentFeeStatus } = useMyStudentProfile(currentUser);
+  const [uploadedPhoto, setProfilePhoto] = useState<string | null>(null);
+  const profilePhoto = uploadedPhoto ?? STUDENT_DATA.photo;
   const [editPhone, setEditPhone] = useState(STUDENT_DATA.phone);
   const [editEmail, setEditEmail] = useState(STUDENT_DATA.email);
+  // Fill the contact fields once the record arrives (unless the student already typed).
+  useEffect(() => { setEditPhone(p => p || STUDENT_DATA.phone); }, [STUDENT_DATA.phone]);
+  useEffect(() => { setEditEmail(e => e || STUDENT_DATA.email); }, [STUDENT_DATA.email]);
   // Row whose details are open in the right-side panel.
   const [detail, setDetail] = useState<{ kind: 'assessment'; id: string } | null>(null);
   const [inquiryText, setInquiryText] = useState('');
@@ -446,6 +560,11 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
             <div className="space-y-6">
+              {profileError && (
+                <div role="alert" className="p-3 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs text-warning">
+                  {profileError}
+                </div>
+              )}
               {/* Welcome Card */}
               <div className="p-4 sm:p-6 rounded-lg bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-panel)] to-[var(--bg-base)] border border-gold/40 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 sm:gap-5 text-center sm:text-left w-full md:w-auto">
@@ -490,9 +609,9 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
 
               {/* Core Metric Badges */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <StatCard label="Attendance" value={`${STUDENT_DATA.overallAttendance}%`} icon={<CalendarCheck />} tone="success" hint="Excellent record" />
+                <StatCard label="Attendance" value={`${STUDENT_DATA.overallAttendance}%`} icon={<CalendarCheck />} tone="success" hint={STUDENT_DATA.overallAttendance >= 90 ? 'Excellent record' : STUDENT_DATA.overallAttendance >= 75 ? 'Good standing' : 'Keep attending'} />
                 <StatCard label="Average Grade" value="96%" icon={<Award />} tone="gold" hint="Highly competent" />
-                <StatCard label="Fees" value="Paid" textValue icon={<CreditCard />} tone="success" hint="12,000 ETB settled" hintTone="neutral" />
+                <StatCard label="Fees" value={STUDENT_DATA === DEMO_STUDENT ? 'Paid' : (currentFeeStatus ?? '—')} textValue icon={<CreditCard />} tone={currentFeeStatus === 'Paid' || STUDENT_DATA === DEMO_STUDENT ? 'success' : 'warning'} hint={STUDENT_DATA === DEMO_STUDENT ? '12,000 ETB settled' : STUDENT_DATA.balance === '—' ? '' : `${STUDENT_DATA.balance} outstanding`} hintTone="neutral" />
                 <StatCard label="Instructor" value={STUDENT_DATA.instructor} textValue icon={<User />} tone="info" hint={STUDENT_DATA.instructorPhone} hintTone="gold" />
               </div>
 

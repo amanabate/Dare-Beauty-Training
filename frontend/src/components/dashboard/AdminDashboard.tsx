@@ -75,7 +75,7 @@ import { AccountSettingsCard } from './AccountSettingsCard';
 import { FeesPanel } from './FeesPanel';
 import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
 import { ProgramsPanel } from './ProgramsPanel';
-import { ManagedProgram, usePublicPrograms } from '../../data/programsStore';
+import { ManagedProgram, useAdminPrograms, usePublicPrograms } from '../../data/programsStore';
 import { NotificationCenter } from './NotificationCenter';
 import { NotificationsPanel } from './NotificationsPanel';
 import { pushNotification, useNotifications } from '../../data/notificationsStore';
@@ -258,6 +258,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
   // Live programs (managed on the Programs page); used for counts and registration fees.
   const programs = usePublicPrograms();
+  // Every program, hidden ones included: what the admin's own forms and lookups offer.
+  const allPrograms = useAdminPrograms();
+  const isHidden = (p: unknown) => (p as Partial<ManagedProgram>).status === 'Hidden';
   const [instructors, setInstructors] = useState(INITIAL_INSTRUCTORS);
   const [certificates, setCertificates] = useState(INITIAL_CERTIFICATES);
   const [faqs, setFaqs] = useState(INITIAL_FAQS);
@@ -373,8 +376,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // New Instructor Form State
   // The programs in the system (Programs page), so instructors are tied to the same names everywhere.
-  const PROGRAM_OPTIONS = programs.map(p => p.name);
-  const defaultCourse = programs[0]?.name ?? '';
+  const PROGRAM_OPTIONS = allPrograms.map(p => p.name);
+  const hiddenNames = new Set(allPrograms.filter(isHidden).map(p => p.name));
+  const defaultCourse = allPrograms[0]?.name ?? '';
   const [newInstructor, setNewInstructor] = useState({
     name: '',
     phone: '',
@@ -604,7 +608,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [reviewBusy, setReviewBusy] = useState(false);
 
   const logFeeForApproval = (name: string, studentId: string, programName: string) => {
-    const matchedProgram = programs.find(p => p.name === programName) as Partial<ManagedProgram> | undefined;
+    const matchedProgram = allPrograms.find(p => p.name === programName) as Partial<ManagedProgram> | undefined;
     logRegistrationFeeAsIncome(name, studentId, programName, matchedProgram?.fee ?? 0, currentUser?.fullName || 'Admin');
   };
 
@@ -2913,7 +2917,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           const ins = detailInstructorId ? instructors.find(x => x.id === detailInstructorId) : null;
           if (!ins) return null;
           const close = () => setDetailInstructorId(null);
-          const leads = programs.filter(p => (p as Partial<ManagedProgram>).instructor === ins.name);
+          const leads = allPrograms.filter(p => (p as Partial<ManagedProgram>).instructor === ins.name);
           return (
             <motion.div
               key="instructor-panel"
@@ -2977,13 +2981,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <ul className="p-4 rounded-md bg-inset text-xs space-y-1.5">
                         {leads.map(p => (
                           <li key={p.id} className="flex items-center justify-between gap-3">
-                            <span className="text-[var(--text-primary)] font-medium">{p.name}</span>
+                            <span className="text-[var(--text-primary)] font-medium">{p.name}{isHidden(p) && <span className="ml-1.5 text-[10px] font-normal text-[var(--text-muted)]">(hidden)</span>}</span>
                             <span className="px-2 py-0.5 rounded-full bg-gold/10 text-gold-ink font-mono text-[10px] font-bold uppercase whitespace-nowrap">{p.duration}</span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="p-4 rounded-md bg-inset text-xs text-[var(--text-muted)]">Not the lead instructor of any program on the website.</p>
+                      <p className="p-4 rounded-md bg-inset text-xs text-[var(--text-muted)]">Not the lead instructor of any program.</p>
                     )}
                   </section>
 
@@ -3319,7 +3323,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onChange={(e) => setNewStudent({ ...newStudent, course: e.target.value })}
                   className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
                 >
-                  {programs.map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
+                  {allPrograms.map(p => <option key={p.id} value={p.name}>{p.name}{isHidden(p) ? ' (hidden)' : ''}</option>)}
                 </select>
               </div>
 
@@ -3671,7 +3675,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         }`}>
                           {checked && <Check className="w-2.5 h-2.5 text-black" />}
                         </span>
-                        <span className="text-[11px] leading-tight">{prog}</span>
+                        <span className="text-[11px] leading-tight">{prog}{hiddenNames.has(prog) ? ' (hidden)' : ''}</span>
                       </label>
                     );
                   })}
@@ -3891,7 +3895,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center shrink-0 ${checked ? 'bg-gold border-gold' : 'border-[var(--border-default)]'}`}>
                             {checked && <Check className="w-2.5 h-2.5 text-black" />}
                           </span>
-                          <span className="text-[11px] leading-tight">{prog}</span>
+                          <span className="text-[11px] leading-tight">{prog}{hiddenNames.has(prog) ? ' (hidden)' : ''}</span>
                         </label>
                       );
                     })}

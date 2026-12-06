@@ -6,7 +6,7 @@ import {
 import { DetailBody, DetailHeader, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass } from './DetailPanel';
 import SavePdfButton from '../shared/SavePdfButton';
 import { AdmissionsApiError, hasServerSession } from '../../data/admissionsApi';
-import { usePublicPrograms } from '../../data/programsStore';
+import { useAdminPrograms } from '../../data/programsStore';
 import {
   CustomFee, FeePayment, FeePaymentStatus, FeePlan, StudentFeeRow, birr, customDueLabel, dateLabel, fetchFeeReceiptUrl,
   installmentTone, itemLabel, listFeePayments, listFeePlans, listFeeStudents, ordinal, previewDueDates, reviewFeePayment,
@@ -66,7 +66,7 @@ export function FeesPanel() {
   useEffect(() => { void load(); }, [load]);
 
   // A program added, renamed or removed (Programs page, or another tab) gets its plan card here.
-  const programsKey = usePublicPrograms().map(p => `${p.id}:${p.name}`).join('|');
+  const programsKey = useAdminPrograms().map(p => `${p.id}:${p.name}`).join('|');
   const seenProgramsKey = React.useRef(programsKey);
   useEffect(() => {
     if (seenProgramsKey.current === programsKey) return;

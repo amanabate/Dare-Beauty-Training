@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StudentResource;
+use App\Models\Application;
+use App\Models\Instructor;
 use App\Models\Program;
 use App\Models\Student;
 use Illuminate\Http\JsonResponse;
@@ -13,6 +15,37 @@ use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
+    /**
+     * GET /api/student/me — the signed-in student's own record, for their dashboard: who they
+     * are, their program, instructor (their own, else the program's lead) and chosen shift.
+     */
+    public function mine(Request $request): JsonResponse
+    {
+        $student = Student::with(['program', 'instructor'])->where('user_id', $request->user()->id)->first();
+        if (! $student) {
+            return response()->json(['error' => 'Your account is not linked to a student record yet. Please contact the office.'], 404);
+        }
+
+        $program = $student->program;
+        $instructor = $student->instructor
+            ?? ($program?->instructor ? Instructor::where('name', $program->instructor)->first() : null);
+        $application = Application::where('student_id', $student->id)->latest('created_at')->first();
+
+        return response()->json(['data' => [
+            ...(new StudentResource($student))->resolve($request),
+            'program' => $program ? [
+                'id' => $program->id,
+                'name' => $program->name,
+                'amharicName' => $program->amharic_name,
+                'duration' => $program->duration,
+            ] : null,
+            'instructorName' => $instructor?->name ?? $program?->instructor,
+            'instructorPhone' => $instructor?->phone,
+            'shift' => $application?->preferred_shift,
+            'applicationId' => $application?->id,
+        ]]);
+    }
+
     /** Request key → column. */
     private const FIELDS = [
         'name' => 'name',
