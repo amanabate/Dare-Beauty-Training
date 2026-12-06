@@ -20,6 +20,9 @@ class InstructorResource extends JsonResource
             'rating' => $this->rating,
             'activeStudents' => $this->whenCounted('students'),
             'status' => $this->status,
+            // Sign-in account: none yet, invited (link sent, no password created yet) or active.
+            'account' => ! $this->user_id ? 'none'
+                : ($this->relationLoaded('user') && $this->user && $this->user->invites_count > 0 && $this->user->used_invites_count === 0 ? 'invited' : 'active'),
         ];
     }
 }

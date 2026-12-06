@@ -3,10 +3,15 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasPrefixedSequentialId;
+use App\Services\StudentIdCards;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class Student extends Model
 {
@@ -14,7 +19,7 @@ class Student extends Model
 
     protected $fillable = [
         'id', 'user_id', 'instructor_id', 'program_id', 'name', 'gender', 'course', 'duration', 'status',
-        'phone', 'email', 'attendance', 'fee_status', 'balance', 'competency', 'reg_date',
+        'phone', 'email', 'attendance', 'fee_status', 'balance', 'competency', 'reg_date', 'photo_path',
     ];
 
     protected function casts(): array
@@ -44,6 +49,36 @@ class Student extends Model
                 $student->course = $program?->name ?? trim((string) $student->course);
             }
         });
+
+        // The photo file goes with the student (their cards go with the database row).
+        static::deleted(function (Student $student) {
+            if ($student->photo_path) {
+                Storage::disk('local')->delete($student->photo_path);
+            }
+        });
+
+        // Every new student gets their ID card automatically, once the registration is saved.
+        // A failure here never undoes the registration: the card is issued on the next retry
+        // (StudentIdCards::ensureMissing, run by the scheduler and when the admin opens the cards).
+        static::created(function (Student $student) {
+            DB::afterCommit(function () use ($student) {
+                try {
+                    app(StudentIdCards::class)->ensureFor($student);
+                } catch (\Throwable $e) {
+                    Log::warning('Student ID card could not be issued at registration; will retry.', ['student' => $student->id, 'error' => $e->getMessage()]);
+                }
+            });
+        });
+    }
+
+    public function idCards(): HasMany
+    {
+        return $this->hasMany(StudentIdCard::class);
+    }
+
+    public function activeIdCard(): HasOne
+    {
+        return $this->hasOne(StudentIdCard::class)->whereNotNull('active_student_id');
     }
 
     public function program(): BelongsTo

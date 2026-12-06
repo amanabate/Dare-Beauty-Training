@@ -6,10 +6,12 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\FeeController;
 use App\Http\Controllers\Api\InstructorController;
+use App\Http\Controllers\Api\InviteController;
 use App\Http\Controllers\Api\PaymentAccountController;
 use App\Http\Controllers\Api\ProgramController;
 use App\Http\Controllers\Api\QrAttendanceController;
 use App\Http\Controllers\Api\StudentController;
+use App\Http\Controllers\Api\StudentIdCardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,6 +31,12 @@ Route::prefix('auth')->group(function () {
     Route::patch('me', [AuthController::class, 'updateAccount'])->middleware('jwt');
 });
 
+// ── Sign-in links (public: the link's secret is the proof) ─────────────────────────
+Route::prefix('invites/{token}')->middleware('throttle:invites')->group(function () {
+    Route::get('/', [InviteController::class, 'show']);
+    Route::post('accept', [InviteController::class, 'accept']);
+});
+
 // ── Dashboard ─────────────────────────────────────────────────────────────────
 Route::prefix('dashboard')->group(function () {
     Route::middleware('jwt:Admin,Instructor')->group(function () {
@@ -43,6 +51,22 @@ Route::prefix('dashboard')->group(function () {
         Route::post('students', [StudentController::class, 'store']);
         Route::patch('students/{student}', [StudentController::class, 'update']);
         Route::delete('students/{student}', [StudentController::class, 'destroy']);
+
+        // Instructors, and the one-time link that lets them create their password
+        Route::post('instructors', [InstructorController::class, 'store']);
+        Route::patch('instructors/{instructor}', [InstructorController::class, 'update']);
+        Route::delete('instructors/{instructor}', [InstructorController::class, 'destroy']);
+        Route::post('instructors/{instructor}/invite', [InstructorController::class, 'invite']);
+
+        // Student ID cards (issued automatically at registration) and the photos on them
+        Route::get('id-cards', [StudentIdCardController::class, 'index']);
+        Route::post('id-cards/generate-missing', [StudentIdCardController::class, 'generateMissing']);
+        Route::post('id-cards/activity', [StudentIdCardController::class, 'activity']);
+        Route::get('id-cards/{student}/history', [StudentIdCardController::class, 'history']);
+        Route::post('id-cards/{student}/regenerate', [StudentIdCardController::class, 'regenerate']);
+        Route::get('students/{student}/photo', [StudentIdCardController::class, 'photo']);
+        Route::post('students/{student}/photo', [StudentIdCardController::class, 'uploadPhoto']);
+        Route::delete('students/{student}/photo', [StudentIdCardController::class, 'deletePhoto']);
 
         Route::get('programs', [ProgramController::class, 'adminIndex']);
         Route::post('programs', [ProgramController::class, 'store']);
@@ -135,6 +159,14 @@ Route::get('health', fn () => response()->json([
         'POST   /api/dashboard/students',
         'PATCH  /api/dashboard/students/:id',
         'DELETE /api/dashboard/students/:id',
+        'GET    /api/dashboard/id-cards',
+        'POST   /api/dashboard/id-cards/generate-missing',
+        'POST   /api/dashboard/id-cards/activity',
+        'GET    /api/dashboard/id-cards/:studentId/history',
+        'POST   /api/dashboard/id-cards/:studentId/regenerate',
+        'GET    /api/dashboard/students/:id/photo',
+        'POST   /api/dashboard/students/:id/photo',
+        'DELETE /api/dashboard/students/:id/photo',
         'GET    /api/dashboard/attendance',
         'POST   /api/dashboard/attendance',
         'GET    /api/applications',
@@ -145,6 +177,12 @@ Route::get('health', fn () => response()->json([
         'GET    /api/applications/:id/receipt',
         'GET    /api/dashboard/instructors',
         'GET    /api/dashboard/instructors/:id',
+        'POST   /api/dashboard/instructors',
+        'PATCH  /api/dashboard/instructors/:id',
+        'DELETE /api/dashboard/instructors/:id',
+        'POST   /api/dashboard/instructors/:id/invite',
+        'GET    /api/invites/:token',
+        'POST   /api/invites/:token/accept',
         'GET    /api/programs',
         'GET    /api/dashboard/programs',
         'POST   /api/dashboard/programs',

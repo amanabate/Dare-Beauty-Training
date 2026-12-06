@@ -1,7 +1,10 @@
 <?php
 
+use App\Models\User;
+use App\Services\StudentIdCards;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -14,9 +17,9 @@ Artisan::command('inspire', function () {
 | on the command line, so it does not end up in shell history.
 */
 Artisan::command('user:password {login : Email address or phone number}', function (string $login) {
-    $user = \App\Models\User::looksLikePhone($login)
-        ? \App\Models\User::where('phone_key', \App\Models\User::phoneKey($login))->first()
-        : \App\Models\User::where('email', strtolower(trim($login)))->first();
+    $user = User::looksLikePhone($login)
+        ? User::where('phone_key', User::phoneKey($login))->first()
+        : User::where('email', strtolower(trim($login)))->first();
     if (! $user) {
         $this->error("No account found for {$login}.");
 
@@ -39,4 +42,17 @@ Artisan::command('user:password {login : Email address or phone number}', functi
     $this->info("Password changed for {$user->full_name}.");
 
     return 0;
-})->purpose("Set a new password for an account");
+})->purpose('Set a new password for an account');
+
+/*
+| Issue an ID card to every student who has none (normally each student gets one the moment they
+| are registered; this catches any that failed). Runs every five minutes with `schedule:run`.
+*/
+Artisan::command('id-cards:ensure', function () {
+    $issued = app(StudentIdCards::class)->ensureMissing();
+    $this->info($issued ? "Issued {$issued} missing ID card(s)." : 'Every student has an ID card.');
+
+    return 0;
+})->purpose('Issue missing student ID cards');
+
+Schedule::command('id-cards:ensure')->everyFiveMinutes()->withoutOverlapping();

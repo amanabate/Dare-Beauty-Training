@@ -8,6 +8,7 @@ use App\Models\Application;
 use App\Models\Instructor;
 use App\Models\Program;
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -139,7 +140,11 @@ class StudentController extends Controller
             }],
             'duration' => [$required, 'string', 'max:30'],
             'status' => ['sometimes', Rule::in(['Active', 'Graduated', 'At Risk', 'Suspended', 'Withdrawn'])],
-            'phone' => ['nullable', 'string', 'max:40'],
+            'phone' => ['nullable', 'string', 'max:40', function (string $attribute, mixed $value, \Closure $fail) {
+                if (! User::isEthiopianPhone((string) $value)) {
+                    $fail('Enter an Ethiopian mobile number starting with 09, 07 or +251 (e.g. 0911 234 567).');
+                }
+            }],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('students', 'email')->ignore($student?->id)],
             'attendance' => ['sometimes', 'integer', 'between:0,100'],
             'feeStatus' => ['sometimes', Rule::in(['Paid', 'Pending', 'Partial', 'Overdue'])],

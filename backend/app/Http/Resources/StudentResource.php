@@ -25,6 +25,7 @@ class StudentResource extends JsonResource
             'balance' => (float) $this->balance,
             'competency' => $this->competency,
             'regDate' => $this->reg_date?->toDateString(),
+            'hasPhoto' => (bool) $this->photo_path,
             'instructor' => new InstructorResource($this->whenLoaded('instructor')),
         ];
     }

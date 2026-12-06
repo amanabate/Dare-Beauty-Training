@@ -64,6 +64,19 @@ class StudentTest extends TestCase
             ->assertStatus(404)->assertExactJson(['error' => 'Record not found.']);
     }
 
+    public function test_student_phone_must_be_an_ethiopian_mobile_number(): void
+    {
+        $base = ['name' => 'Lensa Tolesa', 'course' => 'Nail Care Technology', 'duration' => '3 Months'];
+        foreach (['12345', '0811 234 567', '+1 202 555 0100', '09112345', 'abc'] as $bad) {
+            $this->postJson('/api/dashboard/students', [...$base, 'phone' => $bad], $this->bearer($this->admin))
+                ->assertStatus(400)->assertJsonPath('errors.phone.0', 'Enter an Ethiopian mobile number starting with 09, 07 or +251 (e.g. 0911 234 567).');
+        }
+        foreach (['0911 234 567', '0711234567', '+251 911 234 567', '+251-711-234-567'] as $i => $good) {
+            $this->postJson('/api/dashboard/students', [...$base, 'phone' => $good, 'name' => "Student {$i}"], $this->bearer($this->admin))->assertCreated();
+        }
+        $this->patchJson('/api/dashboard/students/REG-2026-001', ['phone' => '555'], $this->bearer($this->admin))->assertStatus(400);
+    }
+
     public function test_admin_creates_a_student_with_a_generated_registration_id(): void
     {
         $this->postJson('/api/dashboard/students', [

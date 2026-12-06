@@ -625,16 +625,7 @@ export const AttendanceHeatmap: React.FC<AttendanceHeatmapProps> = ({
     <div className={`w-full font-sans transition-colors ${isEmbedded ? '' : 'p-4 sm:p-6 lg:p-8 min-h-screen bg-[var(--bg-sidebar)] text-[var(--text-primary)]'}`}>
 
       {/* ── Header ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[var(--border-default)]">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-1 rounded-full bg-gold/20 text-gold-ink text-[10px] font-mono font-bold border border-gold/30 flex items-center gap-1">
-              {t.title}
-            </span>
-          </div>
-          <p className="text-xs text-[var(--text-muted)]">{t.subtitle}</p>
-        </div>
-
+      <div className="flex flex-col sm:flex-row sm:items-center justify-end gap-3 pb-5 border-b border-[var(--border-default)]">
         <div className="flex flex-wrap items-center gap-2">
           {/* View toggle */}
           <div className="flex rounded-md overflow-hidden border border-[var(--border-default)] text-xs">

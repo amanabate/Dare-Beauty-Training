@@ -51,10 +51,13 @@ import {
   Clock,
   CheckSquare,
   DollarSign,
-  RotateCcw
+  RotateCcw,
+  IdCard,
+  KeyRound
 } from 'lucide-react';
 import { Language, ThemeMode, UserAccount } from '../../types';
 import { exportToCSV } from '../../utils/exportUtils';
+import { isEthiopianPhone, sanitizePhoneInput, PHONE_ERROR, PHONE_PLACEHOLDER, PHONE_MAX_LENGTH } from '../../utils/phone';
 import SavePdfButton from '../shared/SavePdfButton';
 import {
   FinanceDashboard,
@@ -74,6 +77,12 @@ import { StatCard } from './StatCard';
 import { SidebarProfile } from './SidebarProfile';
 import { AccountSettingsCard } from './AccountSettingsCard';
 import { FeesPanel } from './FeesPanel';
+import { StudentIdCardsPanel } from './StudentIdCardsPanel';
+import { InviteLinkDialog } from './InviteLinkDialog';
+import {
+  createInstructor, deleteInstructor, listInstructors, sendInstructorInvite, updateInstructor,
+  type ApiInstructor, type InstructorAccount, type InviteLink,
+} from '../../data/instructorsApi';
 import { LayoutToggle, usePersistedLayout } from './LayoutToggle';
 import { ProgramsPanel } from './ProgramsPanel';
 import { ManagedProgram, useAdminPrograms, usePublicPrograms } from '../../data/programsStore';
@@ -103,6 +112,59 @@ interface AdminDashboardProps {
   onOpenSignIn?: () => void;
   onOpenInstructorDashboard?: () => void;
   onOpenStudentDashboard?: () => void;
+}
+
+/** Ethiopian mobile number input (09…, 07… or +251…), the same rule as enrollment and sign-in. */
+function PhoneInput({ value, onChange, className, required }: { value: string; onChange: (v: string) => void; className: string; required?: boolean }) {
+  const [touched, setTouched] = useState(false);
+  const invalid = value.trim() !== '' && !isEthiopianPhone(value);
+  const showError = invalid && (touched || value.replace(/\D/g, '').length >= 10);
+  return (
+    <>
+      <input
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        required={required}
+        maxLength={PHONE_MAX_LENGTH}
+        value={value}
+        onChange={e => onChange(sanitizePhoneInput(e.target.value))}
+        onBlur={() => setTouched(true)}
+        placeholder={PHONE_PLACEHOLDER}
+        aria-invalid={showError || undefined}
+        className={`${className} ${showError ? '!border-red-500' : ''}`}
+      />
+      {showError && <p role="alert" className="mt-1 text-[10px] text-danger">{PHONE_ERROR}</p>}
+    </>
+  );
+}
+
+type InstructorRow = typeof INITIAL_INSTRUCTORS[0] & { account?: InstructorAccount };
+
+function toAdminInstructor(i: ApiInstructor): InstructorRow {
+  return {
+    id: i.id,
+    name: i.name,
+    course: i.course,
+    subjects: i.subjects.length ? i.subjects : [i.course],
+    phone: i.phone ?? '',
+    experience: i.experience ?? '—',
+    rating: i.rating ?? 0,
+    activeStudents: i.activeStudents ?? 0,
+    status: i.status,
+    account: i.account,
+  };
+}
+
+/** Sign-in status of an instructor's account, shown next to their name. */
+function AccountBadge({ account }: { account?: InstructorAccount }) {
+  if (!account) return null;
+  const [text, cls] = account === 'active'
+    ? ['Can sign in', 'bg-emerald-500/10 text-success border-emerald-500/30']
+    : account === 'invited'
+    ? ['Link sent · no password yet', 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30']
+    : ['No sign-in account', 'bg-hover text-[var(--text-muted)] border-[var(--border-default)]'];
+  return <span className={`inline-block px-1.5 py-0.5 rounded border text-[9px] font-bold whitespace-nowrap ${cls}`}>{text}</span>;
 }
 
 // Operational Types
@@ -226,6 +288,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 }) => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [studentsView, setStudentsView] = useState<'directory' | 'idcards'>('directory');
   const unreadNotifications = useNotifications().filter(n => !n.isRead).length;
   const sidebar = useMobileSidebar();
   const [searchTerm, setSearchTerm] = useState('');
@@ -262,7 +325,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Every program, hidden ones included: what the admin's own forms and lookups offer.
   const allPrograms = useAdminPrograms();
   const isHidden = (p: unknown) => (p as Partial<ManagedProgram>).status === 'Hidden';
-  const [instructors, setInstructors] = useState(INITIAL_INSTRUCTORS);
+  const [instructors, setInstructors] = useState<InstructorRow[]>(() => (liveMode ? [] : INITIAL_INSTRUCTORS));
+  // The sign-in link to share after registering an instructor (or making a new link).
+  const [shareInvite, setShareInvite] = useState<{ name: string; phone: string | null; invite: InviteLink; isNew: boolean } | null>(null);
+  const [inviteBusyId, setInviteBusyId] = useState<string | null>(null);
+  const [addInstructorError, setAddInstructorError] = useState('');
+  const [addInstructorSaving, setAddInstructorSaving] = useState(false);
   const [certificates, setCertificates] = useState(INITIAL_CERTIFICATES);
   const [faqs, setFaqs] = useState(INITIAL_FAQS);
   const [logs] = useState(INITIAL_LOGS);
@@ -271,9 +339,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const loadFromServer = useCallback(async () => {
     setSync(prev => ({ state: prev.state === 'idle' ? 'idle' : 'loading' }));
     try {
-      const [apps, studs] = await Promise.all([listApplications(), listStudents()]);
+      const [apps, studs, inst] = await Promise.all([listApplications(), listStudents(), listInstructors()]);
       setApplications(apps.map(toAdminApplication));
       setStudents(studs.map(toAdminStudent));
+      setInstructors(inst.map(toAdminInstructor));
       setSync({ state: 'idle' });
 
       // Notify about applications this browser has not seen yet (not on the very first visit).
@@ -711,6 +780,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleAddStudentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStudent.name || !newStudent.phone) return;
+    if (!isEthiopianPhone(newStudent.phone)) { setAddStudentError(PHONE_ERROR); return; }
     const course = newStudent.course || defaultCourse;
     if (!course) { setAddStudentError('Add a program on the Programs page first.'); return; }
     setAddStudentError('');
@@ -792,6 +862,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           payload: ins,
         }, ...prev]);
         setInstructors(prev => prev.filter(i => i.id !== id));
+        if (liveMode) {
+          deleteInstructor(id).catch(e => flashAdmissions('error', e instanceof Error ? e.message : 'Could not delete the instructor on the server.'));
+        }
       }
     }
 
@@ -802,8 +875,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     e.preventDefault();
     if (!editInstructor) return;
     if (!editForm.name.trim() || !editForm.phone.trim()) return;
+    if (!isEthiopianPhone(editForm.phone)) { alert(PHONE_ERROR); return; }
     if (editForm.subjects.length === 0) {
       alert('Please select at least one subject.');
+      return;
+    }
+    if (liveMode) {
+      const id = editInstructor.id;
+      updateInstructor(id, {
+        name: editForm.name.trim(), phone: editForm.phone.trim(), subjects: editForm.subjects,
+        experience: editForm.experience.trim() || undefined, status: editForm.status,
+      })
+        .then(saved => { setInstructors(prev => prev.map(i => (i.id === id ? toAdminInstructor(saved) : i))); setEditInstructor(null); })
+        .catch(err => alert(err instanceof Error ? err.message : 'Could not save the instructor.'));
       return;
     }
     setInstructors(prev => prev.map(i =>
@@ -814,15 +898,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setEditInstructor(null);
   };
 
-  const handleAddInstructorSubmit = (e: React.FormEvent) => {
+  /** A new sign-in link for an instructor (the old one stops working), shown to share. */
+  const handleSendInvite = async (ins: InstructorRow) => {
+    setInviteBusyId(ins.id);
+    try {
+      const res = await sendInstructorInvite(ins.id);
+      setInstructors(prev => prev.map(i => (i.id === ins.id ? toAdminInstructor(res.data) : i)));
+      setShareInvite({ name: res.data.name, phone: res.data.phone, invite: res.invite, isNew: false });
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Could not make a sign-in link.');
+    } finally {
+      setInviteBusyId(null);
+    }
+  };
+
+  const handleAddInstructorSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setAddInstructorError('');
     if (!newInstructor.name.trim() || !newInstructor.phone.trim()) return;
+    if (!isEthiopianPhone(newInstructor.phone)) { setAddInstructorError(PHONE_ERROR); return; }
     if (newInstructor.subjects.length === 0) {
-      alert('Please select at least one subject the instructor teaches.');
+      setAddInstructorError('Please select at least one subject the instructor teaches.');
       return;
     }
-    const newId = `INS-${100 + instructors.length + 1}`;
-    setInstructors(prev => [
+    let newId = `INS-${100 + instructors.length + 1}`;
+    if (liveMode) {
+      // Saved on the server with a sign-in account; the instructor creates their password with the link.
+      setAddInstructorSaving(true);
+      try {
+        const res = await createInstructor({
+          name: newInstructor.name.trim(), phone: newInstructor.phone.trim(), subjects: newInstructor.subjects,
+          experience: newInstructor.experience.trim() || undefined, status: newInstructor.status,
+        });
+        newId = res.data.id;
+        setInstructors(prev => [...prev, toAdminInstructor(res.data)]);
+        setShareInvite({ name: res.data.name, phone: res.data.phone, invite: res.invite, isNew: true });
+      } catch (err) {
+        const fields = (err as { fieldErrors?: Record<string, string[]> }).fieldErrors ?? {};
+        setAddInstructorError(Object.values(fields)[0]?.[0] ?? (err instanceof Error ? err.message : 'Could not register the instructor.'));
+        return;
+      } finally {
+        setAddInstructorSaving(false);
+      }
+    } else setInstructors(prev => [
       ...prev,
       {
         id: newId,
@@ -1559,6 +1677,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeTab === 'students' && (
             <div className="space-y-6">
               <SyncBanner />
+              {/* Students page tabs: the directory, and (admins) the students' ID cards. */}
+              {isAdmin && (
+                <nav className="flex gap-1 border-b border-[var(--border-default)]" aria-label="Students sections">
+                  {([
+                    ['directory', 'Student Directory', <Users key="d" className="w-4 h-4" />],
+                    ['idcards', 'Student ID Cards', <IdCard key="i" className="w-4 h-4" />],
+                  ] as const).map(([id, label, icon]) => (
+                    <button
+                      key={id}
+                      onClick={() => setStudentsView(id)}
+                      aria-current={studentsView === id ? 'page' : undefined}
+                      className={`-mb-px px-4 py-2.5 text-xs font-bold flex items-center gap-2 border-b-2 transition-colors ${
+                        studentsView === id
+                          ? 'border-gold text-gold-ink'
+                          : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {icon}
+                      {label}
+                    </button>
+                  ))}
+                </nav>
+              )}
+              {isAdmin && studentsView === 'idcards' ? (
+                liveMode ? (
+                  <StudentIdCardsPanel refreshKey={students.map(s => `${s.id}|${s.name}|${s.course}|${s.status}`).join(',')} />
+                ) : (
+                  <div className="p-6 rounded-lg border border-[var(--border-default)] bg-[var(--bg-panel)] text-sm text-[var(--text-secondary)]">
+                    Student ID cards are kept on the server. Sign in with your admin account to view, print and download them.
+                  </div>
+                )
+              ) : (<>
               {/* New registrations become students only after approval: point the admin there. */}
               {(() => {
                 const waiting = applications.filter(a => a.status === 'Pending Approval');
@@ -1691,6 +1841,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </tbody>
                 </table>
               </div>
+              </>)}
             </div>
           )}
 
@@ -2035,7 +2186,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     })}
                   />
                   <button
-                    onClick={() => setAddInstructorModalOpen(true)}
+                    onClick={() => { setAddInstructorError(''); setAddInstructorModalOpen(true); }}
                     className="px-4 py-2 rounded-md bg-gold text-black font-bold text-xs flex items-center space-x-1.5 hover:bg-gold-light transition-all shadow"
                   >
                     <Plus className="w-4 h-4" />
@@ -2092,6 +2243,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   <span className="group-hover:text-gold-ink underline decoration-dotted decoration-[var(--border-strong)] underline-offset-4 group-hover:decoration-gold transition-colors">{ins.name}</span>
                                 </div>
                                 <div className="text-[10px] font-mono text-[var(--text-muted)]">{ins.id}</div>
+                                <AccountBadge account={ins.account} />
                               </div>
                             </div>
                           </td>
@@ -2118,6 +2270,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </td>
                           <td className="p-3.5 cursor-default" onClick={e => e.stopPropagation()}>
                             <div className="flex items-center justify-end gap-1.5">
+                              {liveMode && (
+                                <button
+                                  onClick={() => void handleSendInvite(ins)}
+                                  disabled={inviteBusyId === ins.id}
+                                  title={ins.account === 'active' ? 'New sign-in link (e.g. forgotten password)' : 'Get the sign-in link to send'}
+                                  aria-label="Sign-in link"
+                                  className="px-2.5 py-1.5 rounded-lg bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-bold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
+                                >
+                                  {inviteBusyId === ins.id ? <LoaderIcon className="w-3 h-3 animate-spin" /> : <KeyRound className="w-3 h-3" />} <span className="hidden xl:inline">Sign-in link</span>
+                                </button>
+                              )}
                               <button
                                 onClick={() => startEditInstructor(ins)}
                                 title="Edit" aria-label="Edit"
@@ -2169,6 +2332,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div>
                       <h3 className="text-sm font-bold text-[var(--text-primary)] leading-tight">{ins.name}</h3>
                       <p className="text-[10px] font-mono text-[var(--text-muted)] mt-0.5">{ins.id}</p>
+                      <div className="mt-1"><AccountBadge account={ins.account} /></div>
                     </div>
 
                     {/* Subjects taught */}
@@ -2200,6 +2364,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <Phone className="w-3 h-3 text-gold-ink" />
                       <span className="font-mono">{ins.phone}</span>
                     </div>
+
+                    {liveMode && (
+                      <button
+                        onClick={() => void handleSendInvite(ins)}
+                        disabled={inviteBusyId === ins.id}
+                        className="w-full py-1.5 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] text-[11px] font-bold flex items-center justify-center gap-1 transition-all disabled:opacity-50"
+                      >
+                        {inviteBusyId === ins.id ? <LoaderIcon className="w-3 h-3 animate-spin" /> : <KeyRound className="w-3 h-3" />}
+                        {ins.account === 'active' ? 'New sign-in link' : 'Sign-in link'}
+                      </button>
+                    )}
 
                     {/* Edit + Delete buttons */}
                     <div className="flex gap-2">
@@ -2255,8 +2430,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Top tabs: Certificates | Transcripts, with a Cards | Table switch */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-              <div role="tablist" aria-label="Certificates and transcripts" className="flex flex-wrap gap-1.5 p-1 rounded-md bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-[var(--border-default)] w-fit">
+              <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-[var(--border-default)]">
+              <div role="tablist" aria-label="Certificates and transcripts" className="flex flex-wrap gap-1">
                 {([
                   { id: 'certificates', label: 'Certificates', icon: <Award className="w-3.5 h-3.5" />, count: certificates.length },
                   { id: 'transcripts', label: 'Transcripts', icon: <FileText className="w-3.5 h-3.5" />, count: students.length },
@@ -2266,22 +2441,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     role="tab"
                     aria-selected={certView === t.id}
                     onClick={() => setCertView(t.id)}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold transition-all ${
+                    className={`-mb-px flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors ${
                       certView === t.id
-                        ? 'bg-gold text-black shadow-md'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass)]'
+                        ? 'border-gold text-gold-ink'
+                        : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {t.icon}
                     {t.label}
-                    <span className={`ml-0.5 px-1.5 py-0.5 rounded-full font-mono text-[10px] ${certView === t.id ? 'bg-black/15' : 'bg-hover'}`}>
+                    <span className={`px-1.5 py-0.5 rounded font-mono text-[10px] ${certView === t.id ? 'bg-gold/15 text-gold-ink' : 'bg-hover'}`}>
                       {t.count}
                     </span>
                   </button>
                 ))}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 pb-2">
               <SavePdfButton
                 compact
                 build={() => certView === 'certificates' ? {
@@ -2751,7 +2926,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         <button
                           onClick={() => {
                             if (item.type === 'instructor') {
-                              setInstructors(prev => [...prev, item.payload as typeof INITIAL_INSTRUCTORS[0]]);
+                              const ins = item.payload as InstructorRow;
+                              if (liveMode) {
+                                createInstructor({
+                                  name: ins.name, phone: ins.phone, subjects: ins.subjects ?? [ins.course],
+                                  experience: ins.experience && ins.experience !== '—' ? ins.experience : undefined, status: ins.status,
+                                }).then(res => {
+                                  setInstructors(prev => [...prev, toAdminInstructor(res.data)]);
+                                  setShareInvite({ name: res.data.name, phone: res.data.phone, invite: res.invite, isNew: true });
+                                }).catch(err => alert(err instanceof Error ? err.message : 'Could not restore the instructor.'));
+                              } else {
+                                setInstructors(prev => [...prev, ins]);
+                              }
                             } else {
                               const st = item.payload as AdminStudent;
                               if (liveMode) {
@@ -3344,12 +3530,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               <div>
                 <label className="block text-[var(--text-secondary)] font-bold mb-1">Phone Number</label>
-                <input
-                  type="text"
+                <PhoneInput
                   required
                   value={newStudent.phone}
-                  onChange={(e) => setNewStudent({ ...newStudent, phone: e.target.value })}
-                  placeholder="+251 91 123 4567"
+                  onChange={phone => setNewStudent({ ...newStudent, phone })}
                   className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold"
                 />
               </div>
@@ -3567,13 +3751,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* MODAL: Add New Instructor */}
       <AnimatePresence>
         {addInstructorModalOpen && (
-          <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-end p-4">
+          <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-sm flex justify-end">
+            {/* Half-page panel from the right, the same as the record details panels. */}
             <motion.div
-              initial={{ opacity: 0, x: '100%' }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="bg-[var(--bg-panel)] border border-gold/40 rounded-lg p-6 max-w-md w-full space-y-4 shadow-2xl h-full max-h-screen overflow-y-auto"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              role="dialog"
+              aria-label="Add new instructor"
+              className="h-full w-full md:w-1/2 md:min-w-[34rem] max-w-[60rem] bg-[var(--bg-panel)] border-l border-gold/40 shadow-2xl p-6 space-y-4 overflow-y-auto"
             >
             {/* Modal header */}
             <div className="flex items-center justify-between border-b border-[var(--border-default)] pb-3">
@@ -3597,7 +3784,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleAddInstructorSubmit} className="space-y-4 text-xs">
+            <form onSubmit={e => void handleAddInstructorSubmit(e)} className="space-y-4 text-xs">
+              {liveMode && (
+                <p className="flex items-start gap-2 p-3 rounded-md bg-gold/10 border border-gold/25 text-[var(--text-secondary)]">
+                  <KeyRound className="w-4 h-4 text-gold-ink shrink-0" />
+                  <span>After you add the instructor you get a one-time link to send them. They open it, create their own password, and then sign in with their phone number.</span>
+                </p>
+              )}
+              {addInstructorError && (
+                <div role="alert" className="flex items-start gap-2 p-3 rounded-md bg-red-500/10 border border-red-500/30 text-danger">
+                  <AlertTriangle className="w-4 h-4 shrink-0" /> <span>{addInstructorError}</span>
+                </div>
+              )}
 
               {/* Full Name */}
               <div>
@@ -3619,12 +3817,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <label className="block text-[var(--text-secondary)] font-bold mb-1 uppercase tracking-wide text-[10px]">
                   Phone Number <span className="text-danger">*</span>
                 </label>
-                <input
-                  type="text"
+                <PhoneInput
                   required
                   value={newInstructor.phone}
-                  onChange={e => setNewInstructor({ ...newInstructor, phone: e.target.value })}
-                  placeholder="+251 91 234 5678"
+                  onChange={phone => setNewInstructor({ ...newInstructor, phone })}
                   className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                 />
               </div>
@@ -3780,9 +3976,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="flex items-center gap-2 pt-1">
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all"
+                  disabled={addInstructorSaving}
+                  className="flex-1 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light transition-all disabled:opacity-60 flex items-center justify-center gap-2"
                 >
-                  Add to Roster
+                  {addInstructorSaving && <LoaderIcon className="w-4 h-4 animate-spin" />}
+                  {liveMode ? 'Add and get sign-in link' : 'Add to Roster'}
                 </button>
                 <button
                   type="button"
@@ -3800,6 +3998,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
         )}
       </AnimatePresence>
+
+      {shareInvite && (
+        <InviteLinkDialog
+          name={shareInvite.name}
+          phone={shareInvite.phone}
+          invite={shareInvite.invite}
+          isNew={shareInvite.isNew}
+          onClose={() => setShareInvite(null)}
+        />
+      )}
 
       {/* MODAL: Edit Instructor */}
       <AnimatePresence>
@@ -3851,10 +4059,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 {/* Phone */}
                 <div>
                   <label className="block text-[var(--text-secondary)] font-bold mb-1 uppercase tracking-wide text-[10px]">Phone <span className="text-danger">*</span></label>
-                  <input
-                    type="text" required
+                  <PhoneInput
+                    required
                     value={editForm.phone}
-                    onChange={e => setEditForm({ ...editForm, phone: e.target.value })}
+                    onChange={phone => setEditForm({ ...editForm, phone })}
                     className="w-full p-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-default)] text-[var(--text-primary)] outline-none focus:border-gold transition-all"
                   />
                 </div>
