@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ApplicationController;
 use App\Http\Controllers\Api\AssessmentController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AttendanceMatrixController;
+use App\Http\Controllers\Api\CertificateController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\FeeController;
@@ -34,6 +35,9 @@ Route::prefix('auth')->group(function () {
 });
 
 // ── Sign-in links (public: the link's secret is the proof) ─────────────────────────
+// Public certificate verification (the QR code on every certificate).
+Route::get('public/certificates/{token}', [CertificateController::class, 'verify'])->middleware('throttle:certificate-verify');
+
 Route::prefix('invites/{token}')->middleware('throttle:invites')->group(function () {
     Route::get('/', [InviteController::class, 'show']);
     Route::post('accept', [InviteController::class, 'accept']);
@@ -66,6 +70,11 @@ Route::prefix('dashboard')->group(function () {
         Route::post('id-cards/activity', [StudentIdCardController::class, 'activity']);
         Route::get('id-cards/{student}/history', [StudentIdCardController::class, 'history']);
         Route::post('id-cards/{student}/regenerate', [StudentIdCardController::class, 'regenerate']);
+        Route::get('certificates', [CertificateController::class, 'index']);
+        Route::post('certificates', [CertificateController::class, 'store']);
+        Route::post('certificates/{certificate}/revoke', [CertificateController::class, 'revoke']);
+        Route::post('certificates/{certificate}/reissue', [CertificateController::class, 'reissue']);
+        Route::post('certificates/{certificate}/activity', [CertificateController::class, 'activity']);
         Route::get('students/{student}/photo', [StudentIdCardController::class, 'photo']);
         Route::post('students/{student}/photo', [StudentIdCardController::class, 'uploadPhoto']);
         Route::delete('students/{student}/photo', [StudentIdCardController::class, 'deletePhoto']);
@@ -119,6 +128,12 @@ Route::prefix('student/photo')->middleware('jwt:Student')->group(function () {
     Route::get('/', [StudentIdCardController::class, 'myPhoto']);
     Route::post('/', [StudentIdCardController::class, 'uploadMyPhoto'])->middleware('throttle:photo-uploads');
     Route::delete('/', [StudentIdCardController::class, 'deleteMyPhoto']);
+});
+
+// ── Student: own completion certificates ─────────────────────────────────────────
+Route::prefix('student/certificates')->middleware('jwt:Student')->group(function () {
+    Route::get('/', [CertificateController::class, 'mine']);
+    Route::post('{certificate}/activity', [CertificateController::class, 'myActivity']);
 });
 
 // ── Student: own record ──────────────────────────────────────────────────────────
@@ -229,6 +244,14 @@ Route::get('health', fn () => response()->json([
         'GET    /api/student/attendance/today',
         'POST   /api/student/attendance/check-in',
         'GET    /api/attendance/matrix',
+        'GET    /api/dashboard/certificates',
+        'POST   /api/dashboard/certificates',
+        'POST   /api/dashboard/certificates/:number/revoke',
+        'POST   /api/dashboard/certificates/:number/reissue',
+        'POST   /api/dashboard/certificates/:number/activity',
+        'GET    /api/student/certificates',
+        'POST   /api/student/certificates/:number/activity',
+        'GET    /api/public/certificates/:token',
         'POST   /api/attendance/matrix/mark',
         'GET    /api/student/me',
         'GET    /api/student/assessments',

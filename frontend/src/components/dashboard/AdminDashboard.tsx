@@ -78,6 +78,11 @@ import { SidebarProfile } from './SidebarProfile';
 import { AccountSettingsCard } from './AccountSettingsCard';
 import { FeesPanel } from './FeesPanel';
 import { StudentIdCardsPanel } from './StudentIdCardsPanel';
+import { CertificatePreviewDialog, CertificateStatusActions, IssueCertificatesPanel } from './CertificateTools';
+import {
+  type Certificate as CertificateRecord, type EligibleGraduate, certificateVerifyUrl, listCertificates,
+} from '../../data/certificatesApi';
+import type { CertificateData } from '../../utils/certificatePdf';
 import { InviteLinkDialog } from './InviteLinkDialog';
 import {
   createInstructor, deleteInstructor, listInstructors, sendInstructorInvite, updateInstructor,
@@ -265,6 +270,22 @@ const INITIAL_CERTIFICATES = [
   { certNo: 'DARE-2026-CERT-003', studentName: 'Hiwot Tsegaye', program: 'Professional Makeup Artistry', issueDate: '2026-07-31', grade: 'Pass with Distinction', status: 'Issued', verificationUrl: 'https://darebeauty.edu.et/verify/DARE-2026-CERT-003' }
 ];
 
+/** A row of the Certificates page: a server record in live mode, sample data in the demo. */
+type CertRow = typeof INITIAL_CERTIFICATES[0] & { record?: CertificateRecord };
+const CERT_STATUS_LABEL = { issued: 'Issued', revoked: 'Revoked', replaced: 'Replaced' } as const;
+const toCertRow = (c: CertificateRecord): CertRow => ({
+  certNo: c.number,
+  studentName: c.holderName,
+  program: c.programName,
+  issueDate: c.issuedAt.slice(0, 10),
+  grade: c.grade ?? '—',
+  status: CERT_STATUS_LABEL[c.status],
+  verificationUrl: c.verifyToken ? certificateVerifyUrl(c.verifyToken) : '',
+  record: c,
+});
+const certStatusClass = (status: string) =>
+  status === 'Issued' ? 'bg-emerald-500/20 text-success' : 'bg-red-500/15 text-danger';
+
 const INITIAL_FAQS = [
   { id: 'faq-1', question: 'What are the admission entry requirements?', answer: 'Minimum grade 8 or 10 completion certificate, national ID card copy, and 2 passport size photos.' }
 ];
@@ -331,7 +352,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [inviteBusyId, setInviteBusyId] = useState<string | null>(null);
   const [addInstructorError, setAddInstructorError] = useState('');
   const [addInstructorSaving, setAddInstructorSaving] = useState(false);
-  const [certificates, setCertificates] = useState(INITIAL_CERTIFICATES);
+  const [certificates, setCertificates] = useState<CertRow[]>(() => (liveMode ? [] : INITIAL_CERTIFICATES));
+  const [eligibleGraduates, setEligibleGraduates] = useState<EligibleGraduate[]>([]);
+  const [certGrades, setCertGrades] = useState<string[]>([]);
+  const [issueCertsOpen, setIssueCertsOpen] = useState(false);
+  const [certNotice, setCertNotice] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+  const flashCert = (tone: 'ok' | 'error', text: string) => {
+    setCertNotice({ tone, text });
+    window.setTimeout(() => setCertNotice(n => (n?.text === text ? null : n)), 7000);
+  };
+
+  /** Certificates and the graduates still waiting for one (live mode). */
+  const loadCertificates = useCallback(async () => {
+    try {
+      const res = await listCertificates();
+      setCertificates(res.data.map(toCertRow));
+      setEligibleGraduates(res.eligible);
+      setCertGrades(res.grades);
+    } catch { /* the page keeps what it has; the next refresh tries again */ }
+  }, []);
   const [faqs, setFaqs] = useState(INITIAL_FAQS);
   const [logs] = useState(INITIAL_LOGS);
 
@@ -344,6 +383,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setStudents(studs.map(toAdminStudent));
       setInstructors(inst.map(toAdminInstructor));
       setSync({ state: 'idle' });
+      void loadCertificates();
 
       // Notify about applications this browser has not seen yet (not on the very first visit).
       let seen: string[] | null = null;
@@ -361,7 +401,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     } catch (e) {
       setSync({ state: 'error', message: e instanceof Error ? e.message : 'Could not load data from the server.' });
     }
-  }, []);
+  }, [loadCertificates]);
 
   React.useEffect(() => {
     if (!liveMode) return;
@@ -405,7 +445,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [addStudentModalOpen, setAddStudentModalOpen] = useState(false);
   const [addInstructorModalOpen, setAddInstructorModalOpen] = useState(false);
   const [selectedTranscriptStudent, setSelectedTranscriptStudent] = useState<typeof INITIAL_STUDENTS[0] | null>(null);
-  const [selectedCertPrint, setSelectedCertPrint] = useState<typeof INITIAL_CERTIFICATES[0] | null>(null);
+  const [selectedCertPrint, setSelectedCertPrint] = useState<CertRow | null>(null);
+  // What the certificate PDF shows: the server record, or the sample row in the demo.
+  const selectedCertData = useMemo((): CertificateData | null => {
+    const c = selectedCertPrint;
+    if (!c) return null;
+    const r = c.record;
+    return r ? {
+      number: r.number, holderName: r.holderName, programName: r.programName, programDuration: r.programDuration,
+      completionDate: r.completionDate, issuedAt: r.issuedAt, grade: r.grade,
+      verifyUrl: r.verifyToken ? certificateVerifyUrl(r.verifyToken) : '',
+    } : {
+      number: c.certNo, holderName: c.studentName, programName: c.program, programDuration: null,
+      completionDate: c.issueDate, issuedAt: c.issueDate, grade: c.grade, verifyUrl: c.verificationUrl,
+    };
+  }, [selectedCertPrint]);
   // Certificates page has its own top tabs: issued certificates and student transcripts.
   const [certView, setCertView] = useState<'certificates' | 'transcripts'>('certificates');
   // Cards or table rows; each list remembers its own choice between visits.
@@ -974,76 +1028,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       paymentStartDate: new Date().toISOString().slice(0, 10),
       firstPaymentDueDate: addMonths(new Date().toISOString().slice(0, 10), 1),
     });
-  };
-
-  const handleGenerateCertificate = (student: typeof INITIAL_STUDENTS[0]) => {
-    const certNum = `DARE-2026-CERT-00${certificates.length + 1}`;
-    const newCert = {
-      certNo: certNum,
-      studentName: student.name,
-      program: student.course,
-      issueDate: new Date().toISOString().slice(0, 10),
-      grade: student.attendance > 90 ? 'Pass with Distinction' : 'Pass with Merit',
-      status: 'Issued',
-      verificationUrl: `https://darebeauty.edu.et/verify/${certNum}`
-    };
-    setCertificates(prev => [newCert, ...prev]);
-    setSelectedCertPrint(newCert);
-  };
-
-  // Print Certificate Handler (using Student Dashboard format)
-  const handlePrintCertificate = (cert: typeof INITIAL_CERTIFICATES[0]) => {
-    const win = window.open('', '_blank');
-    if (!win) return;
-    const html = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Certificate - ${cert.studentName}</title>
-          <style>
-            @page { size: landscape; margin: 0; }
-            body { font-family: 'Georgia', serif; background: #fff; margin: 0; padding: 40px; color: #111; text-align: center; }
-            .cert-box { border: 12px double #D4AF37; padding: 50px; position: relative; background: radial-gradient(circle, #ffffff 60%, #fffdf0 100%); min-height: 520px; }
-            .header { font-size: 32px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; color: #111; }
-            .amharic { font-size: 18px; color: #666; margin-top: 5px; }
-            .award { font-size: 16px; text-transform: uppercase; letter-spacing: 3px; margin-top: 30px; color: #D4AF37; font-weight: bold; }
-            .name { font-size: 38px; font-family: 'Times New Roman', serif; font-weight: bold; color: #111; margin: 20px 0; border-bottom: 2px solid #D4AF37; display: inline-block; padding: 0 30px; }
-            .desc { font-size: 16px; max-width: 700px; margin: 0 auto; line-height: 1.6; color: #333; }
-            .footer { margin-top: 50px; display: flex; justify-content: space-around; align-items: flex-end; }
-            .sig { border-top: 1px solid #111; width: 200px; padding-top: 5px; font-size: 12px; text-transform: uppercase; font-family: sans-serif; }
-            .qr { font-family: sans-serif; font-size: 10px; color: #777; border: 1px solid #ccc; padding: 8px; border-radius: 6px; }
-          </style>
-        </head>
-        <body>
-          <div class="cert-box">
-            <div class="header">Dare Women's & Men's Beauty Training Institute</div>
-            <div class="amharic">ደሬ የሴቶች እና የወንዶች የውበት ሙያ ማሰልጠኛ ተቋም</div>
-            <div class="award">Official Vocational Qualification Certificate</div>
-            
-            <p style="margin-top: 25px; font-size: 14px; text-transform: uppercase; color: #555;">This is to certify that</p>
-            <div class="name">${cert.studentName}</div>
-            
-            <div class="desc">
-              has successfully fulfilled all academic and practical lab requirements in
-              <br/><strong>${cert.program}</strong>
-              <br/>with a final grade evaluation of <strong>${cert.grade}</strong>.
-            </div>
-
-            <div class="footer">
-              <div class="sig">Institute Director</div>
-              <div class="qr">
-                <div>VERIFICATION CODE: ${cert.certNo}</div>
-                <div>${cert.verificationUrl}</div>
-              </div>
-              <div class="sig">Lead Academic Trainer</div>
-            </div>
-          </div>
-          <script>window.onload = function() { window.print(); }</script>
-        </body>
-      </html>
-    `;
-    win.document.write(html);
-    win.document.close();
   };
 
   // Transcript modal — opens in-dashboard (same pattern as Certificate modal)
@@ -2427,7 +2411,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       : 'View and print each student\'s academic transcript and practical assessment report.'}
                   </p>
                 </div>
+                {liveMode && certView === 'certificates' && (
+                  <button
+                    onClick={() => setIssueCertsOpen(true)}
+                    className="px-4 py-2 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light flex items-center gap-1.5 shrink-0"
+                  >
+                    <Award className="w-4 h-4" /> Issue certificates
+                    {eligibleGraduates.length > 0 && (
+                      <span className="px-1.5 py-0.5 rounded bg-black/15 font-mono text-[10px]">{eligibleGraduates.length}</span>
+                    )}
+                  </button>
+                )}
               </div>
+              {certNotice && (
+                <div className={`p-3 rounded-md text-xs border ${certNotice.tone === 'ok' ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-red-500/40 bg-red-500/10'}`}>
+                  {certNotice.text}
+                </div>
+              )}
+              {liveMode && certView === 'certificates' && certificates.length === 0 && (
+                <div className="p-6 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-default)] text-center text-xs text-[var(--text-secondary)] space-y-1">
+                  <Award className="w-6 h-6 mx-auto text-gold-ink" />
+                  <p className="font-bold text-[var(--text-primary)]">No certificates issued yet</p>
+                  <p>
+                    {eligibleGraduates.length
+                      ? `${eligibleGraduates.length} graduate${eligibleGraduates.length > 1 ? 's are' : ' is'} ready for a certificate. Use “Issue certificates”.`
+                      : 'Set a student to Graduated in Students, then issue their certificate here.'}
+                  </p>
+                </div>
+              )}
 
               {/* Top tabs: Certificates | Transcripts, with a Cards | Table switch */}
               <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 border-b border-[var(--border-default)]">
@@ -2605,7 +2616,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <td className="p-3.5 text-[var(--text-secondary)] font-mono whitespace-nowrap">{c.issueDate}</td>
                           <td className="p-3.5 font-semibold text-[var(--text-primary)]">{c.grade}</td>
                           <td className="p-3.5">
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">{c.status}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${certStatusClass(c.status)}`}>{c.status}</span>
                           </td>
                           <td className="p-3.5 text-right cursor-default" onClick={e => e.stopPropagation()}>
                             <button
@@ -2629,7 +2640,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div key={c.certNo} className="p-5 rounded-lg bg-[var(--bg-panel)] shadow-[var(--shadow-card)] border border-gold/40 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[10px] text-gold-ink font-bold">{c.certNo}</span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">{c.status}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${certStatusClass(c.status)}`}>{c.status}</span>
                     </div>
 
                     <div>
@@ -2986,7 +2997,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           const cert = detailCertNo ? certificates.find(c => c.certNo === detailCertNo) : null;
           if (!cert) return null;
           const close = () => { setDetailCertNo(null); setCopiedLink(false); };
-          const student = students.find(st => st.name === cert.studentName);
+          const rec = cert.record;
+          const student = rec?.studentId ? students.find(st => st.id === rec.studentId) : students.find(st => st.name === cert.studentName);
           const Row = ({ k, children }: { k: string; children: React.ReactNode }) => (
             <div className="flex justify-between gap-4">
               <span className="text-[var(--text-muted)] font-mono uppercase text-[10px] pt-0.5">{k}</span>
@@ -3020,7 +3032,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="min-w-0">
                       <span className="font-mono text-[10px] text-gold-ink font-bold">{cert.certNo}</span>
                       <h3 className="text-lg font-bold font-serif text-[var(--text-primary)] truncate">{cert.studentName}</h3>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-success text-[10px] font-bold">{cert.status}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${certStatusClass(cert.status)}`}>{cert.status}</span>
                     </div>
                   </div>
                   <button onClick={close} aria-label="Close" className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover transition-all">
@@ -3033,10 +3045,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Certificate</h4>
                     <div className="p-4 rounded-md bg-inset text-xs space-y-2">
                       <Row k="Program">{cert.program}</Row>
+                      {rec?.programDuration && <Row k="Duration">{rec.programDuration}</Row>}
                       <Row k="Grade">{cert.grade}</Row>
-                      <Row k="Issued">{cert.issueDate}</Row>
+                      {rec && <Row k="Completed">{rec.completionDate}</Row>}
+                      <Row k="Issued">{cert.issueDate}{rec?.issuedBy ? ` · by ${rec.issuedBy}` : ''}</Row>
+                      {rec && <Row k="Printed / downloaded">{rec.printCount} / {rec.downloadCount}</Row>}
                     </div>
                   </section>
+
+                  {rec && (
+                    <section className="space-y-2">
+                      <h4 className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--text-muted)]">Status</h4>
+                      <CertificateStatusActions
+                        cert={rec}
+                        onChanged={(message, newNumber) => {
+                          flashCert('ok', message);
+                          void loadCertificates();
+                          setDetailCertNo(newNumber ?? cert.certNo);
+                        }}
+                      />
+                    </section>
+                  )}
 
                   {cert.verificationUrl && (
                     <section className="space-y-2">
@@ -4249,76 +4278,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* MODAL 3: Print Certificate Modal */}
-      {selectedCertPrint && (
-        <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white surface-light text-black border-8 border-double border-gold rounded-lg p-10 max-w-3xl w-full text-center space-y-6 shadow-2xl relative">
-            <button
-              onClick={() => setSelectedCertPrint(null)}
-              className="absolute top-4 right-4 p-2 text-gray-500 hover:text-black bg-white rounded-full hover:bg-gray-100 transition-all"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Certificate Preview (matching Student Dashboard style) */}
-            <div className="text-gold-ink font-mono text-xs uppercase tracking-widest font-bold">
-              Vocational Diploma Certification
-            </div>
-
-            <h3 className="text-3xl font-serif font-bold text-black tracking-wide">
-              Dare Women's & Men's Beauty Institute
-            </h3>
-
-            <p className="text-sm text-gray-600 font-serif italic">
-              ደሬ የሴቶች እና የወንዶች የውበት ሙያ ማሰልጠኛ ተቋም
-            </p>
-
-            <p className="text-xs text-gray-600 uppercase tracking-widest mt-6">This is to certify that</p>
-
-            <div className="text-4xl font-serif font-bold text-gold-ink border-b-2 border-gold inline-block px-8 py-2">
-              {selectedCertPrint.studentName}
-            </div>
-
-            <p className="text-sm text-gray-700 max-w-xl mx-auto leading-relaxed">
-              has successfully fulfilled all academic and practical lab requirements in
-              <br/><strong className="text-black text-base">{selectedCertPrint.program}</strong>
-              <br/>with a final grade evaluation of <strong className="text-emerald-700">{selectedCertPrint.grade}</strong>.
-            </p>
-
-            {/* Verification Section */}
-            <div className="pt-6 border-t border-gray-300 flex items-center justify-between text-xs text-gray-600">
-              <div className="text-left">
-                <div className="font-bold text-gold-ink text-xs mb-1">VERIFICATION CODE</div>
-                <div className="font-mono text-black font-bold">{selectedCertPrint.certNo}</div>
-              </div>
-              <div className="font-serif text-gold-ink font-bold italic text-sm">
-                Verified & Accredited
-              </div>
-              <div className="text-right">
-                <div className="font-bold text-gray-500 text-xs mb-1">ISSUE DATE</div>
-                <div className="font-mono text-black">{selectedCertPrint.issueDate}</div>
-              </div>
-            </div>
-
-            {/* Print Button */}
-            <div className="pt-4 flex items-center justify-center gap-3">
-              <button
-                onClick={() => handlePrintCertificate(selectedCertPrint)}
-                className="px-6 py-3 rounded-md bg-gradient-to-r from-gold to-gold text-black font-bold text-sm hover:brightness-110 flex items-center gap-2 transition-all shadow-lg"
-              >
-                <Printer className="w-5 h-5" />
-                Print Certificate
-              </button>
-              <button
-                onClick={() => setSelectedCertPrint(null)}
-                className="px-6 py-3 rounded-md bg-gray-200 text-gray-700 font-bold text-sm hover:bg-gray-300 transition-all"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* MODAL 3: Certificate — the exact PDF, with download and print */}
+      {selectedCertData && selectedCertPrint && (
+        <CertificatePreviewDialog
+          data={selectedCertData}
+          valid={selectedCertPrint.status === 'Issued'}
+          invalidReason={selectedCertPrint.record?.revokeReason ? `Reason: ${selectedCertPrint.record.revokeReason}` : undefined}
+          trackAs={selectedCertPrint.record ? { number: selectedCertPrint.certNo } : undefined}
+          onClose={() => { setSelectedCertPrint(null); if (selectedCertPrint.record) void loadCertificates(); }}
+        />
       )}
+
+      <IssueCertificatesPanel
+        open={issueCertsOpen}
+        eligible={eligibleGraduates}
+        grades={certGrades}
+        onClose={() => setIssueCertsOpen(false)}
+        onIssued={(issued, message) => {
+          flashCert('ok', message);
+          void loadCertificates();
+          if (issued.length === 1) setSelectedCertPrint(toCertRow(issued[0]));
+        }}
+      />
     </div>
   );
 };

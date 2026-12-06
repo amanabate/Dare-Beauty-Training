@@ -49,6 +49,7 @@ import { AccountSettingsCard } from './AccountSettingsCard';
 import { DetailBody, DetailHeader, DetailImage, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass } from './DetailPanel';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { StudentFeesTab } from './StudentFeesTab';
+import { MyCertificateCard } from './CertificateTools';
 import { MobileTabBar, SidebarBackdrop, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import { INITIAL_ASSESSMENTS, PracticalAssessment, scoreToCompetency, avgScore } from './InstructorDashboard';
 import { listMyAssessments } from '../../data/assessmentsApi';
@@ -438,60 +439,6 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     win.document.close();
   };
 
-  // Certificate Print Handler
-  const handlePrintCertificate = () => {
-    const win = window.open('', '_blank');
-    if (!win) return;
-    const html = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Certificate - ${STUDENT_DATA.fullName}</title>
-          <style>
-            @page { size: landscape; margin: 0; }
-            body { font-family: 'Georgia', serif; background: #fff; margin: 0; padding: 40px; color: #111; text-align: center; }
-            .cert-box { border: 12px double #D4AF37; padding: 50px; position: relative; background: radial-gradient(circle, #ffffff 60%, #fffdf0 100%); min-height: 520px; }
-            .header { font-size: 32px; font-bold: bold; text-transform: uppercase; letter-spacing: 2px; color: #111; }
-            .amharic { font-size: 18px; color: #666; margin-top: 5px; }
-            .award { font-size: 16px; text-transform: uppercase; letter-spacing: 3px; margin-top: 30px; color: #D4AF37; font-weight: bold; }
-            .name { font-size: 38px; font-family: 'Times New Roman', serif; font-weight: bold; color: #111; margin: 20px 0; border-bottom: 2px solid #D4AF37; display: inline-block; padding: 0 30px; }
-            .desc { font-size: 16px; max-width: 700px; margin: 0 auto; line-height: 1.6; color: #333; }
-            .footer { margin-top: 50px; display: flex; justify-content: space-around; align-items: flex-end; }
-            .sig { border-top: 1px solid #111; width: 200px; padding-top: 5px; font-size: 12px; text-transform: uppercase; font-family: sans-serif; }
-            .qr { font-family: sans-serif; font-size: 10px; color: #777; border: 1px font-mono solid #ccc; padding: 8px; border-radius: 6px; }
-          </style>
-        </head>
-        <body>
-          <div class="cert-box">
-            <div class="header">Dare Women's & Men's Beauty Training Institute</div>
-            <div class="amharic">ደሬ የሴቶች እና የወንዶች የውበት ሙያ ማሰልጠኛ ተቋም</div>
-            <div class="award">Official Vocational Qualification Certificate</div>
-            
-            <p style="margin-top: 25px; font-size: 14px; text-transform: uppercase; color: #555;">This is to certify that</p>
-            <div class="name">${STUDENT_DATA.fullName}</div>
-            
-            <div class="desc">
-              has successfully fulfilled all academic and practical lab requirements
-              <br/><strong>${STUDENT_DATA.program}</strong>
-              <br/>with a final grade evaluation of <strong>Pass with Distinction (${STUDENT_DATA.competencyStatus})</strong>.
-            </div>
-
-            <div class="footer">
-              <div class="sig">Institute Director</div>
-              <div class="qr">
-                <div>VERIFICATION CODE: DARE-2026-CERT-005</div>
-                <div>https://darebeauty.edu.et/verify/REG-2026-005</div>
-              </div>
-              <div class="sig">Lead Academic Trainer</div>
-            </div>
-          </div>
-          <script>window.onload = function() { window.print(); }</script>
-        </body>
-      </html>
-    `;
-    win.document.write(html);
-    win.document.close();
-  };
 
   return (
     <div className="fixed inset-0 z-50 bg-[var(--bg-base)]/95 backdrop-blur-md flex flex-col font-sans text-[var(--text-primary)] overflow-hidden">
@@ -657,6 +604,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                   {profileError}
                 </div>
               )}
+              {/* Their certificate, once issued (live mode) */}
+              <MyCertificateCard />
               {/* Welcome Card */}
               <div className="p-4 sm:p-6 rounded-lg bg-gradient-to-r from-[var(--bg-base)] via-[var(--bg-panel)] to-[var(--bg-base)] border border-gold/40 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="flex flex-col sm:flex-row items-center sm:items-center gap-4 sm:gap-5 text-center sm:text-left w-full md:w-auto">

@@ -11,6 +11,7 @@
  */
 import type { IdCard, IdCardStudent } from '../data/idCardsApi';
 import { instituteInfo } from '../data/instituteData';
+import { printPdf } from './pdfPrint';
 
 export const CARD_W = 85.6;
 export const CARD_H = 53.98;
@@ -286,35 +287,8 @@ export async function downloadIdCards(cards: CardData[], layout: CardLayout): Pr
   doc.save(idCardsFileName(cards));
 }
 
-/**
- * Open the print dialog for the cards. Prints from a hidden frame; if the browser cannot, the PDF
- * opens in a new tab (where its own Print button works), or downloads when pop-ups are blocked.
- */
+/** Open the print dialog for the cards (the PDF itself prints, at real size). */
 export async function printIdCards(cards: CardData[], layout: CardLayout): Promise<void> {
   const doc = await buildIdCardsPdf(cards, layout);
-  doc.setProperties({ title: cards.length === 1 ? `ID card ${cards[0].student.id}` : 'Student ID cards' });
-  const url = URL.createObjectURL(doc.output('blob'));
-  await new Promise<void>(resolve => {
-    const frame = document.createElement('iframe');
-    frame.setAttribute('aria-hidden', 'true');
-    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
-    const cleanup = () => setTimeout(() => { frame.remove(); URL.revokeObjectURL(url); }, 60_000);
-    const fallback = () => {
-      if (!window.open(url, '_blank')) doc.save(idCardsFileName(cards));
-    };
-    frame.onload = () => {
-      setTimeout(() => {
-        try {
-          frame.contentWindow?.focus();
-          frame.contentWindow?.print();
-        } catch {
-          fallback();
-        }
-        cleanup();
-        resolve();
-      }, 300);
-    };
-    frame.src = url;
-    document.body.appendChild(frame);
-  });
+  await printPdf(doc, cards.length === 1 ? `ID card ${cards[0].student.id}` : 'Student ID cards', idCardsFileName(cards));
 }
