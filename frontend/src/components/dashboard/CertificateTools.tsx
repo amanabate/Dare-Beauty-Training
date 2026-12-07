@@ -2,7 +2,7 @@
  * Certificate tools for the admin's Certificates page: the exact PDF preview with download and
  * print, issuing certificates to graduates, and revoking / reissuing one.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Award, CheckCircle2, Download, Loader2, Printer, RefreshCw, ShieldX, X } from 'lucide-react';
 import { AdmissionsApiError, hasServerSession } from '../../data/admissionsApi';
 import {
@@ -11,6 +11,11 @@ import {
 } from '../../data/certificatesApi';
 import { type CertificateData, certificatePreviewUrl, downloadCertificate, printCertificate } from '../../utils/certificatePdf';
 import { DetailPanel } from './DetailPanel';
+import { listAssessments } from '../../data/assessmentsApi';
+import { loadMyPhoto, loadStudentPhotoHiRes } from '../../data/idCardsApi';
+import {
+  type TranscriptAssessment, type TranscriptData, downloadTranscript, printTranscript, transcriptPreviewUrl,
+} from '../../utils/transcriptPdf';
 
 const errorText = (e: unknown, fallback: string) =>
   e instanceof AdmissionsApiError ? (Object.values(e.fieldErrors ?? {})[0]?.[0] ?? e.message) : fallback;
@@ -22,16 +27,41 @@ const todayLocal = () => {
 
 // ── Preview, download, print ──────────────────────────────────────────────────
 
-/**
- * Shows the certificate exactly as it prints (the real PDF), with Download and Print.
- * A certificate that is no longer valid is never offered for printing.
- */
-export function CertificatePreviewDialog({ data, valid = true, invalidReason, trackAs, onClose }: {
-  data: CertificateData;
+/** Whose photo goes on the document: a student's (admin), or the signed-in student's own. */
+export type PhotoSource = { studentId?: string | null; mine?: boolean } | null | undefined;
+
+/** The student's photo for a PDF: undefined while loading, null when there is none. */
+function usePdfPhoto(source: PhotoSource): string | null | undefined {
+  const key = source?.mine ? 'mine' : source?.studentId ?? '';
+  const [photo, setPhoto] = useState<{ key: string; url: string | null } | null>(null);
+  useEffect(() => {
+    if (!key || !hasServerSession()) { setPhoto({ key, url: null }); return; }
+    let alive = true;
+    (key === 'mine' ? loadMyPhoto() : loadStudentPhotoHiRes(key))
+      .then(url => alive && setPhoto({ key, url }))
+      .catch(() => alive && setPhoto({ key, url: null })); // no photo rather than no document
+    return () => { alive = false; };
+  }, [key]);
+  return photo && photo.key === key ? photo.url : undefined;
+}
+
+/** Any of our PDFs shown exactly as it prints, with Download and Print. */
+function PdfPreviewDialog({ label, heading, subheading, aspect, makeUrl, download, print, valid = true, invalidReason, note, loading, failure, onDone, onClose }: {
+  label: string;
+  heading: string;
+  subheading: string;
+  aspect: 'landscape' | 'portrait';
+  makeUrl: (() => Promise<string>) | null;
+  download: () => Promise<void>;
+  print: () => Promise<void>;
   valid?: boolean;
   invalidReason?: string;
-  /** Record prints and downloads against this certificate number (live mode). */
-  trackAs?: { number: string; asStudent?: boolean };
+  note: string;
+  /** Data for the PDF is still loading. */
+  loading?: string;
+  /** Data for the PDF could not be loaded. */
+  failure?: string;
+  onDone?: (mode: 'print' | 'download') => void;
   onClose: () => void;
 }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -39,14 +69,15 @@ export function CertificatePreviewDialog({ data, valid = true, invalidReason, tr
   const [busy, setBusy] = useState<'' | 'print' | 'download'>('');
 
   useEffect(() => {
-    if (!valid) return;
+    setUrl(null);
+    if (!valid || !makeUrl) return;
     let alive = true;
     let made: string | null = null;
-    certificatePreviewUrl(data)
+    makeUrl()
       .then(u => { made = u; if (alive) setUrl(u); else URL.revokeObjectURL(u); })
-      .catch(() => alive && setError('The certificate preview could not be made.'));
+      .catch(() => alive && setError('The preview could not be made.'));
     return () => { alive = false; if (made) URL.revokeObjectURL(made); };
-  }, [data, valid]);
+  }, [makeUrl, valid]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -58,8 +89,8 @@ export function CertificatePreviewDialog({ data, valid = true, invalidReason, tr
     setBusy(mode);
     setError('');
     try {
-      await (mode === 'print' ? printCertificate : downloadCertificate)(data);
-      if (trackAs) void logCertificateActivity(trackAs.number, mode, trackAs.asStudent);
+      await (mode === 'print' ? print : download)();
+      onDone?.(mode);
     } catch {
       setError(mode === 'print' ? 'Printing could not start. Try Download and print the PDF.' : 'The PDF could not be made.');
     } finally {
@@ -67,18 +98,19 @@ export function CertificatePreviewDialog({ data, valid = true, invalidReason, tr
     }
   };
 
+  const ready = valid && !!makeUrl && !loading && !failure;
   return (
     <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-3 sm:p-6" onClick={onClose}>
       <div
         role="dialog"
-        aria-label={`Certificate ${data.number}`}
+        aria-label={label}
         onClick={e => e.stopPropagation()}
-        className="w-full max-w-5xl max-h-full flex flex-col bg-[var(--bg-panel)] border border-gold/40 rounded-lg shadow-2xl overflow-hidden"
+        className={`w-full ${aspect === 'landscape' ? 'max-w-5xl' : 'max-w-3xl'} max-h-full flex flex-col bg-[var(--bg-panel)] border border-gold/40 rounded-lg shadow-2xl overflow-hidden`}
       >
         <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-[var(--border-default)]">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] text-gold-ink font-bold">{data.number}</p>
-            <h3 className="font-serif font-bold text-[var(--text-primary)] truncate">{data.holderName} · {data.programName}</h3>
+            <p className="font-mono text-[10px] text-gold-ink font-bold">{subheading}</p>
+            <h3 className="font-serif font-bold text-[var(--text-primary)] truncate">{heading}</h3>
           </div>
           <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-hover">
             <X className="w-5 h-5" />
@@ -92,29 +124,37 @@ export function CertificatePreviewDialog({ data, valid = true, invalidReason, tr
               <p className="font-bold text-[var(--text-primary)]">This certificate is no longer valid</p>
               <p className="text-xs text-[var(--text-secondary)]">{invalidReason ?? 'It cannot be printed or downloaded. Its QR code shows it as not valid.'}</p>
             </div>
+          ) : failure ? (
+            <p className="text-sm text-danger flex items-center gap-2 py-16"><AlertTriangle className="w-4 h-4" /> {failure}</p>
+          ) : loading ? (
+            <p className="text-sm text-[var(--text-secondary)] flex items-center gap-2 py-16"><Loader2 className="w-4 h-4 animate-spin" /> {loading}</p>
           ) : url ? (
             // The real PDF, so what you see is exactly what prints.
-            <iframe title={`Certificate ${data.number}`} src={`${url}#toolbar=0&navpanes=0&view=Fit`} className="w-full aspect-[297/210] max-h-[70vh] rounded border border-[var(--border-default)] bg-white" />
+            <iframe
+              title={label}
+              src={`${url}#toolbar=0&navpanes=0&view=Fit`}
+              className={`w-full rounded border border-[var(--border-default)] bg-white ${aspect === 'landscape' ? 'aspect-[297/210] max-h-[70vh]' : 'h-[72vh]'}`}
+            />
           ) : error ? (
             <p className="text-sm text-danger flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {error}</p>
           ) : (
-            <p className="text-sm text-[var(--text-secondary)] flex items-center gap-2 py-16"><Loader2 className="w-4 h-4 animate-spin" /> Preparing the certificate…</p>
+            <p className="text-sm text-[var(--text-secondary)] flex items-center gap-2 py-16"><Loader2 className="w-4 h-4 animate-spin" /> Preparing the document…</p>
           )}
         </div>
 
         <div className="px-5 py-3 border-t border-[var(--border-default)] flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[11px] text-[var(--text-muted)]">A4 landscape · print at 100% (“Actual size”) on white or cream paper.</p>
+          <p className="text-[11px] text-[var(--text-muted)]">{note}</p>
           <div className="flex gap-2">
             {error && url && <span className="text-xs text-danger self-center">{error}</span>}
             <button
-              disabled={!valid || !!busy}
+              disabled={!ready || !!busy}
               onClick={() => void run('download')}
               className="px-4 py-2 rounded-md bg-hover hover:bg-hover-strong text-[var(--text-primary)] font-semibold text-xs flex items-center gap-1.5 disabled:opacity-50"
             >
               {busy === 'download' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Download PDF
             </button>
             <button
-              disabled={!valid || !!busy}
+              disabled={!ready || !!busy}
               onClick={() => void run('print')}
               className="px-4 py-2 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light flex items-center gap-1.5 disabled:opacity-50"
             >
@@ -124,6 +164,111 @@ export function CertificatePreviewDialog({ data, valid = true, invalidReason, tr
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Shows the certificate exactly as it prints (the real PDF), with Download and Print.
+ * A certificate that is no longer valid is never offered for printing.
+ */
+export function CertificatePreviewDialog({ data: base, photoOf, valid = true, invalidReason, trackAs, onClose }: {
+  data: CertificateData;
+  /** Put this student's photo on the certificate. */
+  photoOf?: PhotoSource;
+  valid?: boolean;
+  invalidReason?: string;
+  /** Record prints and downloads against this certificate number (live mode). */
+  trackAs?: { number: string; asStudent?: boolean };
+  onClose: () => void;
+}) {
+  const photo = usePdfPhoto(photoOf);
+  const data = useMemo(() => ({ ...base, photo: photo ?? null }), [base, photo]);
+  const makeUrl = useCallback(() => certificatePreviewUrl(data), [data]);
+  return (
+    <PdfPreviewDialog
+      label={`Certificate ${data.number}`}
+      subheading={data.number}
+      heading={`${data.holderName} · ${data.programName}`}
+      aspect="landscape"
+      makeUrl={makeUrl}
+      download={() => downloadCertificate(data)}
+      print={() => printCertificate(data)}
+      valid={valid}
+      invalidReason={invalidReason}
+      loading={photo === undefined ? 'Loading the photo…' : undefined}
+      note="A4 landscape · print at 100% (“Actual size”) on white or cream paper."
+      onDone={mode => { if (trackAs) void logCertificateActivity(trackAs.number, mode, trackAs.asStudent); }}
+      onClose={onClose}
+    />
+  );
+}
+
+/**
+ * The student's academic transcript in the certificate style, from their real assessments
+ * (live mode) or the given sample results (demo).
+ */
+export function TranscriptDialog({ student: studentProp, certificate: certificateProp, sampleAssessments: sampleProp, ownCertificate = false, onClose }: {
+  student: TranscriptData['student'];
+  certificate?: TranscriptData['certificate'];
+  /** Results to show instead of loading them (the demo, or a student's own already-loaded results). */
+  sampleAssessments?: TranscriptAssessment[];
+  /** The signed-in student's own transcript: add their valid certificate's QR code and own photo. */
+  ownCertificate?: boolean;
+  onClose: () => void;
+}) {
+  const photo = usePdfPhoto(ownCertificate ? { mine: true } : { studentId: studentProp.id });
+  // What the transcript shows is fixed when it opens (the parent re-renders with new objects).
+  const [student] = useState(studentProp);
+  const [certificate] = useState(certificateProp);
+  const [sampleAssessments] = useState(sampleProp);
+  const [myCert, setMyCert] = useState<TranscriptData['certificate'] | undefined>(ownCertificate && hasServerSession() ? undefined : null);
+  useEffect(() => {
+    if (!ownCertificate || !hasServerSession()) return;
+    let alive = true;
+    getMyCertificates()
+      .then(r => {
+        const c = r.data.find(x => x.verifyToken);
+        if (alive) setMyCert(c?.verifyToken ? { number: c.number, verifyUrl: certificateVerifyUrl(c.verifyToken) } : null);
+      })
+      .catch(() => alive && setMyCert(null));
+    return () => { alive = false; };
+  }, [ownCertificate]);
+
+  const [assessments, setAssessments] = useState<TranscriptAssessment[] | null>(sampleAssessments ?? null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (sampleAssessments) return;
+    let alive = true;
+    listAssessments()
+      .then(rows => alive && setAssessments(rows.filter(r => r.studentId === student.id).map(r => ({
+        unit: r.unit, date: r.date, score: r.score, maxScore: r.maxScore, percent: r.percent, competency: r.competency,
+      }))))
+      .catch(() => alive && setError('The assessments could not be loaded.'));
+    return () => { alive = false; };
+  }, [student.id, sampleAssessments]);
+
+  const cert = ownCertificate ? myCert : certificate ?? null;
+  const data = useMemo(
+    (): TranscriptData | null => (assessments && cert !== undefined && photo !== undefined ? { student, assessments, certificate: cert, photo } : null),
+    [student, assessments, cert, photo],
+  );
+  const makeUrl = useMemo(() => (data ? () => transcriptPreviewUrl(data) : null), [data]);
+
+  return (
+    <PdfPreviewDialog
+      label={`Transcript ${student.id}`}
+      subheading={student.id}
+      heading={`Academic Transcript · ${student.name}`}
+      aspect="portrait"
+      makeUrl={makeUrl}
+      download={() => (data ? downloadTranscript(data) : Promise.resolve())}
+      print={() => (data ? printTranscript(data) : Promise.resolve())}
+      loading={!data ? 'Loading the assessments…' : undefined}
+      failure={error || undefined}
+      note="A4 portrait · print at 100% (“Actual size”). Built from the student's recorded assessments."
+      onClose={onClose}
+    />
   );
 }
 
@@ -402,7 +547,7 @@ export function MyCertificateCard() {
         </div>
       ))}
       {open && data && (
-        <CertificatePreviewDialog data={data} trackAs={{ number: open.number, asStudent: true }} onClose={() => setOpen(null)} />
+        <CertificatePreviewDialog data={data} photoOf={{ mine: true }} trackAs={{ number: open.number, asStudent: true }} onClose={() => setOpen(null)} />
       )}
     </>
   );

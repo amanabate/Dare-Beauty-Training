@@ -78,7 +78,7 @@ import { SidebarProfile } from './SidebarProfile';
 import { AccountSettingsCard } from './AccountSettingsCard';
 import { FeesPanel } from './FeesPanel';
 import { StudentIdCardsPanel } from './StudentIdCardsPanel';
-import { CertificatePreviewDialog, CertificateStatusActions, IssueCertificatesPanel } from './CertificateTools';
+import { CertificatePreviewDialog, CertificateStatusActions, IssueCertificatesPanel, TranscriptDialog } from './CertificateTools';
 import {
   type Certificate as CertificateRecord, type EligibleGraduate, certificateVerifyUrl, listCertificates,
 } from '../../data/certificatesApi';
@@ -268,6 +268,14 @@ const INITIAL_CERTIFICATES = [
   { certNo: 'DARE-2026-CERT-001', studentName: 'Bethlehem Worku', program: 'Hair Dressing & Styling', issueDate: '2026-07-30', grade: 'Pass with Distinction', status: 'Issued', verificationUrl: 'https://darebeauty.edu.et/verify/DARE-2026-CERT-001' },
   { certNo: 'DARE-2026-CERT-002', studentName: 'Kaleb Desta', program: 'Barbering & Men\'s Grooming', issueDate: '2026-07-30', grade: 'Pass with Merit', status: 'Issued', verificationUrl: 'https://darebeauty.edu.et/verify/DARE-2026-CERT-002' },
   { certNo: 'DARE-2026-CERT-003', studentName: 'Hiwot Tsegaye', program: 'Professional Makeup Artistry', issueDate: '2026-07-31', grade: 'Pass with Distinction', status: 'Issued', verificationUrl: 'https://darebeauty.edu.et/verify/DARE-2026-CERT-003' }
+];
+
+/** Demo mode only (no server): sample results for the transcript preview. */
+const DEMO_TRANSCRIPT_RESULTS = [
+  { unit: 'Safety, Sanitation & Hygiene Protocols', date: '2026-02-10', score: 98, maxScore: 100, percent: 98, competency: 'Highly Competent' },
+  { unit: 'Professional Hair Cutting & Blow-dry Techniques', date: '2026-03-14', score: 92, maxScore: 100, percent: 92, competency: 'Highly Competent' },
+  { unit: 'Chemical Processing, Dyeing & Weaving', date: '2026-04-18', score: 85, maxScore: 100, percent: 85, competency: 'Competent' },
+  { unit: 'Client Care & Beauty Salon Ethics', date: '2026-05-22', score: 96, maxScore: 100, percent: 96, competency: 'Highly Competent' },
 ];
 
 /** A row of the Certificates page: a server record in live mode, sample data in the demo. */
@@ -1033,63 +1041,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Transcript modal — opens in-dashboard (same pattern as Certificate modal)
   const openTranscript = (student: typeof INITIAL_STUDENTS[0]) => {
     setSelectedTranscriptStudent(student);
-  };
-
-  // Print helper used inside the transcript modal
-  const printTranscriptModal = (student: typeof INITIAL_STUDENTS[0]) => {
-    const win = window.open('', '_blank');
-    if (!win) return;
-    const html = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Academic Transcript - ${student.name}</title>
-          <style>
-            body { font-family: sans-serif; padding: 40px; color: #111; }
-            .header { border-bottom: 2px solid #D4AF37; padding-bottom: 20px; text-align: center; }
-            .title { font-size: 22px; font-weight: bold; font-family: serif; color: #111; }
-            .sub { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 1px; }
-            .meta { margin: 25px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 13px; }
-            table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-            th { background: #111; color: #D4AF37; padding: 10px; text-align: left; font-size: 11px; text-transform: uppercase; }
-            td { padding: 10px; border-bottom: 1px solid #eee; font-size: 12px; }
-            .stamp { margin-top: 50px; text-align: right; font-weight: bold; color: #D4AF37; border-top: 1px solid #ddd; padding-top: 10px; }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <div class="title">DARE WOMEN'S & MEN'S BEAUTY INSTITUTE</div>
-            <div class="sub">Official Academic Transcript & Practical Assessment Report</div>
-          </div>
-          <div class="meta">
-            <div><strong>Student ID:</strong> ${student.id}</div>
-            <div><strong>Full Name:</strong> ${student.name}</div>
-            <div><strong>Program:</strong> ${student.course}</div>
-            <div><strong>Duration:</strong> ${student.duration}</div>
-            <div><strong>Overall Attendance:</strong> ${student.attendance}%</div>
-            <div><strong>Competency Status:</strong> ${student.competency}</div>
-          </div>
-          <table>
-            <thead>
-              <tr><th>Training Unit Module</th><th>Hours</th><th>Practical Score</th><th>Grade Result</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Safety, Sanitation & Hygiene Protocols</td><td>40 Hours</td><td>98%</td><td>Highly Competent</td></tr>
-              <tr><td>Professional Hair Cutting & Blowdry Techniques</td><td>80 Hours</td><td>92%</td><td>Competent</td></tr>
-              <tr><td>Chemical Processing, Dyeing & Weaving</td><td>70 Hours</td><td>95%</td><td>Highly Competent</td></tr>
-              <tr><td>Client Care & Beauty Salon Ethics</td><td>30 Hours</td><td>96%</td><td>Highly Competent</td></tr>
-            </tbody>
-          </table>
-          <div class="stamp">
-            <div>Authorized Registrar Signature & Seal</div>
-            <div>Dare Beauty Institute • Tsara Tsion, Burayu, Sheger City</div>
-          </div>
-          <script>window.onload = function() { window.print(); }</script>
-        </body>
-      </html>
-    `;
-    win.document.write(html);
-    win.document.close();
   };
 
   // Opens the Edit Instructor drawer (used by both the card and table views).
@@ -4177,111 +4128,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         )}
       </AnimatePresence>
 
-      {/* MODAL: Transcript Viewer */}
-      {selectedTranscriptStudent && (
-        <div className="fixed inset-0 z-50 bg-overlay backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#FAF8F5] surface-light text-black border-4 border-gold rounded-lg p-8 max-w-2xl w-full shadow-2xl relative font-serif overflow-y-auto max-h-[90vh]">
-
-            {/* Close */}
-            <button
-              onClick={() => setSelectedTranscriptStudent(null)}
-              className="absolute top-4 right-4 p-1 text-gray-500 hover:text-black transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Header */}
-            <div className="text-center border-b-2 border-gold pb-5 mb-6">
-              <div className="text-xs font-sans font-bold text-gold-ink tracking-widest uppercase mb-1">
-                Official Document
-              </div>
-              <h2 className="text-2xl font-bold text-black">
-                DARE WOMEN'S & MEN'S BEAUTY INSTITUTE
-              </h2>
-              <p className="text-xs text-gray-500 font-sans mt-1">
-                Tsara Tsion, Burayu, Sheger City, Oromia, Ethiopia
-              </p>
-              <p className="text-sm font-bold text-[#7A5F00] tracking-widest uppercase mt-2">
-                Academic Transcript & Practical Assessment Report
-              </p>
-            </div>
-
-            {/* Student Meta */}
-            <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm font-sans mb-6 bg-[#FFF8EE] border border-gold/30 rounded-md p-4">
-              <div><span className="text-gray-500 text-xs uppercase font-bold">Student ID:</span><br /><span className="font-mono font-bold text-black">{selectedTranscriptStudent.id}</span></div>
-              <div><span className="text-gray-500 text-xs uppercase font-bold">Full Name:</span><br /><span className="font-bold text-black">{selectedTranscriptStudent.name}</span></div>
-              <div><span className="text-gray-500 text-xs uppercase font-bold">Program:</span><br /><span className="font-bold text-black">{selectedTranscriptStudent.course}</span></div>
-              <div><span className="text-gray-500 text-xs uppercase font-bold">Duration:</span><br /><span className="font-bold text-black">{selectedTranscriptStudent.duration}</span></div>
-              <div>
-                <span className="text-gray-500 text-xs uppercase font-bold">Overall Attendance:</span><br />
-                <span className={`font-bold ${selectedTranscriptStudent.attendance >= 75 ? 'text-emerald-700' : 'text-red-600'}`}>
-                  {selectedTranscriptStudent.attendance}%
-                </span>
-              </div>
-              <div>
-                <span className="text-gray-500 text-xs uppercase font-bold">Competency Status:</span><br />
-                <span className="font-bold text-[#7A5F00]">{selectedTranscriptStudent.competency}</span>
-              </div>
-            </div>
-
-            {/* Modules Table */}
-            <table className="w-full border-collapse font-sans text-sm mb-6">
-              <thead>
-                <tr className="bg-[#111] surface-dark">
-                  <th className="p-2.5 text-left text-gold-ink text-xs uppercase font-bold">Training Unit Module</th>
-                  <th className="p-2.5 text-left text-gold-ink text-xs uppercase font-bold">Hours</th>
-                  <th className="p-2.5 text-left text-gold-ink text-xs uppercase font-bold">Practical Score</th>
-                  <th className="p-2.5 text-left text-gold-ink text-xs uppercase font-bold">Grade</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { module: 'Safety, Sanitation & Hygiene Protocols',           hours: '40 Hours', score: '98%', grade: 'Highly Competent' },
-                  { module: 'Professional Hair Cutting & Blowdry Techniques',   hours: '80 Hours', score: '92%', grade: 'Competent' },
-                  { module: 'Chemical Processing, Dyeing & Weaving',            hours: '70 Hours', score: '95%', grade: 'Highly Competent' },
-                  { module: 'Client Care & Beauty Salon Ethics',                hours: '30 Hours', score: '96%', grade: 'Highly Competent' },
-                ].map((row, i) => (
-                  <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-[#FDF8F0]'}>
-                    <td className="p-2.5 border-b border-gray-100 text-xs">{row.module}</td>
-                    <td className="p-2.5 border-b border-gray-100 text-xs font-mono">{row.hours}</td>
-                    <td className="p-2.5 border-b border-gray-100 text-xs font-mono font-bold text-emerald-700">{row.score}</td>
-                    <td className="p-2.5 border-b border-gray-100 text-xs font-bold text-[#7A5F00]">{row.grade}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {/* Signature stamp */}
-            <div className="text-right text-xs font-sans text-gray-500 border-t border-gold/30 pt-4 mb-6">
-              <p className="font-bold text-gold-ink">Authorized Registrar Signature & Seal</p>
-              <p>Dare Beauty Institute • Tsara Tsion, Burayu, Sheger City</p>
-              <p className="font-mono text-gray-500 mt-1">Generated: {new Date().toLocaleDateString()}</p>
-            </div>
-
-            {/* Actions */}
-            <div className="flex items-center justify-center gap-3 font-sans">
-              <button
-                onClick={() => printTranscriptModal(selectedTranscriptStudent)}
-                className="px-6 py-2.5 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold flex items-center gap-2 transition-colors shadow"
-              >
-                <Printer className="w-4 h-4" />
-                Print Transcript
-              </button>
-              <button
-                onClick={() => setSelectedTranscriptStudent(null)}
-                className="px-6 py-2.5 rounded-md bg-gray-200 hover:bg-gray-300 text-black font-bold text-xs transition-colors"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* MODAL: Transcript — certificate-style PDF from the student's real assessments */}
+      {selectedTranscriptStudent && (() => {
+        const st = selectedTranscriptStudent;
+        const cert = certificates.find(c => c.record?.studentId === st.id && c.record.status === 'issued' && c.verificationUrl);
+        return (
+          <TranscriptDialog
+            student={{
+              id: st.id, name: st.name, program: st.course, duration: st.duration || null, regDate: st.regDate || null,
+              status: st.status || null, attendance: typeof st.attendance === 'number' ? st.attendance : null, competency: st.competency || null,
+            }}
+            certificate={cert ? { number: cert.certNo, verifyUrl: cert.verificationUrl } : null}
+            sampleAssessments={liveMode ? undefined : DEMO_TRANSCRIPT_RESULTS}
+            onClose={() => setSelectedTranscriptStudent(null)}
+          />
+        );
+      })()}
 
       {/* MODAL 3: Certificate — the exact PDF, with download and print */}
       {selectedCertData && selectedCertPrint && (
         <CertificatePreviewDialog
           data={selectedCertData}
+          photoOf={selectedCertPrint.record?.studentId ? { studentId: selectedCertPrint.record.studentId } : null}
           valid={selectedCertPrint.status === 'Issued'}
           invalidReason={selectedCertPrint.record?.revokeReason ? `Reason: ${selectedCertPrint.record.revokeReason}` : undefined}
           trackAs={selectedCertPrint.record ? { number: selectedCertPrint.certNo } : undefined}

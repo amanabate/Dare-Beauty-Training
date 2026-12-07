@@ -100,6 +100,20 @@ export const forgetStudentPhoto = (studentId: string) => {
  * The student's photo as a JPEG data URL, centre-cropped to the card's 3:4 portrait and scaled
  * down (small PDFs, and works for PNG / WebP uploads too). Null when they have no photo.
  */
+/** The student's photo at print quality (600 × 800) for certificates and transcripts. Not cached. */
+export async function loadStudentPhotoHiRes(studentId: string): Promise<string | null> {
+  let token: string | null = null;
+  try { token = localStorage.getItem('dare_auth_token'); } catch { /* ignore */ }
+  if (!token) return null;
+  const res = await fetch(`/api/dashboard/students/${encodeURIComponent(studentId)}/photo`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new AdmissionsApiError('The photo could not be loaded.', res.status);
+  return toPortraitJpeg(await res.blob(), 600, 800);
+}
+
 export function loadStudentPhoto(studentId: string, photoKey?: string | null): Promise<string | null> {
   const cacheKey = `${studentId}|${photoKey ?? ''}`;
   let cached = photoCache.get(cacheKey);
@@ -121,6 +135,20 @@ export function loadStudentPhoto(studentId: string, photoKey?: string | null): P
     photoCache.set(cacheKey, cached);
   }
   return cached;
+}
+
+/**
+ * The signed-in student's own photo (the one on their ID card), as the same 3:4 portrait JPEG.
+ * Null when they have none. Not cached: they may have just changed it in Settings.
+ */
+export async function loadMyPhoto(): Promise<string | null> {
+  let token: string | null = null;
+  try { token = localStorage.getItem('dare_auth_token'); } catch { /* ignore */ }
+  if (!token) return null;
+  const res = await fetch('/api/student/photo', { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new AdmissionsApiError('The photo could not be loaded.', res.status);
+  return toPortraitJpeg(await res.blob(), 600, 800);
 }
 
 async function toPortraitJpeg(blob: Blob, width = 360, height = 480): Promise<string> {

@@ -49,7 +49,7 @@ import { AccountSettingsCard } from './AccountSettingsCard';
 import { DetailBody, DetailHeader, DetailImage, DetailPanel, DetailSection, DetailText, rowProps, rowTitleClass } from './DetailPanel';
 import { DashboardLangDropdown } from './DashboardLangDropdown';
 import { StudentFeesTab } from './StudentFeesTab';
-import { MyCertificateCard } from './CertificateTools';
+import { MyCertificateCard, TranscriptDialog } from './CertificateTools';
 import { MobileTabBar, SidebarBackdrop, sidebarClasses, useMobileSidebar } from './MobileSidebar';
 import { INITIAL_ASSESSMENTS, PracticalAssessment, scoreToCompetency, avgScore } from './InstructorDashboard';
 import { listMyAssessments } from '../../data/assessmentsApi';
@@ -346,6 +346,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   useEffect(() => { setEditEmail(e => e || STUDENT_DATA.email); }, [STUDENT_DATA.email]);
   // Row whose details are open in the right-side panel.
   const [detail, setDetail] = useState<{ kind: 'assessment'; id: string } | null>(null);
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
   const myAssessmentData = useMyAssessments(STUDENT_DATA.id, activeTab === 'assessments' || !!detail);
   const [inquiryText, setInquiryText] = useState('');
   const [inquirySent, setInquirySent] = useState(false);
@@ -366,78 +367,6 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     program: currentLang === 'en' ? 'Training Program' : currentLang === 'am' ? 'የስልጠና ፕሮግራም' : 'Sagantaa Leenjii'
   };
 
-  // Print Transcript Handler
-  const handlePrintTranscript = () => {
-    const win = window.open('', '_blank');
-    if (!win) return;
-    const html = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>Official Transcript - ${STUDENT_DATA.fullName}</title>
-          <style>
-            body { font-family: 'Times New Roman', serif; padding: 40px; color: #111; line-height: 1.5; }
-            .header { text-align: center; border-bottom: 3px double #D4AF37; padding-bottom: 15px; margin-bottom: 25px; }
-            .institute { font-size: 22px; font-bold: bold; text-transform: uppercase; color: #111; letter-spacing: 1px; }
-            .sub { font-size: 13px; font-family: sans-serif; color: #666; text-transform: uppercase; margin-top: 5px; }
-            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-family: sans-serif; font-size: 12px; margin-bottom: 25px; border: 1px solid #ddd; padding: 15px; border-radius: 8px; }
-            table { width: 100%; border-collapse: collapse; margin-top: 15px; font-family: sans-serif; }
-            th { background: #111; color: #D4AF37; padding: 10px; font-size: 11px; text-transform: uppercase; text-align: left; }
-            td { padding: 10px; border-bottom: 1px solid #eee; font-size: 12px; }
-            .footer { margin-top: 50px; display: flex; justify-content: space-between; font-family: sans-serif; font-size: 11px; }
-            .seal { border-top: 1px solid #D4AF37; pt: 10px; text-align: center; color: #D4AF37; font-weight: bold; }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <div class="institute">Dare Women's & Men's Beauty Training Institute</div>
-            <div class="sub">ደሬ የሴቶች እና የወንዶች የውበት ሙያ ማሰልጠኛ ተቋም</div>
-            <div style="font-size: 16px; font-weight: bold; margin-top: 10px; color: #D4AF37;">OFFICIAL ACADEMIC TRANSCRIPT & PERFORMANCE REPORT</div>
-          </div>
-
-          <div class="grid">
-            <div><strong>Student Name:</strong> ${STUDENT_DATA.fullName}</div>
-            <div><strong>Registration ID:</strong> ${STUDENT_DATA.id}</div>
-            <div><strong>Program:</strong> ${STUDENT_DATA.program}</div>
-            <div><strong>Duration:</strong> ${STUDENT_DATA.duration}</div>
-            <div><strong>Overall Attendance:</strong> ${STUDENT_DATA.overallAttendance}% (Good Standing)</div>
-            <div><strong>Competency Status:</strong> ${STUDENT_DATA.competencyStatus}</div>
-          </div>
-
-          <table>
-            <thead>
-              <tr><th>Module Code</th><th>Training Unit Module</th><th>Hours</th><th>Practical Score</th><th>Result</th></tr>
-            </thead>
-            <tbody>
-              ${MODULES_LIST.map(m => `
-                <tr>
-                  <td>${m.id}</td>
-                  <td><strong>${m.name}</strong></td>
-                  <td>${m.hours}</td>
-                  <td>${m.score}</td>
-                  <td><strong>${m.grade}</strong></td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-
-          <div class="footer" style="margin-top: 60px;">
-            <div>
-              <p>___________________________</p>
-              <p>Registrar Head Signature</p>
-            </div>
-            <div class="seal">
-              <p>OFFICIAL SEAL OF DARE INSTITUTE</p>
-              <p>Addis Ababa, Ethiopia</p>
-            </div>
-          </div>
-          <script>window.onload = function() { window.print(); }</script>
-        </body>
-      </html>
-    `;
-    win.document.write(html);
-    win.document.close();
-  };
 
 
   return (
@@ -989,12 +918,41 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
                         View scores recorded by your instructor for practical training sessions.
                       </p>
                     </div>
-                    <div className="text-right shrink-0">
-                      <div className={`text-2xl font-mono font-bold ${avg >= 90 ? 'text-success' : avg >= 75 ? 'text-gold-ink' : 'text-danger'}`}>
-                        {myAssessments.length ? avg : '—'}%
+                    <div className="flex items-start gap-4 shrink-0">
+                      <button
+                        onClick={() => setTranscriptOpen(true)}
+                        disabled={myAssessmentData.rows === null}
+                        className="px-3 py-2 rounded-md bg-gold text-black font-bold text-xs hover:bg-gold-light flex items-center gap-1.5 disabled:opacity-50"
+                      >
+                        <FileText className="w-4 h-4" /> Transcript
+                      </button>
+                      <div className="text-right">
+                        <div className={`text-2xl font-mono font-bold ${avg >= 90 ? 'text-success' : avg >= 75 ? 'text-gold-ink' : 'text-danger'}`}>
+                          {myAssessments.length ? avg : '—'}%
+                        </div>
+                        <div className="text-[10px] text-[var(--text-muted)] font-mono">Average · {myAssessments.length} assessments</div>
                       </div>
-                      <div className="text-[10px] text-[var(--text-muted)] font-mono">Average · {myAssessments.length} assessments</div>
                     </div>
+                    {transcriptOpen && (
+                      <TranscriptDialog
+                        student={{
+                          id: STUDENT_DATA.id,
+                          name: STUDENT_DATA.fullName,
+                          program: STUDENT_DATA.program,
+                          duration: STUDENT_DATA.duration || null,
+                          regDate: STUDENT_DATA.regDate && STUDENT_DATA.regDate !== '—' ? STUDENT_DATA.regDate : null,
+                          status: STUDENT_DATA.status || null,
+                          attendance: typeof STUDENT_DATA.overallAttendance === 'number' ? STUDENT_DATA.overallAttendance : null,
+                          competency: STUDENT_DATA.competencyStatus && STUDENT_DATA.competencyStatus !== '—' ? STUDENT_DATA.competencyStatus : null,
+                        }}
+                        sampleAssessments={myAssessments.map(a => {
+                          const percent = a.maxScore > 0 ? (a.score / a.maxScore) * 100 : 0;
+                          return { unit: a.unit, date: a.date, score: a.score, maxScore: a.maxScore, percent, competency: scoreToCompetency(percent) };
+                        })}
+                        ownCertificate
+                        onClose={() => setTranscriptOpen(false)}
+                      />
+                    )}
                   </div>
 
                   {/* Progress bar */}
